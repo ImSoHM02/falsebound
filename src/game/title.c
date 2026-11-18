@@ -3,8 +3,8 @@
  * title.h.
  *
  * Built with -inline off,deferred and the functions in descending address
- * order (like the neighbouring event.c): the rodata templates of the
- * locals are created at parse time, i.e. in reverse function order, and the
+ * order (like the neighbouring event.c). The rodata templates of the
+ * locals are created at parse time, i.e. in reverse function order. The
  * float pool follows in code order.
  */
 #include <game/title.h>

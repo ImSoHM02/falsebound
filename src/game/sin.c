@@ -5,12 +5,12 @@
  * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
  * Why two files: the function reaches the table through its own symbol
- * (math_sin_table), not through the unit's pool anchor, and the table
- * sits behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
- * signed int-to-float double, then a double 0.0). With the table defined in
- * the same file, either the table comes first in .rodata (defined before the
- * function) or the compiler puts it in .data (referenced before its definition), and
- * the code addresses it through the pool anchor.
+ * (math_sin_table), not through the unit's pool anchor. The table sits
+ * behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
+ * signed int-to-float double, then a double 0.0). Defined in the same file,
+ * the table either comes first in .rodata (defined before the function) or
+ * goes to .data (referenced before its definition). Either way the code
+ * addresses it through the pool anchor.
  */
 #include <game/sin.h>
 

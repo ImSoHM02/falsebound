@@ -31,10 +31,10 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 /*
  * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only
  * so). The alpha of ui_num_printf_alpha is an int in its definition. It is declared u8 here because the original call
- * sites pass the byte without re-extending it (an int prototype adds a narrowing per call). ui_num_printf_alpha takes
+ * sites pass the byte without re-extending it. An int prototype adds a narrowing per call. ui_num_printf_alpha takes
  * the alpha second in its definition (ui). The original's calls evaluate the float arguments before alpha and the
  * format (the float literals enter the pool before the string). So the console build declares it with the floats first
- * (the same argument registers either way), and the calls are written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt,
+ * (the same argument registers either way). The calls are written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt,
  * ...). On PC the int prototypes are used and HUD_TEXT puts the arguments back in the definition's order.
  */
 #ifdef TARGET_PC

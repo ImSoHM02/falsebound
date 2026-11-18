@@ -6,7 +6,7 @@
  *  - Region A is built with `-inline deferred,auto`, which emits the functions
  *    and the data in reverse source order. The functions are therefore written
  *    in reverse address order: the highest address first, the lowest (the
- *    first function of the unit) last, and the .bss objects in reverse order of
+ *    first function of the unit) last. The .bss objects are in reverse order of
  *    their addresses.
  *  - The unit is matched in batches by address order. A new batch adds its
  *    functions ABOVE the ones that are already here.
@@ -32,7 +32,7 @@
 /* The number/text helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the
  * format before the floats in their definitions (ui.h). This unit's calls evaluate the float arguments first: their
  * literals enter the .rodata pool before the format strings (306.0 before "\x82r", 18.0 before "%4d"). The console
- * build declares them with the floats first (same registers) and the calls are written MAP_NUM_C/_A(flags, x, y, w, h,
+ * build declares them with the floats first (same registers). The calls are written MAP_NUM_C/_A(flags, x, y, w, h,
  * spacing, colour, fmt, ...), like HUD_TEXT in hud.c and BATTLE_NUM_C/_A in battle.c. On PC the real prototypes are
  * used and the macros put the arguments back in the definition's order. */
 #ifdef TARGET_PC
@@ -46,8 +46,8 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
 #endif
 
 /*
- * .data (in definition order): the stage geometry table (MapStageNode, 25 stages x 8 bases; a base with type 0xFF is an
- * unused slot) and the blink alpha of the radar pointer. The rest of the unit's .data (0x801821C4-0x80182328) is the
+ * .data (in definition order): the stage geometry table (MapStageNode, 25 stages x 8 bases) and the blink alpha of the
+ * radar pointer. A base with type 0xFF is an unused slot. The rest of the unit's .data (0x801821C4-0x80182328) is the
  * compiler's jump tables.
  */
 MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8] = {
@@ -403,9 +403,9 @@ void map_lights_init(void);
 void map_env_unpack(void);
 
 
-/* A transform record of the map scene seen at a byte offset. x64-safe: pointer-free; every use is below
- * MapScene offset 0x620 (0xB0, 0x2AC, 0x308, 0x3C4), before the first pointer field (radar_line.pts). The fields
- * further in (the pointer mark and link at 0x1048 / 0x1098, the info cursor trail) are named members now. */
+/* A transform record of the map scene seen at a byte offset. x64-safe: pointer-free. Every use is below MapScene
+ * offset 0x620 (0xB0, 0x2AC, 0x308, 0x3C4), before the first pointer field (radar_line.pts). The fields further in
+ * (the pointer mark and link at 0x1048 / 0x1098, the info cursor trail) are named members now. */
 #define XFORM_4008(p, off) ((HudXform*) ((u8*) (p) + (off)))
 
 /* Shows the models of the units on the map and of the bases at their positions (the same loop runs on a fresh entry and
@@ -433,8 +433,8 @@ static void place_models(void)
     }
 }
 
-/* Picks the fog key (day, evening, night) whose time span holds the current hour, key 2 when none does, and sets the
- * fog from it at once with no blend in progress. */
+/* Picks the fog key (day, evening, night) whose time span holds the current hour; key 2 when none does. Sets the fog
+ * from it at once with no blend in progress. */
 static void fog_init_from_clock(void)
 {
     MapScene* g = &g_map;
@@ -518,7 +518,7 @@ static void range_ring_init(void)
     g->pointer.ring_pulse = 1.0f;
 }
 
-/* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene
+/* Scene enter hook of the map scene. resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene
  * is entered again from a pushed scene (battle, menu). In both cases the models and the lighting are placed again. */
 void map_enter(int resume)
 {
@@ -719,8 +719,8 @@ void map_enter(int resume)
             g_map_units[MAP_SIDE_ENEMY][g->sel_enemy].flags &= ~(1 << MAPUNIT_TARGET);
         }
     }
-    /* Both: resync the sky and the animation sets, place the models, the lights and fog (set from the clock unless back
-     * from a battle), the camera, the pointer and the remaining HUD sprites. */
+    /* Both: resync the sky and the animation sets, then place the models, the lights and fog (set from the clock
+     * unless back from a battle). Then the camera, the pointer and the remaining HUD sprites. */
     g->flags |= MAPFLAG_CLOCK_RESYNC;
     g->flags |= MAPFLAG_UNIT_ANIMS;
     place_models();
@@ -737,13 +737,13 @@ void map_enter(int resume)
     } else {
         map_lights_update();
         map_fog_update();
-        /* The original indexes the unit group with the stale counter of the scale loop above (it ends at 39; the
-         * indexing is at 0x8002641C), not a side 0-2. On the console the two stores below land at 0x801CDCA8 +
+        /* The original indexes the unit group with the stale counter of the scale loop above, not a side 0-2. The
+         * loop ends at 39; the indexing is at 0x8002641C. On the console the two stores below land at 0x801CDCA8 +
          * 0x1B/0x1C + k * 0x320, inside snd_if's cue table (snd_if 0x801C1060, SndIfState.cues). k = 0-4 and 6-7 hit
-         * unused cues. k = 5 (the sixth player unit) overwrites the low byte of skill card 33's (Dian Keto) cue 0 sound
-         * 0x903F with move_kind (0x9000 + move_kind), and the first byte of its cue 1 with the speed class. This lasts
-         * until the next reset (the cue table is loaded once at boot). On PC the same index points into unrelated
-         * memory: the stores are skipped there. */
+         * unused cues. k = 5 (the sixth player unit) hits skill card 33's (Dian Keto) cues. The low byte of its cue 0
+         * sound 0x903F becomes move_kind (0x9000 + move_kind), and the first byte of its cue 1 the speed class. This
+         * lasts until the next reset (the cue table is loaded once at boot). On PC the same index points into
+         * unrelated memory: the stores are skipped there. */
 #ifndef TARGET_PC
         row = g_map_units[idx];
 #endif
@@ -886,8 +886,8 @@ static void pointer_ring_draw(void)
     map_draw_pointer_arrow(XFORM_4008(q, 0x308));
 }
 
-/* The map's 3D pass, every draw: rebuilds the transforms of the camera, the pointer and every unit and base ring, sets
- * the sky model's frame from the clock when flags bit 30 asks for it, and draws the rings, the sparks and the pointer's
+/* The map's 3D pass, every draw. Rebuilds the transforms of the camera, the pointer and every unit and base ring. Sets
+ * the sky model's frame from the clock when flags bit 30 asks for it. Draws the rings, the sparks and the pointer's
  * link line. */
 void map_draw_3d(void)
 {
@@ -962,9 +962,9 @@ void map_draw_3d(void)
     }
 }
 
-/* Draws the map HUD every draw, in order: unit markers, the open windows, the button plates (rebuilt for the current
- * mode, phase and hovered thing when flagged), the bottom plates, the clock (which also ticks here), popups, the fade
- * and the briefing. */
+/* Draws the map HUD every draw, in order: unit markers, the open windows and the button plates (rebuilt for the
+ * current mode, phase and hovered thing when flagged). Then the bottom plates, the clock (which also ticks here),
+ * popups, the fade and the briefing. */
 void map_draw_hud(void)
 {
     char buf[8];
@@ -1238,9 +1238,9 @@ static void garrison_send_marked(void)
 }
 
 /* The map scene's update, every frame. Plays the dawn and dusk cues, runs the engagement step and pushes the battle
- * when it asks, leaves for the hub when the mission ended (bit 12), and otherwise runs the script until a command
- * yields, then input, enemy AI, movement, lights, camera, pointer and garrison upkeep, the cannons and the ground
- * effects. While flags bit 0 holds the map, only A on the event popup is read. */
+ * when it asks. Leaves for the hub when the mission ended (bit 12). Otherwise runs the script until a command yields.
+ * Then input, enemy AI, movement, lights, camera, pointer and garrison upkeep, the cannons and the ground effects.
+ * While flags bit 0 holds the map, only A on the event popup is read. */
 void map_update(void)
 {
     HubScript* ctx;
@@ -1581,9 +1581,9 @@ void map_script_step(void)
     case SCRIPT_OP_DIALOGUE: {
         int kind;
 
-        /* Dialogue: window b4 (0-2, else all windows are emptied), message w2 (0xFFFF none), portrait group b5 (0 ->
-         * image group 5, marshals; 1 -> group 1, monsters; any other value leaves kind uninitialised, no script has
-         * one), portrait w6 (0xFF none). Bytes 8-15 are not read. */
+        /* Dialogue: window b4 (0-2, else all windows are emptied), message w2 (0xFFFF none), portrait w6 (0xFF none).
+         * Portrait group b5: 0 -> image group 5, marshals; 1 -> group 1, monsters. Any other value leaves kind
+         * uninitialised; no script has one. Bytes 8-15 are not read. */
         cmd = ctx->cmd;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             if (ARG_B(5) == 0) {
@@ -2692,8 +2692,8 @@ void map_script_step(void)
     }
 }
 
-/* Script call/return of the map scene's command interpreter (map_script_step): 0xFFFF pops the return stack and resumes
- * there, any other offset pushes the command after the current one and jumps to `target`. */
+/* Script call/return of the map scene's command interpreter (map_script_step). 0xFFFF pops the return stack and
+ * resumes there. Any other offset pushes the command after the current one and jumps to `target`. */
 void map_script_call(u16 target)
 {
     HubScript* ctx = hub_get_script();
@@ -2740,8 +2740,8 @@ void map_script_call(u16 target)
 #define MENU_NODE_cfec() ((MapNode*) g_map_units[MAP_SIDE_BASES][g->menu_base].data)
 
 /* The map's input handler, called from map_update every frame the map is not held. It reads controller 1 by map mode
- * and phase (the free pointer, the unit list, the base menu, the intro and results windows), does nothing while a HUD
- * animation runs (input_guard), and copies the sticks and triggers for the pointer and camera when they may move. */
+ * and phase (the free pointer, the unit list, the base menu, the intro and results windows). It does nothing while a
+ * HUD animation runs (input_guard). It copies the sticks and triggers for the pointer and camera when they may move. */
 void map_input(void)
 {
     MapScene* g = &g_map;
@@ -3907,7 +3907,7 @@ static void cam_track(Vec* pos)
 }
 
 /* Map camera input, every frame from map_update. Cycle requests step the camera through the units (0..0x18: player
- * units, enemy units, bases) and highlight the unit it is on, and the camera follows that unit while the pointer flag
+ * units, enemy units, bases) and highlight the unit it is on. The camera follows that unit while the pointer flag
  * is set. The C stick turns the camera (yaw, pitch) and the analog triggers zoom it. Finally the camera interest and
  * eye are read back. */
 void map_cam_cycle(void)
@@ -4005,9 +4005,9 @@ void map_cam_cycle(void)
     cam_get_eye(0, (Vec*) g_map_camera.eye);
 }
 
-/* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the
- * ground, puts the eye at distance `distance` behind it (rotated by pitch and yaw), keeps the eye inside the map and
- * above the ground. */
+/* Per-frame update of the map camera. Moves the focus toward the pointer (at most 25 units a frame) and keeps it on
+ * the ground. Puts the eye at distance `distance` behind it (rotated by pitch and yaw). Keeps the eye inside the map
+ * and above the ground. */
 void map_cam_update(void)
 {
     MapScene* g = &g_map;
@@ -4065,8 +4065,8 @@ void map_cam_update(void)
     cam_set_eye(0, (Vec*) g_map_camera.eye);
 }
 
-/* Picks the key (day, evening, night) of each of the first three lights from the hour, key 2 when none fits, and sets
- * the ambient, directional and point lights from it with no blend running. Light slots 4-7 are removed. */
+/* Picks the key (day, evening, night) of each of the first three lights from the hour; key 2 when none fits. Sets the
+ * ambient, directional and point lights from it with no blend running. Light slots 4-7 are removed. */
 void map_lights_init(void)
 {
     MapScene* g = &g_map;
@@ -4106,9 +4106,9 @@ void map_lights_init(void)
     }
 }
 
-/* Same as map_fog_update for the first three lights of the map (ambient, directional, point): the key the light runs
- * through is picked by the clock, its colour, position and the point light parameters step toward the following key
- * during the last hours of a key, and finally the three lights are rebuilt and light slots 4-7 removed. */
+/* Same as map_fog_update for the first three lights of the map (ambient, directional, point). The clock picks the key
+ * the light runs through. During the last hours of a key, its colour, position and the point light parameters step
+ * toward the following key. Finally the three lights are rebuilt and light slots 4-7 removed. */
 void map_lights_update(void)
 {
     MapScene* g = &g_map;
@@ -4180,8 +4180,8 @@ void map_lights_update(void)
     }
 }
 
-/* Advances the fog of the map with the game clock: at the hour a key ends the next one becomes current, at the hour a
- * key starts its colour and fog distance are set from it, and during the last hours of a key they step toward the
+/* Advances the fog of the map with the game clock. At the hour a key ends, the next one becomes current. At the hour a
+ * key starts, its colour and fog distance are set from it. During the last hours of a key they step toward the
  * following key. */
 void map_fog_update(void)
 {
@@ -4301,7 +4301,7 @@ int map_base_arena(u8 type)
     }
 }
 
-/* Terrain at a map position: returns the terrain id of the 32 unit cell the point is in and stores the ground height in
+/* Terrain at a map position: returns the terrain id of the 32 unit cell the point is in. Stores the ground height in
  * pos->y, interpolated over the triangle of the cell the point is in. The height grid has 91 x 91 floats (row stride
  * 0x16C) and the id grid 90 x 90 bytes at +0x8164 of the terrain block (map_get_terrain_file). Terrain 0x11 (water) is
  * reported as 3 with the height 0.1. */
@@ -4384,8 +4384,8 @@ void map_menu_panel_set_row(int row, int icon, u16 msg)
     }
 }
 
-/* Draws the two menu panels of the unit info window: steps the alpha of the visible one up and of the hidden one down
- * (clearing the slide flags of a panel once its fade is done), then draws the rows of the hidden panel (fading out) and
+/* Draws the two menu panels of the unit info window. Steps the alpha of the visible one up and of the hidden one down,
+ * clearing the slide flags of a panel once its fade is done. Then draws the rows of the hidden panel (fading out) and
  * of the visible one. */
 void map_draw_menu_panels(void)
 {
@@ -4445,7 +4445,7 @@ void map_draw_menu_panels(void)
 }
 
 /* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header,
- * facility prices), builds the bases and units, shows their models and initialises the unit rings. */
+ * facility prices). Builds the bases and units, shows their models and initialises the unit rings. */
 void map_on_script_loaded(void)
 {
     MapScene* g = &g_map;
@@ -4482,9 +4482,9 @@ void map_on_script_loaded(void)
     map_rings_init();
 }
 
-/* Builds the eight base records of the mission from the static stage geometry and the node records of the script:
- * position, owner, kind, facilities, price, whether the event fires, the three skills on sale. Also finds the two
- * headquarters. */
+/* Builds the eight base records of the mission from the static stage geometry and the node records of the script.
+ * Each gets position, owner, kind, facilities, price, whether the event fires, the three skills on sale. Also finds
+ * the two headquarters. */
 void map_build_bases(void)
 {
     MapScene* g = &g_map;
@@ -4562,9 +4562,9 @@ void map_build_bases(void)
     }
 }
 
-/* Builds the units and bases of the map from the mission script: clears all 24 map objects, sets up the eight bases
- * from the node records, then creates a unit for every live army slot of both sides, either garrisoned in a base or
- * standing on the map at its start position with the heading toward the map centre. Counts the units of each side into
+/* Builds the units and bases of the map from the mission script. Clears all 24 map objects and sets up the eight bases
+ * from the node records. Then creates a unit for every live army slot of both sides. Each is either garrisoned in a
+ * base or stands on the map at its start position, heading toward the map centre. Counts the units of each side into
  * player_units and enemy_units. */
 void map_spawn_units(void)
 {
@@ -4749,7 +4749,7 @@ void map_spawn_units(void)
     g->enemy_units = first_empty[1] - skipped[1];
 }
 
-/* Per-frame upkeep of the units: a defeated unit counts down and then reappears in its headquarters with half HP; a
+/* Per-frame upkeep of the units. A defeated unit counts down and then reappears in its headquarters with half HP. A
  * unit resting in a base heals every few game seconds (more with the right facility or marshal). The move-wait timer
  * counts down. */
 void map_units_upkeep(void)
@@ -4874,8 +4874,8 @@ void map_send_queue(void)
     g->sel_unit = 0;
 }
 
-/* Sends unit `unit` of group `side` out of the base it is in: finds the spot in front of the base (toward the target,
- * or toward the unit's own target when none is given) that is free of other units, puts the unit there and removes it
+/* Sends unit `unit` of group `side` out of the base it is in. Finds a spot in front of the base that is free of other
+ * units: toward the target, or toward the unit's own target when none is given. Puts the unit there and removes it
  * from the garrison list. Returns 1 when it left, 0 when there is no room (or when the map is in a state where it must
  * not move). */
 int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx)
@@ -4965,8 +4965,8 @@ int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx)
     return 0;
 }
 
-/* The AI of the enemy units: a unit that is on the map and moving picks its next target by its behaviour type (0 walks
- * to a fixed base, 1 attacks the nearest player base or unit, 2 mixes both); a unit that sits in a base decides whether
+/* The AI of the enemy units. A unit that is on the map and moving picks its next target by its behaviour type: 0 walks
+ * to a fixed base, 1 attacks the nearest player base or unit, 2 mixes both. A unit that sits in a base decides whether
  * to leave it. */
 void map_enemy_ai(void)
 {
@@ -5117,8 +5117,8 @@ void map_enemy_ai(void)
     }
 }
 
-/* Called for each unit after its step in map_units_move: when the unit's circle touches a base it stops there (flag bit
- * 3, base index kept for map_unit_arrive) and its model (model_slot) switches to the standing set. */
+/* Called for each unit after its step in map_units_move. When the unit's circle touches a base it stops there (flag
+ * bit 3, base index kept for map_unit_arrive), and its model (model_slot) switches to the standing set. */
 static void enter_node(MapUnit* unit, int model_slot)
 {
     MapScene* g = &g_map;
@@ -5136,8 +5136,8 @@ static void enter_node(MapUnit* unit, int model_slot)
     }
 }
 
-/* Per-frame movement of every unit on the map: steers toward the target at the speed of its class, avoids the other
- * units and the map border (trying a sidestep either way), enters or attacks bases, and starts engagements. */
+/* Per-frame movement of every unit on the map. Steers toward the target at the speed of its class, and avoids the other
+ * units and the map border (trying a sidestep either way). Enters or attacks bases, and starts engagements. */
 void map_units_move(void)
 {
     MapScene* g = &g_map;
@@ -5476,8 +5476,8 @@ int map_unit_enter_base(int side, s32 unit)
     return 1;
 }
 
-/* An event at base `base` (kind 1: it can't be taken, otherwise the base is captured and its gold and skill prize are
- * paid out, or the prize was already taken): opens message window 1. Returns 1 when the prize was paid out. */
+/* An event at base `base`: opens message window 1. Kind 1: it can't be taken. Otherwise the base is captured and its
+ * gold and skill prize are paid out, or the prize was already taken. Returns 1 when the prize was paid out. */
 int map_base_event(int kind, int base)
 {
     MapScene* g = &g_map;
@@ -5544,8 +5544,8 @@ void map_draw_marker(int mode, u8 side, u8 unit, const char* text)
     }
 }
 
-/* Finds the units and bases under the pointer (the ones within its radius), fades their highlight in and out, tints the
- * unit models and records which one is pointed at; alpha limits and steps come from the caller. */
+/* Finds the units and bases under the pointer (the ones within its radius) and fades their highlight in and out. Tints
+ * the unit models and records which one is pointed at. Alpha limits and steps come from the caller. */
 void map_hover_update(u8 hi, u8 lo, u8 out_step, u8 step)
 {
     MapScene* g = &g_map;
@@ -5617,8 +5617,8 @@ void map_hover_update(u8 hi, u8 lo, u8 out_step, u8 step)
 }
 
 /* Draws the range circle of a base under the pointer: a ring of 32 points of radius 250 (500 with facility 5) around
- * the base, pushed onto the ground and clamped to the map, drawn in a random colour, then the unclamped points are
- * restored. */
+ * the base. The points are pushed onto the ground and clamped to the map, and drawn in a random colour. Then the
+ * unclamped points are restored. */
 void map_draw_range_ring(void)
 {
     MapScene* g = &g_map;
@@ -5819,8 +5819,8 @@ done:
     }
 }
 
-/* Total rating of the monsters of the player's units below the unit count (in a base or on the map, alive or not)
- * divided by ten (the rating shown for the army). */
+/* Total rating of the monsters of the player's units below the unit count, divided by ten (the rating shown for the
+ * army). Units count in a base or on the map, alive or not. */
 u16 map_army_rating(void)
 {
     u32 total = 0;
@@ -6592,9 +6592,9 @@ void map_radar_init(void)
     g_map.radar_line_pts[1].z = 0.0f;
 }
 
-/* Per-frame update and drawing of the radar: slides it in and out, grows and shrinks the dots, fades it, then draws the
- * map picture, the dots of the bases, the player units (blinking when marked, with a line to their target), the enemy
- * units and the pointer. */
+/* Per-frame update and drawing of the radar. Slides it in and out, grows and shrinks the dots and fades it. Then draws
+ * the map picture, the dots of the bases, the player units (blinking when marked, with a line to their target), the
+ * enemy units and the pointer. */
 void map_radar_update(void)
 {
     MapScene* g = &g_map;
@@ -7008,8 +7008,8 @@ void map_status_update(void)
 }
 
 
-/* The portraits of the status window: the three monsters of a unit (with HP gauges) or the facilities of a base
- * (with build timers), the frames around them, the outline of the selected monster, and the monsters' levels. */
+/* The portraits of the status window: the three monsters of a unit (with HP gauges) or the facilities of a base (with
+ * build timers). Also the frames around them, the outline of the selected monster, and the monsters' levels. */
 void map_draw_status_portraits(u8 alpha)
 {
     MapScene* g = &g_map;
@@ -7249,8 +7249,8 @@ void map_draw_base_status(u8 alpha)
     }
 }
 
-/* The marshal status window: name, move kind, level and experience, the three point bars (battle, life, action,
- * ten pips each) and the affinity icon and ability, each row appearing as stat_prog grows. */
+/* The marshal status window: name, move kind, level and experience, and the three point bars (battle, life, action,
+ * ten pips each). Then the affinity icon and ability. Each row appears as stat_prog grows. */
 void map_draw_marshal_status(u8 alpha)
 {
     MapScene* g = &g_map;
@@ -7665,9 +7665,9 @@ void map_sel_panel_init(void)
     g->sel_trail_pts[4].z = 0.0f;
 }
 
-/* The unit selection panel on the right of the map: the side icon, the rows of the units of one group (with the
- * defeated / selected / headquarters marks), the queue of dragged units, and the two rectangles that mark the
- * selected group and unit. */
+/* The unit selection panel on the right of the map. It shows the side icon and the rows of the units of one group
+ * (with the defeated / selected / headquarters marks). Then the queue of dragged units, and the two rectangles that
+ * mark the selected group and unit. */
 void map_draw_sel_panel(void)
 {
     MapScene* g = &g_map;
@@ -8232,8 +8232,8 @@ void map_menu_outline_init(void)
     g_map.outline_pts[6].z = 0.0f;
 }
 
-/* Draws the unit list's leader line, from the selected unit's spot on the radar (its map position / 10.7) to the panel;
- * a beaten unit's line collapses to the panel end. Called from map_draw_sel_panel while the radar is open. */
+/* Draws the unit list's leader line, from the selected unit's spot on the radar (its map position / 10.7) to the
+ * panel. A beaten unit's line collapses to the panel end. Called from map_draw_sel_panel while the radar is open. */
 static void sel_outline_update(void)
 {
     MapScene* g = &g_map;
@@ -8254,8 +8254,8 @@ static void sel_outline_update(void)
     hud_draw_trail(&g->outline);
 }
 
-/* Initialises the menu state, the list and window rectangles and the HUD widgets of the base menu
- * (the ribbon under the list header, the unit icon, the portrait, the menu sprite and the gauge bar). */
+/* Initialises the menu state, the list and window rectangles and the HUD widgets of the base menu. The widgets are
+ * the ribbon under the list header, the unit icon, the portrait, the menu sprite and the gauge bar. */
 void map_base_menu_init(void)
 {
     MapScene* g = &g_map;
@@ -8895,9 +8895,9 @@ void map_draw_base_list(void)
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
 
-/* Draws the base menu's window beside the garrison list of a player base (from map_draw_base_list): the five commands
- * at the top phase, then the page of the chosen command (team, build, replenish, trader, healing), its question and
- * done windows, and the card count and gold boxes. */
+/* Draws the base menu's window beside the garrison list of a player base (from map_draw_base_list). The five commands
+ * are at the top phase. Then come the page of the chosen command (team, build, replenish, trader, healing), its
+ * question and done windows, and the card count and gold boxes. */
 void map_draw_base_menu(void)
 {
     MapScene* g = &g_map;
@@ -9448,9 +9448,9 @@ int map_item_use(u8 unit, u8 mon, u8 slot)
     return 0;
 }
 
-/* Uses skill card `slot` of monster `mon` of player unit `unit` on monster `target`, or on all three: a heal adds value
- * percent of the maximum HP to living monsters, a revive brings a beaten monster back at half. Spends one use and
- * returns 1 (one target) or 2 (all), 0 when nothing happened. */
+/* Uses skill card `slot` of monster `mon` of player unit `unit` on monster `target`, or on all three. A heal adds
+ * value percent of the maximum HP to living monsters; a revive brings a beaten monster back at half. Spends one use
+ * and returns 1 (one target) or 2 (all), 0 when nothing happened. */
 int map_item_apply(u8 unit, u8 mon, u8 slot, u8 target)
 {
     MapUnit* u;
@@ -9756,8 +9756,8 @@ void map_engage_init(void)
     g_map.sprite[3].s.h = 96.0f;
 }
 
-/* A unit step is blocked when the ground there is a wall cell (terrain 0x63), when it would leave the map (the unit is
- * then reset), or when it would overlap another live unit of the same group. */
+/* A unit step is blocked when the ground there is a wall cell (terrain 0x63). It is also blocked when it would leave
+ * the map (the unit is then reset) or overlap another live unit of the same group. */
 static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
 {
     MapScene* g = &g_map;
@@ -9784,8 +9784,9 @@ static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
     return 0;
 }
 
-/* After the battle of an engagement when the option byte is 0 (mode type 0, map_engage_step from frame 110): every unit
- * pushed aside steps toward its push target; a step onto a wall cell (terrain 0x63) is undone and ends the push. */
+/* After the battle of an engagement when the option byte is 0 (mode type 0, map_engage_step from frame 110). Every
+ * unit pushed aside steps toward its push target. A step onto a wall cell (terrain 0x63) is undone and ends the
+ * push. */
 static void push_step(void)
 {
     MapScene* g = &g_map;
@@ -9822,10 +9823,10 @@ static void push_step(void)
     }
 }
 
-/* The engagement and post-battle step, every frame from map_update while the map is in mode 9. Runs the battle intro,
- * asks for the battle at frame 90 (flags bit 10), and after the battle (frame 110) removes beaten units, hands over a
- * base whose garrison is gone, and moves the units apart: map_push_units_apart when the option byte (fn_800A6D40) is 0,
- * else the two units back off from each other. Returns 1 when it puts the map back into play. */
+/* The engagement and post-battle step, every frame from map_update while the map is in mode 9. Runs the battle intro
+ * and asks for the battle at frame 90 (flags bit 10). After the battle (frame 110) it removes beaten units and hands
+ * over a base whose garrison is gone. Then it moves the units apart: map_push_units_apart when the option byte
+ * (fn_800A6D40) is 0, else the two units back off from each other. Returns 1 when it puts the map back into play. */
 int map_engage_step(void)
 {
     MapScene* g = &g_map;
@@ -10176,8 +10177,8 @@ void map_draw_gauges(void)
     }
 }
 
-/* Sets up spark emitter a (64 dim sparks, used on terrain 5) at map entry: random points on a circle of radius 10 on
- * the ground, each starting after a random delay of up to 7 frames. */
+/* Sets up spark emitter a (64 dim sparks, used on terrain 5) at map entry. The sparks start at random points on a
+ * circle of radius 10 on the ground, each after a random delay of up to 7 frames. */
 void map_spark_a_init(void)
 {
     MapScene* g = &g_map;
@@ -10435,8 +10436,8 @@ static void dust_update(void)
     }
 }
 
-/* Draws the ground effects of every unit from the 3D pass: the dust puff of a unit with no target (growing and fading),
- * and the spark emitter of the terrain under it, faded in through spark_alpha. Then ages every spark. */
+/* Draws the ground effects of every unit from the 3D pass. That is the dust puff of a unit with no target (growing and
+ * fading), and the spark emitter of the terrain under it, faded in through spark_alpha. Then ages every spark. */
 void map_fx_update(void)
 {
     MapScene* g = &g_map;
@@ -10744,9 +10745,9 @@ int map_push_units_apart(void)
     return 0;
 }
 
-/* Sends unit u to entry idx of the side array `side` (the bases for kind 2, the player units for kind 0): the target
- * position, and for a base its radius. The index is a byte: the callers pass int indices, which are cut to a byte only
- * for the address. */
+/* Sends unit u to entry idx of the side array `side` (the bases for kind 2, the player units for kind 0). It sets the
+ * target position, and for a base its radius. The index is a byte: the callers pass int indices, which are cut to a
+ * byte only for the address. */
 static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx)
 {
     MapUnit* t = &side[idx];

@@ -1,8 +1,8 @@
 /*
  * Static card, monster, marshal, skill and stage tables (.rodata 0x8015B230-0x80179210). Data only: a
- * translation unit of its own that follows card_data.c in the original build, compiled without optimisation
- * (-O0: objects are laid out back to back at their natural alignment, which is what the DOL has; at -O4,p
- * the compiler pads them to 4 or 8 bytes). Types are in game/card.h and game/card_data.h.
+ * translation unit of its own that follows card_data.c in the original build, compiled without optimisation.
+ * At -O0 objects are laid out back to back at their natural alignment, which is what the DOL has; at -O4,p
+ * the compiler pads them to 4 or 8 bytes. Types are in game/card.h and game/card_data.h.
  */
 #include <game/card_data.h>
 
@@ -1638,9 +1638,9 @@ const ArenaDef arena_defs[ARENA_DEF_COUNT] = {
 };
 
 /*
- * The stage table (StageTable, 0xE3D0 bytes, read by stage_def_get): the 27 stages (StageDef, 0x7A0 bytes each; ids 0
- * to 26, model ids 5000 + 100 * id + n) with the scenery placements and the fog and lights of the three times of day,
- * then three empty records (BlankStageDef) up to the monster table.
+ * The stage table (StageTable, 0xE3D0 bytes, read by stage_def_get). It holds the 27 stages (StageDef, 0x7A0 bytes
+ * each; ids 0 to 26, model ids 5000 + 100 * id + n) with the scenery placements and the fog and lights of the three
+ * times of day. Then come three empty records (BlankStageDef) up to the monster table.
  */
 #define SCENE_BLANK_PLACEMENT { MODEL_ID_NONE, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 7, -1, -1 }
 const StageTable stage_table = {
@@ -4172,7 +4172,7 @@ const u8 affinity_thresholds[5] = { 0, 5, 0xB, 0x15, 0x1F };
 
 /* the skill / item / spell card table, 0x3D entries, read by skill_def_get.
  * effect (battle phase 0x45 + effect): 0 heal, 1 revive, 2 damage, 3 status, 4 ATK up, 5 ATK and energy down,
- * 6 combination, 7 God summon; 8-10 only the two cut map cards (handbook 4.4). */
+ * 6 combination, 7 God summon. 8-10 are only the two cut map cards (handbook 4.4). */
 const SkillDef skill_defs[SKILL_COUNT] = {
     { 1, 0, 4, 0, 0xFF, 0x1F4, 0, 1, 0x1F4, 0, 0, { { 0xFFF, 0 } } },
     { 1, 2, 0xA, 4, 0xFF, 0x5DC, 0, 1, 0x190, 0x1E, 7, { { 0x105, 3 } } },

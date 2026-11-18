@@ -24,7 +24,7 @@ typedef enum ShadowProjection {
 /*
  * Texture descriptor and quad command of the 2D draw layer (GameTexImage and a
  * GfxPrim with its vertices, gxstate.h). light_shadow_prepass fills a Draw2DTex from the shadow map's
- * HSD_ImageDesc and draws it back over itself as blurred quads.
+ * HSD_ImageDesc. Then it draws it back over itself as blurred quads.
  */
 typedef struct Draw2DTex {
     /* 0x00 */ u16 height;

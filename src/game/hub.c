@@ -6,8 +6,8 @@
  *  - This unit only matches with `-inline deferred,auto`, which emits the functions
  *    and the data in reverse source order. The functions are therefore written in
  *    reverse address order, and the .bss objects in reverse order of their addresses.
- *  - The `static` helpers (hub_draw_*, hub_init_icons) are inlined into their callers
- *    but the compiler also emits them as functions; the linker strips those copies.
+ *  - The `static` helpers (hub_draw_*, hub_init_icons) are inlined into their callers.
+ *    The compiler also emits them as functions, and the linker strips those copies.
  *    The copies still matter: they are why the .rodata pool has the unsigned
  *    int-to-float constant and 1.0f ahead of hub_draw_hud's own literals.
  */
@@ -52,8 +52,8 @@ HubIcon g_hub_icons[HUB_ICON_COUNT] = {
     { 0x149, 0xB1, 9 },   { 0x162, 0xEC, 0xF }, { 0x13B, 0x3B, 7 },   { 0x140, 0xDE, 0xA },
 };
 
-/* Enters the story hub (scene 5): queues the stage's terrain files and the mission's script (y/s/jNN.lsc of mission +
- * 1), sets up the picture, icons, panels and windows, and starts black on a fresh entry (GameData.flags bit 1 clear).
+/* Enters the story hub (scene 5). Queues the stage's terrain files and the mission's script (y/s/jNN.lsc of mission +
+ * 1) and sets up the picture, icons, panels and windows. On a fresh entry (GameData.flags bit 1 clear) it starts black.
  * After a story's last mission it skips the mission title (mode 0 at once instead of 4). */
 void hub_enter(s32 arg)
 {
@@ -144,9 +144,9 @@ void hub_draw_3d(void)
 {
 }
 
-/* Draws the hub every frame: the picture and icons, the button plates (rebuilt for the mode when flagged), the bottom
- * plate shown in the options, the info and options windows, the fade, the mission title (mode 4) and the card screen
- * (mode 1). */
+/* Draws the hub every frame: the picture and icons, and the button plates (rebuilt for the mode when flagged). Then
+ * the bottom plate shown in the options, the info and options windows, the fade, the mission title (mode 4) and the
+ * card screen (mode 1). */
 void hub_draw_hud(void)
 {
     HubScene* h = &g_hub;
@@ -342,8 +342,8 @@ static void hub_draw_icons(HubScene* hh)
     }
 }
 
-/* The hub's update, every frame. Carries out a requested scene change (title, card menu, the mission's map), then by
- * mode: the options (2), the card save screen (1), the ending event (9) or the unused mode 7 event, and otherwise runs
+/* The hub's update, every frame. Carries out a requested scene change (title, card menu, the mission's map). Then by
+ * mode: the options (2), the card save screen (1), the ending event (9) or the unused mode 7 event. Otherwise it runs
  * the story script until a command yields, then the menu input. */
 void hub_update(void)
 {
@@ -443,7 +443,7 @@ HubScript* hub_get_script(void)
     return &g_hub_script;
 }
 
-/* Called when the mission script has loaded: converts the two entry words to command indices, and starts the script at
+/* Called when the mission script has loaded: converts the two entry words to command indices. Starts the script at
  * command 0 on a fresh entry, or at entry_a (the hub's resume point) when GameData.flags bit 1 is set. */
 void hub_on_script_loaded(DvdRequest* req, int ok)
 {
@@ -471,7 +471,7 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
 
 /*
  * One step of the story script interpreter. GameData.flags (game_get_flags / game_set_flags) are
- * used as the interpreter's own state: bit 7 (0x80) a command is in progress, bit 10 (0x400)
+ * used as the interpreter's own state. Bit 7 (0x80): a command is in progress. Bit 10 (0x400):
  * the interpreter yields for this frame (hub_update loops until it is set).
  */
 void hub_script_step(void)
@@ -736,10 +736,10 @@ static inline int hub_army_ready(void)
     return 1;
 }
 
-/* The hub menu's input on controller 1. In mode 0, once the intro has passed (GameData.flags bit 1): A opens the card
- * menu or closes the info window, Y the options, Z the save screen and START the mission (refused with the info window
- * when a marshal has no monsters). In mode 2 the options: up and down pick a row, left and right change it, A keeps it
- * and B restores the saved values. */
+/* The hub menu's input on controller 1. Mode 0, once the intro has passed (GameData.flags bit 1): A opens the card
+ * menu or closes the info window, Y the options, Z the save screen. START starts the mission; it is refused with the
+ * info window when a marshal has no monsters. In mode 2 the options: up and down pick a row, left and right change it,
+ * A keeps it and B restores the saved values. */
 void hub_update_menu(void)
 {
     HubScene* h = &g_hub;

@@ -10,9 +10,9 @@
 #endif
 
 /* Development-build debug print, compiled out of the retail game: `if (c) GX_DPRINT((...));` leaves an empty
- * `if` behind (the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
- * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main). Reconstructed: the original's macro name, message and
- * exact condition are unknown.
+ * `if` behind. The retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
+ * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main. Reconstructed: the original's macro name, message
+ * and exact condition are unknown.
  * Matching shape: docs/hard-functions.md, prim_set_blend. */
 #define GX_DPRINT(args)
 
@@ -91,7 +91,7 @@ GameTexBuf* g_efb_tex_slots[4];
 GfxOT g_gfx_ot;
 
 /*
- * The original unit has an earlier function that the linker stripped: it
+ * The original unit has an earlier function that the linker stripped. It
  * references the state caches in address order, which is what lays out .bss
  * (objects are placed in order of first use). Kept here so the layout matches.
  * Extend it with every further cache object of the unit (g_gxcache_tex_map ..

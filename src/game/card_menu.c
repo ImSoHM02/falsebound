@@ -41,8 +41,8 @@ int text_newline_code(void); /* TextState.newline_code */
 
 CardMenu g_cmenu;
 
-/* The first two objects of the unit's .rodata (0x8017A9E8, a table of seven {monster, skill, result} fusion rules, 0x2A
-   bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
+/* The first two objects of the unit's .rodata. 0x8017A9E8 is a table of seven {monster, skill, result} fusion rules,
+   0x2A bytes; it is also the anchor the float pool is addressed from. 0x8017AA14 is 0x24 bytes. */
 const u16 cmenu_fusion_rules[7][3] = {
     { 0x18, 0x1A, 0x1D }, { 0x35, 0x1A, 0x2F }, { 0x06, 0x19, 0x7D }, { 0x5D, 0x19, 0x79 }, { 0x69, 0x3C, 0x6A }, { 0x38, 0x1F, 0x29 }, { 0x0A, 0x1F, 0x2A },
 };
@@ -118,7 +118,7 @@ int (*cmenu_comparators[9])(const void*, const void*) = {
 #define CARD_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 
-/* Opens the menu. arg bit 7 selects ranking (challenge) mode and arg & 0xF the side; a negative arg comes back from a
+/* Opens the menu. arg bit 7 selects ranking (challenge) mode and arg & 0xF the side. A negative arg comes back from a
    challenge battle and only marks the set-up as pending. */
 void cmenu_enter(int arg)
 {

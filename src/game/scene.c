@@ -1,8 +1,8 @@
 /*
- * Scene and frame unit (0x8009C110-0x8009F10C): the scene switcher and its
- * per-scene dispatchers (update, 3D pass, HUD pass, enter, exit), the system
- * state accessors, the debug menu, the disc error and pause screens and the
- * frame present/wait functions that main() calls once per frame.
+ * Scene and frame unit (0x8009C110-0x8009F10C). It holds the scene switcher and
+ * its per-scene dispatchers (update, 3D pass, HUD pass, enter, exit), the system
+ * state accessors, the debug menu, the disc error and pause screens. It also has
+ * the frame present/wait functions that main() calls once per frame.
  * See docs/game-structs.md, section 2 and 3.
  */
 #include <stdlib.h>

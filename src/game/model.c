@@ -3,9 +3,9 @@
  *
  * The functions are written in REVERSE address order (the last function of the unit first), like game/light.c, and
  * the unit is built with -inline off,deferred:
- *  - `deferred` emits the functions in reverse source order, which gives the original forward .text layout, and it
- *    creates the read-only templates of local aggregate initialisers (`Vec zero = {...}`) in source order, i.e. in
- *    reverse address order at the start of .rodata, with the float and string literals after them in code order;
+ *  - `deferred` emits the functions in reverse source order, which gives the original forward .text layout. It also
+ *    creates the read-only templates of local aggregate initialisers (`Vec zero = {...}`) in source order. They land in
+ *    reverse address order at the start of .rodata, with the float and string literals after them in code order.
  *  - `off` keeps the three HSD accessors (HSD_JObjSetTranslate/Rotation/Scale) out of line, emitted after their first
  *    user.
  * Helpers must therefore be defined above their first user's definition and called functions further down need a
@@ -70,9 +70,9 @@ extern HSD_PEDesc g_pe_default_table[16];
 
 /*
  * The game's two HSD MObj subclasses ("custom_hsd_mobj0", "custom_hsd_mobj1", registered in the
- * "custom_class_library"): an HSD_MObj with the owning ModelSlot stored behind it. mobj0 records the slot that
- * model_parse_archive is building (g_model_building) when the MObj is loaded, mobj1 additionally builds the
- * colour/blend effect of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
+ * "custom_class_library"): an HSD_MObj with the owning ModelSlot stored behind it. When the MObj is loaded, mobj0
+ * records the slot that model_parse_archive is building (g_model_building). mobj1 also builds the colour/blend
+ * effect of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
  */
 typedef struct ModelMObj {
     /* 0x00 */ HSD_MObj parent;
@@ -315,7 +315,7 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
 }
 
 /*
- * Completion callback of the scene archive read (req->user = category << 16 | scene index): cuts the archive into the
+ * Completion callback of the scene archive read (req->user = category << 16 | scene index). Cuts the archive into the
  * 20 scenery models (offsets from the table of the scene) and parses each into slots 0x14..0x27. After a failed read
  * the slots are just marked as not loading.
  */
@@ -521,7 +521,7 @@ void model_load_done(DvdRequest* req, int ok)
 }
 
 /*
- * Parses the archive that was loaded into file (size bytes, capped by the length word in front of it): finds the
+ * Parses the archive that was loaded into file (size bytes, capped by the length word in front of it). Finds the
  * scene data, measures the animation sets (anim_length), builds the joint tree and numbers its joints and pobjs.
  * 0 = the archive is bad.
  */
@@ -880,7 +880,7 @@ void model_shapeanim_length(HSD_ShapeAnimJoint* joint, f32* max)
 
 /*
  * Walks the joint tree in traversal order (the count is kept in *counter). index >= 0 returns the joint with that
- * number (calling cb(index, jobj) on it); index == -1 calls cb for every joint and returns NULL.
+ * number (calling cb(index, jobj) on it). index == -1 calls cb for every joint and returns NULL.
  */
 HSD_JObj* model_find_joint(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*))
 {
@@ -967,8 +967,8 @@ s32 model_get_index(s32 slot)
 }
 
 /*
- * Per frame update of a model that is not drawn through model_draw: settles a pending pose change, steps the
- * animation, pushes the transform into the joint tree and refreshes the derived data (bounds centre and corners,
+ * Per frame update of a model that is not drawn through model_draw. Settles a pending pose change, steps the
+ * animation and pushes the transform into the joint tree. Then refreshes the derived data (bounds centre and corners,
  * attachment point positions).
  */
 s32 model_update(s32 slot)
@@ -1067,7 +1067,7 @@ s32 model_draw_request_default(s32 slot, s32 sorted)
 }
 
 /*
- * Queues a draw of the model for the ordering table instead of drawing it now: culls what is not visible, packs the
+ * Queues a draw of the model for the ordering table instead of drawing it now. Culls what is not visible, packs the
  * arguments that differ from the slot's own into a ModelDrawReq and hands it to model_draw_queue.
  */
 s32 model_draw_request(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
@@ -1178,7 +1178,7 @@ s32 model_draw_request(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a
 
 /*
  * Queues a copy of req as a deferred call of model_draw_queued_cb in the ordering table. With `sorted` the priority is
- * the depth of pos (the bounds centre moved along with the model when pos is NULL) times 4, else the command is flagged
+ * the depth of pos times 4 (pos NULL: the bounds centre moved along with the model). Otherwise the command is flagged
  * (0x20000) and goes to the last bucket.
  */
 s32 model_draw_queue(ModelDrawReq* req, s32 sorted, Vec* pos)
@@ -1264,9 +1264,9 @@ void model_draw_queued_cb(uintptr_t arg)
 /*
  * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects. When
  * either is active the model is drawn into the capture pass (model_pass_begin) and composited back by
- * model_pass_composite. anim and xform (NULL = the slot's own) override the pose, mask the culling flags of the pobjs,
- * cb runs after the capture copy, cb2 before the composite. center != 0 sizes the composite quad to the model's sphere,
- * keep is passed on to model_pass_capture.
+ * model_pass_composite. anim and xform (NULL = the slot's own) override the pose. mask masks the culling flags of the
+ * pobjs. cb runs after the capture copy, cb2 before the composite. center != 0 sizes the composite quad to the model's
+ * sphere. keep is passed on to model_pass_capture.
  */
 s32 model_draw(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep)
@@ -1625,8 +1625,8 @@ void model_pass_end(void)
 
 /*
  * Advances the animation state of one model by one logic tick (advance != 0) and
- * re-poses its joint tree: channel 0 drives the HSD animation, channel 1 is the
- * animation being faded out and is blended in through a temporary joint tree.
+ * re-poses its joint tree. Channel 0 drives the HSD animation. Channel 1 is the
+ * animation being faded out; it is blended in through a temporary joint tree.
  * The step is scaled by the number of retraces per frame (sys_frame_retraces_get), so
  * animations run in 60 Hz time.
  */
@@ -3041,7 +3041,7 @@ f32 model_get_radius(s32 slot)
 /*
  * Placeholder for dropped code: unreferenced in the retail build, so the linker removes it. The original had a function
  * here that set a ModelXform to its defaults (four Vec templates in .rodata: zero position, rotation and unkC0, scale
- * one) and used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in the pool before the first float
+ * one). It used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in the pool before the first float
  * literal of the unit. Matching shape: docs/hard-functions.md, model_dead_xform_default.
  */
 f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)

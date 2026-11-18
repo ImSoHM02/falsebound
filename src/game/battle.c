@@ -51,13 +51,13 @@ int ui_num_printf(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* c
 int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
 #define BATTLE_NUM_C ui_num_printf
 #define BATTLE_NUM_A ui_num_printf_alpha
-/* Console view of cam_fx_start with the frame count as s32: the original passes battle_cam_place's count without the
-   u16 truncation the camera.h prototype would add; camera.c truncates it itself where it stores it, so both views
+/* Console view of cam_fx_start with the frame count as s32. The original passes battle_cam_place's count without the
+   u16 truncation the camera.h prototype would add. camera.c truncates it itself where it stores it, so both views
    behave the same. */
 #undef cam_fx_start
 int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
-/* Console view of game_pad_get_stick (pad.c) returning int: the battle code reads the stick as a plain int and
-   sign-extends it at the use, without the sign extension right after the call that pad.h's s8 prototype implies. The
+/* Console view of game_pad_get_stick (pad.c) returning int. The battle code reads the stick as a plain int and
+   sign-extends it at the use. There is no sign extension right after the call, which pad.h's s8 prototype implies. The
    value is the same: pad.c returns the s8 already sign-extended. The PC build uses pad.h's prototype. */
 #undef game_pad_get_stick
 int game_pad_get_stick(s32 port, s32 kind);
@@ -161,10 +161,10 @@ typedef struct PopupSort {
 } PopupSort;
 
 /*
- * Layout placeholders for the unit's data in front of the code's own objects (to be split into the real objects by the
- * workers who match their users, then replaced by typed definitions):
+ * Layout placeholders for the unit's data in front of the code's own objects. They are to be split into the real
+ * objects by the workers who match their users, then replaced by typed definitions.
  *  - .rodata 0x8017A6C0..0x8017A8C4: the file-scope tables and strings (three u8 tables, ten Shift-JIS menu strings,
- *    the command table's constants), then the aggregate templates of the functions after battle_popup_draw in reverse
+ *    the command table's constants). Then the aggregate templates of the functions after battle_popup_draw in reverse
  *    function order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
  *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
  *    bit mask, flags, name, message index). The first jump tables follow it. It is defined below (`battle_menu`) with
@@ -205,13 +205,13 @@ static const u8 effect_rodata_head[0x6C] = {
 };
 
 /*
- * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console), 4 rows of 7 entries { button
- * mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry (a string of
- * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
- * the skill (battle_menu_skill_codes[i], filled by battle_menu_row_build). An unused entry has no name and the message
- * index 0x8000. The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the
- * console's table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: battle_turn_step
- * takes a button only for entries with a name, so the battle would wait in phase 5 for ever.)
+ * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console). It has 4 rows of 7 entries
+ * { button mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry: a string
+ * of effect_rodata_head (only its being non-NULL matters while a message index is set). In row 1 it is the glyph buffer
+ * of the skill (battle_menu_skill_codes[i], filled by battle_menu_row_build). An unused entry has no name and the
+ * message index 0x8000. The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit
+ * order; the console's table has 0x80 | kind in that byte. (A zero table never lets the player choose a command:
+ * battle_turn_step takes a button only for entries with a name, so the battle would wait in phase 5 for ever.)
  */
 extern u16 battle_menu_skill_codes[3][0x28];
 #define effect_menu_str(off) ((void*) &effect_rodata_head[off])
@@ -258,10 +258,10 @@ static BattleMenuRow battle_menu[4] = {
 BattleState g_battle;
 u16 battle_menu_skill_codes[3][0x28];
 
-/* Starts a battle in `arena` with lighting set `story` (0-2): resets the battle state and both sides, sets the arena's
-   terrain, attaches the army-slot monsters, loads the assets, builds the arena, sets up the camera and starts the
-   music. `flags` choose the set-up steps (4 load the monsters' assets, 8 hide unloaded models for their fade-in, 0x10
-   set up the monster models). */
+/* Starts a battle in `arena` with lighting set `story` (0-2). Resets the battle state and both sides, sets the arena's
+   terrain and attaches the army-slot monsters. Then loads the assets, builds the arena, sets up the camera and starts
+   the music. `flags` choose the set-up steps: 4 load the monsters' assets, 8 hide unloaded models for their fade-in,
+   0x10 set up the monster models. */
 void battle_enter(s32 flags, s32 arena, s32 story)
 {
     BattleState* b = &g_battle;
@@ -637,8 +637,8 @@ void battle_setup_models(s32 flags)
     }
 }
 
-/* Sets up the battle camera: the centre and minimum distance (larger in the God arenas), each grid cell's distance from
-   the arena's positions, then a random start cell, and places the camera there. */
+/* Sets up the battle camera: the centre and minimum distance (larger in the God arenas), and each grid cell's distance
+   from the arena's positions. Then picks a random start cell and places the camera there. */
 void battle_cam_setup(void)
 {
     BattleState* b = &g_battle;
@@ -828,8 +828,8 @@ void battle_attach_all(s32 flags)
     }
 }
 
-/* Re-links the monsters in `mask` (bit side * 8 + monster) to their army slots (flags bit 2 resets them in place),
-   reapplies their traits with bit 8 and loads their assets with bit 4. */
+/* Re-links the monsters in `mask` (bit side * 8 + monster) to their army slots; flags bit 2 resets them in place.
+   Reapplies their traits with bit 8 and loads their assets with bit 4. */
 void battle_attach_mask(s32 flags, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -969,7 +969,7 @@ void battle_marshal_ability(s32 side)
     }
 }
 
-/* Applies a monster's traits (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage) and checks its
+/* Applies a monster's traits (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage). Checks its
    special attack (bit 2): sets the special-ready bit and, for a combined special, links the partner allies. */
 void battle_apply_traits(s32 flags, s32 side, s32 mon)
 {
@@ -1611,8 +1611,8 @@ void battle_update(void)
         }                        \
     } while (0)
 
-/* Runs one tick of the acting monster's turn (`side`, `mon`) in the current phase: the command menu and its sub-menus,
-   the computer's choice, and the start, load, effect, run and end steps of every action. */
+/* Runs one tick of the acting monster's turn (`side`, `mon`) in the current phase. That covers the command menu and its
+   sub-menus, the computer's choice, and the start, load, effect, run and end steps of every action. */
 void battle_turn_step(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -1766,8 +1766,8 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
-        /* Target choice on the own (0x13, 0x15) or the enemy side (0x14, 0x16): frame the pickable monsters; A, Y and X
-           pick monster 0, 1 or 2, left and right move the camera, B goes back to after_phase. */
+        /* Target choice on the own (0x13, 0x15) or the enemy side (0x14, 0x16): frame the pickable monsters. A, Y and
+           X pick monster 0, 1 or 2, left and right move the camera, B goes back to after_phase. */
         case BATTLE_PHASE_TARGET_OWN_CAMERA:
         case BATTLE_PHASE_TARGET_FOE_CAMERA:
             t = b->phase != BATTLE_PHASE_TARGET_OWN_CAMERA;
@@ -3061,8 +3061,8 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
-        /* Information (Y): 0x7D shows the monster tiles (left and right pick one, Y switches sides, L and R change the
-           page, A opens 0x7E); 0x7E steps through the page's rows with up and down. B goes back. */
+        /* Information (Y). 0x7D shows the monster tiles: left and right pick one, Y switches sides, L and R change the
+           page, A opens 0x7E. 0x7E steps through the page's rows with up and down. B goes back. */
         case BATTLE_PHASE_CMD_INFO:
             v = battle_hud_slot[mon];
             b->phase_scratch = side;
@@ -3260,8 +3260,8 @@ void battle_turn_step(s32 side, s32 mon)
     }
 }
 
-/* The computer player's turn: the first rule that returns 1 wins (revive, heal, combination, cure: no roll; special 1
-   in 3; each skill card 1 in 3; guard 1 in 6; wait 1 in 10; attack). Under status 6 it only attacks. No rule flees. */
+/* The computer player's turn: the first rule that returns 1 wins. Revive, heal, combination, cure: no roll. Special
+   1 in 3; each skill card 1 in 3; guard 1 in 6; wait 1 in 10; attack. Under status 6 it only attacks. No rule flees. */
 void battle_ai_choose(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3385,8 +3385,8 @@ s32 battle_ai_heal(s32 side, s32 mon)
     return 0;
 }
 
-/* Computer rule 3: when the acting monster is below 30 percent HP or has at most 1 energy, uses a combination card for
-   the side's trio or a pair with an ally. Returns 1 when it chose. */
+/* Computer rule 3: when the acting monster is below 30 percent HP or has at most 1 energy, it uses a combination card.
+   The card is for the side's trio or a pair with an ally. Returns 1 when it chose. */
 s32 battle_ai_combo(s32 side, s32 mon)
 {
     s32 sh;
@@ -3792,8 +3792,8 @@ s32 battle_compare(s32 op, s32 a, s32 b)
     }
 }
 
-/* Picks the computer's target from `mask` by target mode: 0 the user itself 1 in 2 when allowed, else a random own
-   monster in the mask; 3 a random enemy in the mask. Any other mode the whole mask. */
+/* Picks the computer's target from `mask` by target mode. 0: the user itself 1 in 2 when allowed, else a random own
+   monster in the mask. 3: a random enemy in the mask. Any other mode: the whole mask. */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask)
 {
     s32 bit;
@@ -4181,8 +4181,8 @@ s32 battle_result(s32* out)
     return !(alive & 1);
 }
 
-/* Flee chance in percent: phase_scratch = energy * 20 + 50 (battle_turn_step phase 0xA), plus 255 - initiative of each
-   living own monster, minus the same for each living enemy, clamped to 0..100, against a roll of 0..99. */
+/* Flee chance in percent: phase_scratch = energy * 20 + 50 (battle_turn_step phase 0xA). Add 255 - initiative of each
+   living own monster, minus the same for each living enemy. Clamped to 0..100, against a roll of 0..99. */
 s32 battle_flee_roll(s32 side)
 {
     BattleState* b = &g_battle;
@@ -4436,8 +4436,8 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     b->fl.slow = slow;
 }
 
-/* Moves `eye` along its line to `target` until the living monsters of mask_a fit the screen (plus `margin`), keeps it
-   within the arena's cam_max of the centre and not below its start height, and raises it over any monster of mask_b in
+/* Moves `eye` along its line to `target` until the living monsters of mask_a fit the screen (plus `margin`). Keeps it
+   within the arena's cam_max of the centre and not below its start height. Raises it over any monster of mask_b in
    the way. */
 void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
@@ -4618,8 +4618,8 @@ void battle_cam_push_out_cur(f32 depth)
     battle_cam_push_out(g_battle.cam_pos_idx[0], g_battle.cam_pos_idx[1], depth);
 }
 
-/* Sets the depth of camera grid cell (a, c) to its depth plus `depth`, pushed out so no living monster crosses the
-   plane `depth` units along the view, clamped to cam_min..cam_max. Gods and their forms are left out. */
+/* Sets the depth of camera grid cell (a, c) to its depth plus `depth`. It is pushed out so no living monster crosses
+   the plane `depth` units along the view, clamped to cam_min..cam_max. Gods and their forms are left out. */
 void battle_cam_push_out(s32 a, s32 c, f32 depth)
 {
     BattleState* b = &g_battle;
@@ -4895,9 +4895,9 @@ void battle_statuses_tick(s32 side, s32 mon)
     }
 }
 
-/* Ticks status `which` of a monster (model slot `slot` for the popup): it ends with a chance in 1,000 of 40 per turn it
-   has lasted plus chance_tbl (times luck for 4-7). Otherwise regeneration (0) heals and poison (4) hurts 10 * strength
-   +- strength. Returns 1 if it ended. */
+/* Ticks status `which` of a monster (model slot `slot` for the popup). It ends with a chance in 1,000 of 40 per turn
+   it has lasted plus chance_tbl (times luck for 4-7). Otherwise regeneration (0) heals and poison (4) hurts
+   10 * strength +- strength. Returns 1 if it ended. */
 s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
 {
     /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by
@@ -5103,9 +5103,9 @@ s32 battle_mon_can_act(s32 side, s32 mon)
     return am->energy >= 1;
 }
 
-/* Returns the targets of the monster's special attack if it can use it now (ready, 2 energy, not confused, and the
-   linked allies alive with 2 energy and not confused), else 0. *out gets the monsters its group target mode leaves
-   out. */
+/* Returns the targets of the monster's special attack if it can use it now, else 0. It needs: ready, 2 energy, not
+   confused, and the linked allies alive with 2 energy and not confused. *out gets the monsters its group target mode
+   leaves out. */
 s32 battle_special_ready(s32 side, s32 mon, s32* out)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -5244,7 +5244,7 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
     return result;
 }
 
-/* Returns a mask of the monster's card slots (bit 0-2) with uses left and a target; *out marks the slots whose target
+/* Returns a mask of the monster's card slots (bit 0-2) with uses left and a target. *out marks the slots whose target
    mode leaves monsters out. 0 for a confused monster. */
 s32 battle_usable_skills(s32 side, s32 mon, s32* out)
 {
@@ -5536,9 +5536,9 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     return 0;
 }
 
-/* Applies a basic attack that landed: power from ATK, the passive and the equipped cards, a critical hit, the DEF and
-   guard rules, statuses from the passive and the cards, the target's statuses 1-3 and traits, then the damage, score
-   and, on a kill, experience and affinity drift. */
+/* Applies a basic attack that landed. Power comes from ATK, the passive and the equipped cards, and a critical hit.
+   Then the DEF and guard rules, statuses from the passive and the cards, the target's statuses 1-3 and traits. Then the
+   damage, score and, on a kill, experience and affinity drift. */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     s32 dmg;
@@ -5766,8 +5766,8 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
-/* The counter-attack of a target under status 2: (side, mon) strikes (tside, tmon) for half its ATK, / 10 +- 1 percent
-   with only the reduced-damage trait, and the score and kill rewards of a normal hit. */
+/* The counter-attack of a target under status 2: (side, mon) strikes (tside, tmon) for half its ATK. With only the
+   reduced-damage trait it is / 10 +- 1 percent. It gets the score and kill rewards of a normal hit. */
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     ArmySlotMonster* ts;
@@ -5899,9 +5899,9 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     return 0;
 }
 
-/* Applies special kind 0 to one target: damage from ATK +- fx.eff_val (minus with eff_up 2) with the critical, DEF and
-   guard rules of a basic attack; eff_up 1 also lowers the target's ATK by eff_val2. Then the target's statuses 1-3, its
-   traits and the rewards. */
+/* Applies special kind 0 to one target. Damage from ATK +- fx.eff_val (minus with eff_up 2) with the critical, DEF and
+   guard rules of a basic attack. eff_up 1 also lowers the target's ATK by eff_val2. Then the target's statuses 1-3,
+   its traits and the rewards. */
 void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
@@ -6582,8 +6582,8 @@ s32 battle_run_damage(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
-/* Applies a damage card to one target: its value (plus the user's power for categories 5-9) / 10 +- 1 percent, halved
-   by a guard; sub_effect 0 also sets a status, 6 drains energy. Then the score and the kill rewards. */
+/* Applies a damage card to one target: its value (plus the user's power for categories 5-9) / 10 +- 1 percent. A guard
+   halves it. sub_effect 0 also sets a status, 6 drains energy. Then the score and the kill rewards. */
 void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6726,8 +6726,8 @@ void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
         if (side != tside) {
             battle_add_score(side, 0xFA);
         }
-        /* Original slip: value is a status number (0..8), not a mask, so no bit 4..7 is ever set and the status-name
-           popup (message 0x41 + status) never shows for an effect-3 card; battle_fx_damage/battle_fx_buff build the
+        /* Original slip: value is a status number (0..8), not a mask, so no bit 4..7 is ever set. So the status-name
+           popup (message 0x41 + status) never shows for an effect-3 card. battle_fx_damage/battle_fx_buff build the
            mask. */
         for (k = 4; k < 8; k++) {
             if (value & (1 << k)) {
@@ -6761,7 +6761,7 @@ s32 battle_run_buff(s32 side, s32 mon, s32 mask)
 }
 
 /* Raises one target's ATK by the card's value (plus the user's power for categories 5-9; 9,999 at most). sub_effect 0
-   also sets a status, 5 adds half of the HP it takes from the living allies, 6 gives energy. */
+   also sets a status. 5 adds half of the HP it takes from the living allies. 6 gives energy. */
 void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am;
@@ -6901,9 +6901,9 @@ s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
     return 1;
 }
 
-/* Merges the monsters in phase_scratch into combination result phase_arg in slot `mon` of `side`: the others are
-   emptied, the result is built from their average experience, the merge is recorded on the side, and the new monster is
-   loaded. */
+/* Merges the monsters in phase_scratch into combination result phase_arg in slot `mon` of `side`. The others are
+   emptied and the result is built from their average experience. The merge is recorded on the side, and the new
+   monster is loaded. */
 void battle_fx_summon_targets(int side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -6974,8 +6974,8 @@ s32 battle_run_summon(s32 side, s32 arg, s32 mon)
     return 1;
 }
 
-/* Summons God phase_scratch into slot `mon` of `side` from the side's average experience: the other monsters are
-   emptied, the arena becomes a God arena, and a God in the same slot on the other side takes its alternate form. */
+/* Summons God phase_scratch into slot `mon` of `side` from the side's average experience. The other monsters are
+   emptied and the arena becomes a God arena. A God in the same slot on the other side takes its alternate form. */
 void battle_fx_summon(int side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -7038,8 +7038,8 @@ void battle_fx_summon(int side, s32 mon)
     }
 }
 
-/* Drives a target's hit reaction from the effect's result `mode`: 1-3 start the hit animation (set 2), and 3 while it
-   plays holds it near frames 11-16; 4 blends back to the idle animation. */
+/* Drives a target's hit reaction from the effect's result `mode`. 1-3 start the hit animation (set 2). While it plays,
+   3 holds it near frames 11-16. 4 blends back to the idle animation. */
 void battle_mon_anim(s32 side, s32 mon, s32 mode)
 {
     s32 model;
@@ -7212,9 +7212,9 @@ void battle_mons_fade(void)
    (battle_status_tint). Returns 1 while it is fading. */
 s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
 {
-    /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the
-       blend mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static
-       (its place in .rodata is the parse position of this function). */
+    /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes). Each
+       is the blend mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local
+       static (its place in .rodata is the parse position of this function). */
     static const BattleStatusTint battle_status_tint[8] = {
         { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
         { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
@@ -7303,8 +7303,8 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
     return ret;
 }
 
-/* Draws the battle's 2D HUD each frame: the target markers, the command menu rows, the info view, the command banner,
-   the six HP plates, side 0's experience windows and the START summary. The title demo draws only its ranking
+/* Draws the battle's 2D HUD each frame: the target markers, the command menu rows and the info view. Then the command
+   banner, the six HP plates, side 0's experience windows and the START summary. The title demo draws only its ranking
    pictures. */
 void battle_draw_hud(void)
 {
@@ -7611,8 +7611,8 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
     }
 }
 
-/* Draws the marshal's experience window of `side` at (x, y): name, level and experience as they count up, each stat
-   that grew with its old and new value, and a level-up badge. */
+/* Draws the marshal's experience window of `side` at (x, y): name, level and experience as they count up. Each stat
+   that grew is shown with its old and new value, and a level-up badge. */
 void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7699,8 +7699,8 @@ void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
     }
 }
 
-/* Draws monster `mon`'s experience window of `side` at (x, y): name, level and experience as they count up, each stat
-   that grew with its old and new value, and a level-up badge. */
+/* Draws monster `mon`'s experience window of `side` at (x, y): name, level and experience as they count up. Each stat
+   that grew is shown with its old and new value, and a level-up badge. */
 void battle_draw_mon_result(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7899,7 +7899,7 @@ s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXCo
     return r;
 }
 
-/* Draws a bar of width w * scale at (x, y) in `color` (0xRRGGBBAA), bright in the middle and dark at the edges; `dim`
+/* Draws a bar of width w * scale at (x, y) in `color` (0xRRGGBBAA), bright in the middle and dark at the edges. `dim`
    scales it by hud_dim (the full HP bar's pulse). */
 void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 {
@@ -8317,8 +8317,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     return 1;
 }
 
-/* Draws the information view (phases 0x7D, 0x7E) for side phase_scratch: the Team Make Up panel of the chosen monster,
-   the detail window of the chosen row, the tile cursor and the moving selection frame (hud_rect). */
+/* Draws the information view (phases 0x7D, 0x7E) for side phase_scratch. It shows the Team Make Up panel of the chosen
+   monster, the detail window of the chosen row, the tile cursor and the moving selection frame (hud_rect). */
 void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 {
     BattleState* b = &g_battle;
@@ -8414,9 +8414,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     }
 }
 
-/* Draws the command banner over the acting monster's plate column, by BattleState.banner: for a basic attack the
-   monster's passive ability (Battle Art) name, message 0x1AB + id; else the special attack's name, the card's name or
-   the flee message 0x43. */
+/* Draws the command banner over the acting monster's plate column, by BattleState.banner. For a basic attack it is the
+   monster's passive ability (Battle Art) name, message 0x1AB + id. Otherwise it is the special attack's name, the
+   card's name or the flee message 0x43. */
 void battle_draw_command_banner(u8 alpha)
 {
     ArmySlotMonster* m;
@@ -9031,8 +9031,8 @@ void battle_popups_draw(void)
     }
 }
 
-/* Draws one popup at view position `pos`: a number (damage 4, critical 5, healing 6), a fixed message (kinds 0-3), a
-   status name with its icon (7-10) or a result (11-13). */
+/* Draws one popup at view position `pos`. It is a number (damage 4, critical 5, healing 6), a fixed message (kinds
+   0-3), a status name with its icon (7-10) or a result (11-13). */
 void battle_popup_draw(BattlePopup* p, Vec* pos)
 {
     BattleState* b = &g_battle;
