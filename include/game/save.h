@@ -168,6 +168,28 @@ typedef struct SaveFileHeader {
 #define SAVE_FLOW_CANCELLED 0x200 /* left with "Continue without saving" or No */
 #define SAVE_FLOW_ERASED 0x300    /* load flow: the corrupt file was deleted */
 
+/* Menu states of the card flows (SaveCtx.state). The three flows share the numbers; save_msg_draw draws the
+   choice labels and the "next" arrow from them. */
+#define SAVE_STATE_INIT          0x00 /* not started: the next call sets up the context */
+#define SAVE_STATE_MOUNT         0x01 /* mount the card (save_card_mount_first) */
+#define SAVE_STATE_OPEN          0x02 /* open the save file */
+#define SAVE_STATE_READ          0x03 /* load flow: read and check the file */
+#define SAVE_STATE_CHECK_SPACE   0x04 /* no file yet: check the free space for a new one */
+#define SAVE_STATE_FORMAT        0x05 /* format the card */
+#define SAVE_STATE_CREATE        0x06 /* save flow: "press A to begin saving", then create the file */
+#define SAVE_STATE_WRITE         0x08 /* save flow: write the image */
+#define SAVE_STATE_CLOSE_DONE    0x0A /* close the card and report SAVE_FLOW_DONE */
+#define SAVE_STATE_CLOSE_CANCEL  0x0B /* close the card and report SAVE_FLOW_CANCELLED (save flow: ask to go on first) */
+#define SAVE_STATE_CLOSE_ERASED  0x0C /* load flow: close the card and report SAVE_FLOW_ERASED */
+#define SAVE_STATE_NEEDS_FORMAT  0x14 /* the card needs formatting: Format or Continue, then the format question */
+#define SAVE_STATE_OVERWRITE_ASK 0x15 /* save flow: overwrite the existing file? */
+#define SAVE_STATE_GO_ON_ASK     0x16 /* after a cancel or error: go on without saving (save) or start anyway (check) */
+#define SAVE_STATE_ERROR         0x17 /* an error message; a swapped card starts over */
+#define SAVE_STATE_DATA_EXISTS   0x18 /* card check: a save file exists already; A starts the game, B cancels */
+#define SAVE_STATE_FINISHED      0x19 /* saved, loaded or formatted: A leaves */
+#define SAVE_STATE_CORRUPT       0x28 /* load flow: the file is corrupt: Delete or Continue, then the delete question */
+#define SAVE_STATE_DELETE        0x29 /* load flow: delete the corrupt file */
+
 /* Text ids of the memory card messages (SaveCtx.message, shown_message; docs/game-engine.md, "The card flows and their
    messages"). */
 #define SAVE_MSG_FATAL             0x5EF /* CARD_RESULT_FATAL_ERROR */
@@ -249,7 +271,7 @@ typedef struct SaveCtx {
     /* 0xA10C */ s32 detach_result;         /* result delivered to save_card_detach_cb (the detach callback of
                                                CARDMountAsync) */
     /* 0xA110 */ s32 card_result;           /* last CARD_RESULT_* */
-    /* 0xA114 */ s32 state;                 /* menu state (SaveState) */
+    /* 0xA114 */ s32 state;                 /* menu state (SAVE_STATE_*) */
     /* 0xA118 */ s32 sub;                   /* sub state inside a dialog state */
     /* 0xA11C */ s32 step;                  /* step of the current helper */
     /* 0xA120 */ s32 substep;               /* 0 = call not yet issued, 1 = issued, wait for the callback */

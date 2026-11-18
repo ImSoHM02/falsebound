@@ -93,7 +93,7 @@ void save_msg_draw(void)
 
     if (ctx->choice == -1 || ctx->choice == 1) {
         right = 536.0f + (64.0f - half_w) + extra_w;
-        if (ctx->state == 0x14) {
+        if (ctx->state == SAVE_STATE_NEEDS_FORMAT) {
             text_measure(text_get_message(0x12C, buf, 0x5A8), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 198.0f - label1_w / 2.0f;
             if (lx < 24.0f + (64.0f - half_w)) {
@@ -108,7 +108,7 @@ void save_msg_draw(void)
             }
             text_draw_msg_at(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
             text_draw_msg_alpha_at(0x80, 0x5A9, (lx2 + half_w), (256.0f + half_h));
-        } else if (ctx->state == 0x28) {
+        } else if (ctx->state == SAVE_STATE_CORRUPT) {
             text_measure(text_get_message(0x12C, buf, 0x5AA), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 198.0f - label1_w / 2.0f;
             if (lx < 24.0f + (64.0f - half_w)) {
@@ -140,7 +140,7 @@ void save_msg_draw(void)
             text_draw_msg_alpha_at(0x80, 0x5A3, (lx2 + half_w), (256.0f + half_h));
         }
     }
-    if (ctx->state == 0x17) {
+    if (ctx->state == SAVE_STATE_ERROR) {
         if (ctx->mode == 2) {
             text_measure(text_get_message(0x12C, buf, 0x5AB), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 332.0f - label1_w / 2.0f;
@@ -168,26 +168,26 @@ void save_msg_draw(void)
         break;
     }
     switch (ctx->state) {
-    case 0x14:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x18:
-    case 0x19:
+    case SAVE_STATE_NEEDS_FORMAT:
+    case SAVE_STATE_OVERWRITE_ASK:
+    case SAVE_STATE_GO_ON_ASK:
+    case SAVE_STATE_ERROR:
+    case SAVE_STATE_DATA_EXISTS:
+    case SAVE_STATE_FINISHED:
     case 0x1A:
         arrow = 1;
         break;
-    case 6:
+    case SAVE_STATE_CREATE:
         if (ctx->sub == 0) {
             arrow = 1;
         }
         break;
-    case 5:
+    case SAVE_STATE_FORMAT:
         if (ctx->sub == 1) {
             arrow = 1;
         }
         break;
-    case 0x28:
+    case SAVE_STATE_CORRUPT:
         arrow = 1;
         break;
     }
@@ -1123,86 +1123,86 @@ int save_flow_save(int mode)
     int r;
 
     msg = ctx->shown_message;
-    if (ctx->state == 0) {
+    if (ctx->state == SAVE_STATE_INIT) {
         save_ctx_init();
         ctx->mode = 1;
-        ctx->state = 1;
+        ctx->state = SAVE_STATE_MOUNT;
     }
     ctx->writing = 0;
-    if (ctx->state == 1) {
+    if (ctx->state == SAVE_STATE_MOUNT) {
         /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 2;
+            ctx->state = SAVE_STATE_OPEN;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
             case CARD_RESULT_ENCODING:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 break;
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 2) {
+    } else if (ctx->state == SAVE_STATE_OPEN) {
         /* Open the file: an existing one asks to overwrite, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0x15;
+            ctx->state = SAVE_STATE_OVERWRITE_ASK;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOFILE:
-                ctx->state = 4;
+                ctx->state = SAVE_STATE_CHECK_SPACE;
                 msg = SAVE_MSG_CHECKING;
                 break;
             case CARD_RESULT_BROKEN:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 snd_play(SE_ERROR);
                 break;
             case CARD_RESULT_IOERROR:
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         }
-    } else if (ctx->state == 4) {
+    } else if (ctx->state == SAVE_STATE_CHECK_SPACE) {
         /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 6;
+            ctx->state = SAVE_STATE_CREATE;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 break;
             case CARD_RESULT_READY:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 break;
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 6) {
+    } else if (ctx->state == SAVE_STATE_CREATE) {
         /* "Press A to begin saving", then create the file. */
         if (ctx->sub == 0) {
             msg = SAVE_MSG_SAVE_ASK;
@@ -1212,7 +1212,7 @@ int save_flow_save(int mode)
                 ctx->substep = SAVE_SUB_ISSUE;
             } else if (r == SAVE_FAILED) {
                 msg = ctx->message;
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
@@ -1223,7 +1223,7 @@ int save_flow_save(int mode)
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1234,37 +1234,37 @@ int save_flow_save(int mode)
             r = save_card_create(ctx);
             msg = ctx->message;
             if (r == SAVE_DONE) {
-                ctx->state = 8;
+                ctx->state = SAVE_STATE_WRITE;
                 ctx->sub = 1;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
             } else if (r == SAVE_FAILED) {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
             }
         }
-    } else if (ctx->state == 8) {
+    } else if (ctx->state == SAVE_STATE_WRITE) {
         /* Write the image. */
         ctx->writing = 1;
         r = save_write(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0x19;
+            ctx->state = SAVE_STATE_FINISHED;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
         } else if (r == SAVE_FAILED) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 5) {
+    } else if (ctx->state == SAVE_STATE_FORMAT) {
         /* Format, then wait for A on the result before the save goes on. */
         if (ctx->sub == 0) {
             r = save_card_format(ctx);
@@ -1274,7 +1274,7 @@ int save_flow_save(int mode)
                 ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 1;
             } else if (r == SAVE_FAILED) {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 0;
@@ -1283,7 +1283,7 @@ int save_flow_save(int mode)
         } else {
             r = save_card_mount(ctx);
             if (TRIGGER(PAD_BUTTON_A)) {
-                ctx->state = 6;
+                ctx->state = SAVE_STATE_CREATE;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 0;
@@ -1294,13 +1294,13 @@ int save_flow_save(int mode)
                 ctx->substep = SAVE_SUB_ISSUE;
             } else if (r == SAVE_FAILED) {
                 msg = ctx->message;
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
             }
         }
-    } else if (ctx->state == 0x14) {
+    } else if (ctx->state == SAVE_STATE_NEEDS_FORMAT) {
         /* The card needs formatting: Format or Continue without saving, then the format question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
@@ -1321,7 +1321,7 @@ int save_flow_save(int mode)
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 0xB;
+                    ctx->state = SAVE_STATE_CLOSE_CANCEL;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = SAVE_SUB_ISSUE;
@@ -1330,7 +1330,7 @@ int save_flow_save(int mode)
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1340,13 +1340,13 @@ int save_flow_save(int mode)
         } else if (ctx->sub == 2) {
             msg = SAVE_MSG_FORMAT_ASK;
             if (TRIGGER(PAD_BUTTON_A)) {
-                ctx->state = 5;
+                ctx->state = SAVE_STATE_FORMAT;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1359,7 +1359,7 @@ int save_flow_save(int mode)
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1369,7 +1369,7 @@ int save_flow_save(int mode)
                 break;
             }
             if (ctx->detach_result == CARD_RESULT_NOCARD) {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1378,7 +1378,7 @@ int save_flow_save(int mode)
                 ctx->choice = 0;
             }
         }
-    } else if (ctx->state == 0x15) {
+    } else if (ctx->state == SAVE_STATE_OVERWRITE_ASK) {
         /* Overwrite the existing file? */
         msg = SAVE_MSG_OVERWRITE_ASK;
         r = save_card_mount(ctx);
@@ -1397,10 +1397,10 @@ int save_flow_save(int mode)
             }
             if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
-                    ctx->state = 8;
+                    ctx->state = SAVE_STATE_WRITE;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 0xB;
+                    ctx->state = SAVE_STATE_CLOSE_CANCEL;
                     snd_play(SE_CANCEL);
                 }
                 ctx->sub = 0;
@@ -1409,7 +1409,7 @@ int save_flow_save(int mode)
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1422,14 +1422,14 @@ int save_flow_save(int mode)
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             msg = ctx->message;
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             ctx->choice = 0;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 0x17) {
+    } else if (ctx->state == SAVE_STATE_ERROR) {
         /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
         if (r == SAVE_DONE) {
@@ -1438,7 +1438,7 @@ int save_flow_save(int mode)
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
-                ctx->state = 1;
+                ctx->state = SAVE_STATE_MOUNT;
             }
         } else if (r == SAVE_FAILED) {
             msg = ctx->message;
@@ -1446,20 +1446,20 @@ int save_flow_save(int mode)
             ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xB;
+            ctx->state = SAVE_STATE_CLOSE_CANCEL;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
-    } else if (ctx->state == 0x19) {
+    } else if (ctx->state == SAVE_STATE_FINISHED) {
         /* Saved: A leaves. */
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xA;
+            ctx->state = SAVE_STATE_CLOSE_DONE;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
-    } else if (ctx->state == 0x16) {
+    } else if (ctx->state == SAVE_STATE_GO_ON_ASK) {
         /* After a cancel or error: leave, or start over. */
         msg = mode == 1 ? 0x650 : 0x649;
         if (ctx->sub == 0) {
@@ -1480,10 +1480,10 @@ int save_flow_save(int mode)
                     ctx->step = 0;
                     ctx->substep = SAVE_SUB_ISSUE;
                     ctx->choice = 0;
-                    ctx->state = 0;
+                    ctx->state = SAVE_STATE_INIT;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 1;
+                    ctx->state = SAVE_STATE_MOUNT;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = SAVE_SUB_ISSUE;
@@ -1492,7 +1492,7 @@ int save_flow_save(int mode)
                 }
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 1;
+                ctx->state = SAVE_STATE_MOUNT;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1502,27 +1502,27 @@ int save_flow_save(int mode)
         }
     }
     /* Close the card and finish, or ask the leave question first in modes 1 and 2. */
-    if (ctx->state == 0xA || ctx->state == 0xB) {
+    if (ctx->state == SAVE_STATE_CLOSE_DONE || ctx->state == SAVE_STATE_CLOSE_CANCEL) {
         r = save_card_close(ctx);
         if (r == SAVE_DONE) {
-            if (ctx->state == 0xA) {
+            if (ctx->state == SAVE_STATE_CLOSE_DONE) {
                 ctx->sub = 0;
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
-                ctx->state = 0;
+                ctx->state = SAVE_STATE_INIT;
             } else if (mode == 0) {
                 ctx->sub = 0;
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
-                ctx->state = 0;
+                ctx->state = SAVE_STATE_INIT;
             } else {
                 ctx->sub = 0;
                 ret = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
-                ctx->state = 0x16;
+                ctx->state = SAVE_STATE_GO_ON_ASK;
             }
         } else if (r == SAVE_FAILED) {
             if (mode == 0) {
@@ -1530,13 +1530,13 @@ int save_flow_save(int mode)
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
-                ctx->state = 0;
+                ctx->state = SAVE_STATE_INIT;
             } else {
                 ctx->sub = 0;
                 ret = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
-                ctx->state = 0x16;
+                ctx->state = SAVE_STATE_GO_ON_ASK;
             }
         }
     }
@@ -1553,59 +1553,59 @@ int save_flow_load(int unused)
     int r;
 
     msg = ctx->shown_message;
-    if (ctx->state == 0) {
+    if (ctx->state == SAVE_STATE_INIT) {
         save_ctx_init();
         ctx->mode = 2;
-        ctx->state = 1;
+        ctx->state = SAVE_STATE_MOUNT;
     }
-    if (ctx->state == 1) {
+    if (ctx->state == SAVE_STATE_MOUNT) {
         /* Mount the card. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 2;
+            ctx->state = SAVE_STATE_OPEN;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 2) {
+    } else if (ctx->state == SAVE_STATE_OPEN) {
         /* Open the save file. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 3;
+            ctx->state = SAVE_STATE_READ;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 3) {
+    } else if (ctx->state == SAVE_STATE_READ) {
         /* Read and check the file. */
         r = save_read(ctx);
         if (r == SAVE_DONE) {
-            ctx->state = 0x19;
+            ctx->state = SAVE_STATE_FINISHED;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
         } else if (r == SAVE_FAILED) {
             if (ctx->message == SAVE_MSG_DATA_CORRUPT) {
-                ctx->state = 0x28;
+                ctx->state = SAVE_STATE_CORRUPT;
             } else {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
         msg = ctx->message;
-    } else if (ctx->state == 0x28) {
+    } else if (ctx->state == SAVE_STATE_CORRUPT) {
         /* The file is corrupt: Delete or Continue without saving, then the delete question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
@@ -1626,7 +1626,7 @@ int save_flow_load(int unused)
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 0xC;
+                    ctx->state = SAVE_STATE_CLOSE_ERASED;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = SAVE_SUB_ISSUE;
@@ -1635,7 +1635,7 @@ int save_flow_load(int unused)
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1645,13 +1645,13 @@ int save_flow_load(int unused)
         } else if (ctx->sub == 2) {
             msg = SAVE_MSG_DELETE_ASK;
             if (TRIGGER(PAD_BUTTON_A)) {
-                ctx->state = 0x29;
+                ctx->state = SAVE_STATE_DELETE;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1664,7 +1664,7 @@ int save_flow_load(int unused)
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1674,7 +1674,7 @@ int save_flow_load(int unused)
                 break;
             }
             if (ctx->detach_result == CARD_RESULT_NOCARD) {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1683,24 +1683,24 @@ int save_flow_load(int unused)
                 ctx->choice = 0;
             }
         }
-    } else if (ctx->state == 0x29) {
+    } else if (ctx->state == SAVE_STATE_DELETE) {
         /* Delete the file. */
         r = save_card_delete(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
         } else if (r == SAVE_FAILED) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 0x17) {
+    } else if (ctx->state == SAVE_STATE_ERROR) {
         /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
         if (r == SAVE_DONE) {
@@ -1709,7 +1709,7 @@ int save_flow_load(int unused)
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
-                ctx->state = 1;
+                ctx->state = SAVE_STATE_MOUNT;
             }
         } else if (r == SAVE_FAILED) {
             msg = ctx->message;
@@ -1717,27 +1717,27 @@ int save_flow_load(int unused)
             ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xB;
+            ctx->state = SAVE_STATE_CLOSE_CANCEL;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
-    } else if (ctx->state == 0x19) {
+    } else if (ctx->state == SAVE_STATE_FINISHED) {
         /* Loaded: A leaves. */
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xA;
+            ctx->state = SAVE_STATE_CLOSE_DONE;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     }
     /* Close the card and report done, cancelled or erased. */
-    if (ctx->state == 0xA || ctx->state == 0xB || ctx->state == 0xC) {
+    if (ctx->state == SAVE_STATE_CLOSE_DONE || ctx->state == SAVE_STATE_CLOSE_CANCEL || ctx->state == SAVE_STATE_CLOSE_ERASED) {
         r = save_card_close(ctx);
         if (r == SAVE_DONE) {
-            if (ctx->state == 0xA) {
+            if (ctx->state == SAVE_STATE_CLOSE_DONE) {
                 ret = SAVE_FLOW_DONE;
-            } else if (ctx->state == 0xC) {
+            } else if (ctx->state == SAVE_STATE_CLOSE_ERASED) {
                 ret = SAVE_FLOW_ERASED;
             } else {
                 ret = SAVE_FLOW_CANCELLED;
@@ -1745,11 +1745,11 @@ int save_flow_load(int unused)
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
-            ctx->state = 0;
+            ctx->state = SAVE_STATE_INIT;
         } else if (r == SAVE_FAILED) {
-            if (ctx->state == 0xA) {
+            if (ctx->state == SAVE_STATE_CLOSE_DONE) {
                 ret = SAVE_FLOW_DONE;
-            } else if (ctx->state == 0xC) {
+            } else if (ctx->state == SAVE_STATE_CLOSE_ERASED) {
                 ret = SAVE_FLOW_ERASED;
             } else {
                 ret = SAVE_FLOW_CANCELLED;
@@ -1776,102 +1776,102 @@ int save_flow_check(int unused)
     int r;
 
     msg = ctx->shown_message;
-    if (ctx->state == 0) {
+    if (ctx->state == SAVE_STATE_INIT) {
         save_ctx_init();
         ctx->mode = 0;
-        ctx->state = 1;
+        ctx->state = SAVE_STATE_MOUNT;
     }
-    if (ctx->state == 1) {
+    if (ctx->state == SAVE_STATE_MOUNT) {
         /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 2;
+            ctx->state = SAVE_STATE_OPEN;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
             case CARD_RESULT_ENCODING:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 break;
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         }
-    } else if (ctx->state == 2) {
+    } else if (ctx->state == SAVE_STATE_OPEN) {
         /* Open the file: an existing one shows the overwrite warning, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0x18;
+            ctx->state = SAVE_STATE_DATA_EXISTS;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOFILE:
-                ctx->state = 4;
+                ctx->state = SAVE_STATE_CHECK_SPACE;
                 msg = SAVE_MSG_CHECKING;
                 break;
             case CARD_RESULT_BROKEN:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 break;
             case CARD_RESULT_IOERROR:
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         }
-    } else if (ctx->state == 4) {
+    } else if (ctx->state == SAVE_STATE_CHECK_SPACE) {
         /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0xA;
+            ctx->state = SAVE_STATE_CLOSE_DONE;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
-                ctx->state = 0x14;
+                ctx->state = SAVE_STATE_NEEDS_FORMAT;
                 snd_play(SE_ERROR);
                 break;
             case CARD_RESULT_READY:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 snd_play(SE_ERROR);
                 break;
             default:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
         }
-    } else if (ctx->state == 5) {
+    } else if (ctx->state == SAVE_STATE_FORMAT) {
         /* Format the card. */
         r = save_card_format(ctx);
         msg = ctx->message;
         if (r == SAVE_DONE) {
-            ctx->state = 0x19;
+            ctx->state = SAVE_STATE_FINISHED;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
         } else if (r == SAVE_FAILED) {
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
-    } else if (ctx->state == 0x14) {
+    } else if (ctx->state == SAVE_STATE_NEEDS_FORMAT) {
         /* The card needs formatting: Format or Continue without saving, then the format question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
@@ -1892,7 +1892,7 @@ int save_flow_check(int unused)
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 0x16;
+                    ctx->state = SAVE_STATE_GO_ON_ASK;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = SAVE_SUB_ISSUE;
@@ -1901,7 +1901,7 @@ int save_flow_check(int unused)
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0x16;
+                ctx->state = SAVE_STATE_GO_ON_ASK;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1911,13 +1911,13 @@ int save_flow_check(int unused)
         } else if (ctx->sub == 2) {
             msg = SAVE_MSG_FORMAT_ASK;
             if (TRIGGER(PAD_BUTTON_A)) {
-                ctx->state = 5;
+                ctx->state = SAVE_STATE_FORMAT;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0x16;
+                ctx->state = SAVE_STATE_GO_ON_ASK;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -1930,7 +1930,7 @@ int save_flow_check(int unused)
         } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1940,7 +1940,7 @@ int save_flow_check(int unused)
                 break;
             }
             if (ctx->detach_result == CARD_RESULT_NOCARD) {
-                ctx->state = 0x17;
+                ctx->state = SAVE_STATE_ERROR;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1949,7 +1949,7 @@ int save_flow_check(int unused)
                 ctx->choice = 0;
             }
         }
-    } else if (ctx->state == 0x17) {
+    } else if (ctx->state == SAVE_STATE_ERROR) {
         /* An error message: A goes on to the start-anyway question. */
         r = save_card_mount(ctx);
         if (r == SAVE_DONE) {
@@ -1958,7 +1958,7 @@ int save_flow_check(int unused)
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
-                ctx->state = 1;
+                ctx->state = SAVE_STATE_MOUNT;
             }
         } else if (r == SAVE_FAILED) {
             msg = ctx->message;
@@ -1966,12 +1966,12 @@ int save_flow_check(int unused)
             ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0x16;
+            ctx->state = SAVE_STATE_GO_ON_ASK;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
-    } else if (ctx->state == 0x18) {
+    } else if (ctx->state == SAVE_STATE_DATA_EXISTS) {
         /* Save data exists already: A starts the game, B cancels. */
         msg = SAVE_MSG_DATA_EXISTS;
         r = save_card_mount(ctx);
@@ -1980,19 +1980,19 @@ int save_flow_check(int unused)
             ctx->substep = SAVE_SUB_ISSUE;
         } else if (r == SAVE_FAILED) {
             msg = ctx->message;
-            ctx->state = 0x17;
+            ctx->state = SAVE_STATE_ERROR;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xA;
+            ctx->state = SAVE_STATE_CLOSE_DONE;
             snd_play(SE_DECIDE);
         } else if (TRIGGER(PAD_BUTTON_B)) {
-            ctx->state = 0xB;
+            ctx->state = SAVE_STATE_CLOSE_CANCEL;
             snd_play(SE_CANCEL);
         }
-    } else if (ctx->state == 0x16) {
+    } else if (ctx->state == SAVE_STATE_GO_ON_ASK) {
         /* "Start game anyway?" Yes or No. */
         msg = SAVE_MSG_START_ANYWAY;
         if (ctx->sub == 0) {
@@ -2008,10 +2008,10 @@ int save_flow_check(int unused)
             }
             if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
-                    ctx->state = 0xA;
+                    ctx->state = SAVE_STATE_CLOSE_DONE;
                     snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
-                    ctx->state = 0xB;
+                    ctx->state = SAVE_STATE_CLOSE_CANCEL;
                     snd_play(SE_CANCEL);
                 }
                 ctx->sub = 0;
@@ -2020,7 +2020,7 @@ int save_flow_check(int unused)
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
-                ctx->state = 0xB;
+                ctx->state = SAVE_STATE_CLOSE_CANCEL;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = SAVE_SUB_ISSUE;
@@ -2028,26 +2028,26 @@ int save_flow_check(int unused)
                 snd_play(SE_CANCEL);
             }
         }
-    } else if (ctx->state == 0x19) {
+    } else if (ctx->state == SAVE_STATE_FINISHED) {
         /* Formatted: A starts the game. */
         if (TRIGGER(PAD_BUTTON_A)) {
-            ctx->state = 0xA;
+            ctx->state = SAVE_STATE_CLOSE_DONE;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     }
     /* Close the card and report done or cancelled. */
-    if (ctx->state == 0xA || ctx->state == 0xB) {
+    if (ctx->state == SAVE_STATE_CLOSE_DONE || ctx->state == SAVE_STATE_CLOSE_CANCEL) {
         r = save_card_close(ctx);
         if (r == SAVE_DONE) {
-            ret = ctx->state == 0xA ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
+            ret = ctx->state == SAVE_STATE_CLOSE_DONE ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
-            ctx->state = 0;
+            ctx->state = SAVE_STATE_INIT;
         } else if (r == SAVE_FAILED) {
-            ret = ctx->state == 0xA ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
+            ret = ctx->state == SAVE_STATE_CLOSE_DONE ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = SAVE_SUB_ISSUE;
@@ -2076,7 +2076,7 @@ int save_ctx_init(void)
     ctx->detach_result = 0;
     ctx->async_result = 0;
     ctx->card_result = 0;
-    ctx->state = 0;
+    ctx->state = SAVE_STATE_INIT;
     ctx->sub = 0;
     ctx->step = 0;
     ctx->substep = SAVE_SUB_ISSUE;
