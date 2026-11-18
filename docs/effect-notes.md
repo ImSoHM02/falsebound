@@ -461,7 +461,7 @@ Accepted (rows in `docs/hard-functions.md` "Fakematches" where they are stand-in
   `depth[8]`), out-of-bounds `Vec c[3]` writes, all under `#ifndef TARGET_PC` with a safe PC branch.
 
 Not accepted: empty `if`s, `volatile`, invented wrappers whose only job is operand order, no-op casts or masks, self-assignments,
-comma tricks (permuter junk; `tools/permuter_filter.py` flags them). A permuter output is only a hint (e.g. a no-op mask meant
+comma tricks (permuter junk). A permuter output is only a hint (e.g. a no-op mask meant
 "another expression node here"); check it for changed semantics.
 
 ## 6. Known WARN classes of `equiv_check` (modules)

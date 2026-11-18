@@ -58,11 +58,10 @@ What works end to end: `python configure.py && ninja` slices the modules from th
 
 ### Recipe for a module
 
-1. `python tools/module_setup.py add <name>` (adds the config.yml `modules:` and `modules.sha1` lines), then `ninja`: dtk writes `config/GYFEA4/<name>/symbols.txt` and `splits.txt`; the rebuilt REL is already checked.
-2. `python tools/module_setup.py splits <name>`: one unit `effect/<name>.c` with all sections, data labels marked `scope:local` (otherwise mwld warns about FORCEACTIVE labels the compiler does not emit).
-3. Write `src/effect/<name>.c` (the work-area struct first; `include/effect/effect.h` has the protocol, `include/effect/imports.h` the battle wrappers that have no header yet). Entry points are `_prolog`, `_epilog`, `_unresolved(work, cmd)`; module-local functions are `static` with the dtk names (`fn_<id>_<off>`), prototypes first, definitions in address order. `python tools/module_setup.py status` lists what is configured and matching.
-4. `python configure.py && ninja build/GYFEA4/src/effect/<name>.o`, then compare with `build/GYFEA4/<name>/obj/effect/<name>.o` (objdiff, or a script that compares function bytes with relocations masked).
-5. When every function matches, including `.rodata`: add the name to `effect_matching` in `configure.py` and run the gate.
+1. Configuration (done for all 233 modules; the setup script that did it has since been removed): a config.yml `modules:` entry and a `modules.sha1` line, from which dtk writes `config/GYFEA4/<name>/symbols.txt` and `splits.txt` and checks the rebuilt REL; then one unit `effect/<name>.c` with all sections, data labels marked `scope:local` (otherwise mwld warns about FORCEACTIVE labels the compiler does not emit).
+2. Write `src/effect/<name>.c` (the work-area struct first; `include/effect/effect.h` has the protocol, `include/effect/imports.h` the battle wrappers that have no header yet). Entry points are `_prolog`, `_epilog`, `_unresolved(work, cmd)`; module-local functions are `static` with the dtk names (`fn_<id>_<off>`), prototypes first, definitions in address order.
+3. `python configure.py && ninja build/GYFEA4/src/effect/<name>.o`, then compare with `build/GYFEA4/<name>/obj/effect/<name>.o` (objdiff, or a script that compares function bytes with relocations masked).
+4. When every function matches, including `.rodata`: add the name to `effect_matching` in `configure.py` and run the gate.
 
 ### Compiler and flags
 
@@ -70,7 +69,7 @@ GC/1.3.2 like the game code, `-O4,p -inline noauto -str reuse,readonly -sdata 0 
 
 ### Shared bodies and module sources (2026-10-08)
 
-All 233 modules are configured (`python tools/module_setup.py add --all`, `splits --all`; the REL rebuild stays byte-identical, `233 files OK`; a full rebuild of the 233 module objects takes about 15 s at `-j4`) and every one has a source skeleton `src/effect/<name>.c`. The 3997 function instances fall into 1528 body classes (`python tools/module_bodies.py`; the 1630 of the first count counted pool displacements as differences). Each shared body is written once as a `static` function in `src/effect/lib/<group>/<name>.inc` and included where the class occurs; the per-module `symbols.txt` carry the shared names, so objdiff pairs them by name. Layout, registry, workflow, tools and the compiler lessons are in `docs/effect-lib.md`.
+All 233 modules are configured (the REL rebuild stays byte-identical, `233 files OK`; a full rebuild of the 233 module objects takes about 15 s at `-j4`) and every one has a source skeleton `src/effect/<name>.c`. The 3997 function instances fall into 1528 body classes (`python tools/module_bodies.py`; the 1630 of the first count counted pool displacements as differences). Each shared body is written once as a `static` function in `src/effect/lib/<group>/<name>.inc` and included where the class occurs; the per-module `symbols.txt` carry the shared names, so objdiff pairs them by name. Layout, registry, workflow, tools and the compiler lessons are in `docs/effect-lib.md`.
 
 - Source order of a module: the library bodies first (ascending), then `_prolog`, `_epilog`, `_unresolved`. The linker puts the entry points first in `.text`, but the compiler saw the library first, and the literal pool is in definition order.
 - Two pool heads are stand-ins for dead library functions (fakematch, `docs/hard-functions.md`): `pool_prefix.inc` (157 modules) and `pool_head_a.inc` (75 modules, atlas first). A module may also keep a library body that its live code does not call (b075 keeps `fx_rings_step`), because the original object still had its pool entries.

@@ -13,7 +13,7 @@ Rules and levers for matching work, one or two lines each. Full texts are in `do
 - **Register-only diffs can hide behaviour differences (G9):** branch-free `a < b` and `b < a` share instructions (`battle_flee_roll`). Run all three checkers (section 7) before calling C "functionally equivalent".
 
 **Natural-C rule** (owner rulings 2026-10-23..29; source of truth: `docs/contributing.md` "Matching rules", `docs/effect-notes.md` section 5, the Fakematches rows of `docs/hard-functions.md`):
-- Refused: empty `if`s or blocks; no-op or same-type casts and masks, self-assignment (`slot = (u8)slot;`), widenings or masks on an argument that only move the allocator numbering, signedness casts that steer a compare, narrowing an operand the target uses raw; `volatile`, `goto` and comma tricks, invented wrappers, `int&`, `__declspec(weak)`, dead stores (`f(i = x)`), new pragma kinds, permuter junk (`tools/permuter_filter.py`).
+- Refused: empty `if`s or blocks; no-op or same-type casts and masks, self-assignment (`slot = (u8)slot;`), widenings or masks on an argument that only move the allocator numbering, signedness casts that steer a compare, narrowing an operand the target uses raw; `volatile`, `goto` and comma tricks, invented wrappers, `int&`, `__declspec(weak)`, dead stores (`f(i = x)`), new pragma kinds, permuter junk.
 - Accepted as ordinary C: typed literals; clamp and boolean ternaries, if/else clamps; variable reuse; field re-reads; repeated real statements; unused initialised template locals; assignment inside an expression; `x = x | 1`, `/ 4.0f`, chained assignments; `(v >> 16) & 0xFF` before a `u8` store; a narrowing the target shows (`clrlwi` before a store); a narrowing cast in a call argument; a callee taking its byte from an `int` parameter (`slot &= 0xFF;`); declared types chosen from codegen (`s32` vs `int`, 8.2); another spelling of the same address (`&sc.src + 2`; the byte-stride form where the function already uses it); C99 compound literals for colours; library bodies for N items with N = 1.
 - With evidence only: one-pass loops (dump shows loop motion; a row unless over a real one-entry list or the N = 1 form); module-local inline helpers doing real work; a helper's check written out at a call site (a second helper copy is refused); `*_dead` pool stand-ins matching a sibling's literal run; compiled-out debug checks where the binary shows debug remains; console-only header views (`HUD_TEXT`, `TEXT_CODES`, ...). Each listed fakematch gets a hard-functions row.
 - Exhausted functions may link through an original-code stand-in (section 7). Rulings are the orchestrator's: report new constructs.
@@ -73,7 +73,7 @@ Full text: MN4a (general levers, CU2-CU11), MN4b (dumps; A1, G1-G10, E16-E17), M
 
 **Stack:** size classes (section 5); slots 8 low = an array one class short (SL186); never-read stores are array elements or struct temps (R1, B1, L1).
 
-**Method.** **Search, don't guess:** climb declaration, statement, loop-form, operand and role variants; read every permuter win. For register puzzles dump first (section 7), map vregs, ask the model (`rasim.py --what`, `permnum.py`), then choose the lever for the edit kind (D1, D2). Start from `build/diag/` (T4) or `tools/struct_diag.py` (T5).
+**Method.** **Search, don't guess:** climb declaration, statement, loop-form, operand and role variants; read every permuter win. For register puzzles dump first (section 7), map vregs, ask the model (`rasim.py --what`, `permnum.py`), then choose the lever for the edit kind (D1, D2). Start from `build/diag/` (T4).
 
 ## 5. Structure and inlining patterns
 
@@ -122,7 +122,7 @@ Full text: MN7 (debugger: MN4b).
 - Function order before linking (SL308; section 1); data-only NonMatching units for game content (SL312; section 2). A linked module's `.init` functions are paired by objdiff (identity `symbol_mappings`) and read by the three checkers in either code section (SL311).
 
 **Diagnosis** (main checkout's gitignored `build/cw/worker_tools/`, READMEs there):
-- mwcc-debugger dumps (below); **scheduler simulator** `schedsim/` (SL175: `validate|show|whatif|search`, `cutsearch.py`); **batch diagnoses** `debugger_batch/` -> `build/diag/index.md` and per-function edit sets (T4); **`python tools/struct_diag.py --out build/diag`** classifies structural near-misses and quotes the levers this file, `effect-notes.md` and the log give (T5; `--function`, `--selftest`).
+- mwcc-debugger dumps (below); **scheduler simulator** `schedsim/` (SL175: `validate|show|whatif|search`, `cutsearch.py`); **batch diagnoses** `debugger_batch/` -> `build/diag/index.md` and per-function edit sets (T4).
 - **Natural-C permuter** `ncperm/` (SL300, SL305): only accepted source changes, beam search over combined moves; every find goes to the orchestrator. **Source-pattern catalogue** `srccat/` (SL301): constructs mapped to allocator patterns from 801 exact functions (`query.py`; 8.2 "Allocator rules checked on the matched corpus").
 
 **Workspace.**

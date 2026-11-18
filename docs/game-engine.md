@@ -372,7 +372,7 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   meeting the hand's grip at both hand-overs only holds when the arm's IK solve (chain 84/85 on goal 131, which hangs below the
   constrained hidden joints 127-129) matches the one the animation was made with.
 
-Details: [src/sysdolphin/baselib/](../src/sysdolphin/baselib/), [hsd/jobj.h](../include/game/hsd/jobj.h), [model-recon.md](model-recon.md), [game-structs.md](game-structs.md) 4.8, 4.16.
+Details: [src/sysdolphin/baselib/](../src/sysdolphin/baselib/), [hsd/jobj.h](../include/game/hsd/jobj.h), [game-structs.md](game-structs.md) 4.8, 4.16.
 
 ### 2.3 Model slots
 
