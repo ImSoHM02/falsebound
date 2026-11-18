@@ -201,13 +201,13 @@ void cmenu_enter(int arg)
         m->cam_pitch = 0x1000;
         m->cam_yaw = 0;
         if (rank_mode != 0) {
-            CardMenuRow r = { PAD_BUTTON_START, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
+            CardMenuRow row = { PAD_BUTTON_START, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
 
-            cmenu_rows[0][1] = r;
+            cmenu_rows[0][1] = row;
         } else {
-            CardMenuRow r = { PAD_BUTTON_X, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 };
+            CardMenuRow row = { PAD_BUTTON_X, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 };
 
-            cmenu_rows[0][1] = r;
+            cmenu_rows[0][1] = row;
         }
         battle_assign_model_slots(0);
         for (i = 0; i < 3; i++) {
@@ -379,26 +379,26 @@ void cmenu_update(void)
         m->glow_step = m->glow_step * 0xFFFFFFFF;
     }
     {
-        int t = m->glow + (s8) m->glow_step;
+        int val = m->glow + (s8) m->glow_step;
 
-        m->glow = CARD_MAX0(t) < 0x80 ? CARD_MAX0(t) : 0x80;
+        m->glow = CARD_MAX0(val) < 0x80 ? CARD_MAX0(val) : 0x80;
     }
     ui_dash_step();
     if (m->page_fade >= 0x80) {
         /* The C stick turns the preview camera in the formation pages. */
         if (mode >= 3 && mode < 8) {
-            s8 a = game_pad_get_stick(0, 2);
-            s8 b = game_pad_get_stick(0, 3);
+            s8 cstick_x = game_pad_get_stick(0, 2);
+            s8 cstick_y = game_pad_get_stick(0, 3);
 
-            if (b != 0) {
-                int t = m->cam_pitch + (b << 9) / 59;
+            if (cstick_y != 0) {
+                int val = m->cam_pitch + (cstick_y << 9) / 59;
 
-                m->cam_pitch = CARD_MAX0(t) < 0x3900 ? CARD_MAX0(t) : 0x3900;
+                m->cam_pitch = CARD_MAX0(val) < 0x3900 ? CARD_MAX0(val) : 0x3900;
             }
-            if (a != 0) {
-                m->cam_yaw = (m->cam_yaw + 0x10000 + (a << 9) / 59) % 0x10000;
+            if (cstick_x != 0) {
+                m->cam_yaw = (m->cam_yaw + 0x10000 + (cstick_x << 9) / 59) % 0x10000;
             }
-            if (a != 0 || b != 0) {
+            if (cstick_x != 0 || cstick_y != 0) {
                 cmenu_update_camera();
             }
         }
@@ -517,24 +517,24 @@ void cmenu_update(void)
                 int k;
 
                 if (rep & PAD_DIR_LEFT_RIGHT) {
-                    int t = m->sel;
-                    int d = 1;
+                    int val = m->sel;
+                    int dir = 1;
 
                     if (rep & PAD_DIR_LEFT) {
-                        d = -1;
+                        dir = -1;
                     }
-                    m->sel = (t + 3 + d) % 3;
+                    m->sel = (val + 3 + dir) % 3;
                     snd_play(SE_CURSOR);
                 } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                    int t = m->detail_page;
-                    int d = 1;
+                    int val = m->detail_page;
+                    int dir = 1;
 
                     if (rep & PAD_TRIGGER_L) {
-                        d = -1;
+                        dir = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->detail_page = t % 3;
+                    val += dir;
+                    val += 3;
+                    m->detail_page = val % 3;
                     snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -591,13 +591,13 @@ void cmenu_update(void)
                     int old = m->grid_top;
 
                     if (rep & PAD_STICK_UP) {
-                        int t = old - 4;
+                        int val = old - 4;
 
-                        m->grid_top = CARD_MAX0(t);
+                        m->grid_top = CARD_MAX0(val);
                     } else {
-                        int t = old + 4;
+                        int val = old + 4;
 
-                        m->grid_top = t < CARD_GRID_LAST ? t : CARD_GRID_LAST;
+                        m->grid_top = val < CARD_GRID_LAST ? val : CARD_GRID_LAST;
                     }
                     if (m->grid_top != old) {
                         snd_play(SE_SCROLL);
@@ -650,11 +650,11 @@ void cmenu_update(void)
                     m->grid_row = (y + 4) % 4;
                     snd_play(SE_CURSOR);
                 } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                    int d = (rep & PAD_TRIGGER_L) ? -1 : 1;
+                    int dir = (rep & PAD_TRIGGER_L) ? -1 : 1;
 
-                    int t = m->sort_key[fast];
+                    int val = m->sort_key[fast];
 
-                    m->sort_key[fast] = (t + 9 + d) % 9;
+                    m->sort_key[fast] = (val + 9 + dir) % 9;
                     cmenu_sort_list();
                     snd_play(SE_CURSOR);
                 } else {
@@ -706,24 +706,24 @@ void cmenu_update(void)
                 int k;
 
                 if (rep & PAD_DIR_LEFT_RIGHT) {
-                    int t = m->sel;
-                    int d = 1;
+                    int val = m->sel;
+                    int dir = 1;
 
                     if (rep & PAD_DIR_LEFT) {
-                        d = -1;
+                        dir = -1;
                     }
-                    m->sel = (t + 3 + d) % 3;
+                    m->sel = (val + 3 + dir) % 3;
                     snd_play(SE_CURSOR);
                 } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                    int t = m->detail_page;
-                    int d = 1;
+                    int val = m->detail_page;
+                    int dir = 1;
 
                     if (rep & PAD_TRIGGER_L) {
-                        d = -1;
+                        dir = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->detail_page = t % 3;
+                    val += dir;
+                    val += 3;
+                    m->detail_page = val % 3;
                     snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -756,24 +756,24 @@ void cmenu_update(void)
                 int k;
 
                 if (rep & PAD_DIR_UP_DOWN) {
-                    int t = m->skill_slot;
-                    int d = 1;
+                    int val = m->skill_slot;
+                    int dir = 1;
 
                     if (rep & PAD_DIR_UP) {
-                        d = -1;
+                        dir = -1;
                     }
-                    m->skill_slot = (t + 3 + d) % 3;
+                    m->skill_slot = (val + 3 + dir) % 3;
                     snd_play(SE_CURSOR);
                 } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                    int t = m->detail_page;
-                    int d = 1;
+                    int val = m->detail_page;
+                    int dir = 1;
 
                     if (rep & PAD_TRIGGER_L) {
-                        d = -1;
+                        dir = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->detail_page = t % 3;
+                    val += dir;
+                    val += 3;
+                    m->detail_page = val % 3;
                     snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -801,24 +801,24 @@ void cmenu_update(void)
                 int k;
 
                 if (rep & PAD_DIR_UP_DOWN) {
-                    int t = m->skill_slot;
-                    int d = 1;
+                    int val = m->skill_slot;
+                    int dir = 1;
 
                     if (rep & PAD_DIR_UP) {
-                        d = -1;
+                        dir = -1;
                     }
-                    m->skill_slot = (t + 3 + d) % 3;
+                    m->skill_slot = (val + 3 + dir) % 3;
                     snd_play(SE_CURSOR);
                 } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                    int t = m->detail_page;
-                    int d = 1;
+                    int val = m->detail_page;
+                    int dir = 1;
 
                     if (rep & PAD_TRIGGER_L) {
-                        d = -1;
+                        dir = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->detail_page = t % 3;
+                    val += dir;
+                    val += 3;
+                    m->detail_page = val % 3;
                     snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -846,13 +846,13 @@ void cmenu_update(void)
                 int k;
 
                 if (rep & PAD_DIR_UP_DOWN) {
-                    int t = m->skill_slot;
-                    int d = 1;
+                    int val = m->skill_slot;
+                    int dir = 1;
 
                     if (rep & PAD_DIR_UP) {
-                        d = -1;
+                        dir = -1;
                     }
-                    m->skill_slot = (t + 3 + d) % 3;
+                    m->skill_slot = (val + 3 + dir) % 3;
                     snd_play(SE_CURSOR);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -891,9 +891,9 @@ void cmenu_update(void)
                     int old = m->skill_top;
 
                     if (rep & PAD_STICK_UP) {
-                        int t = old - 0xF;
+                        int val = old - 0xF;
 
-                        m->skill_top = CARD_MAX0(t);
+                        m->skill_top = CARD_MAX0(val);
                     } else {
                         m->skill_top = CARD_MIN(m->skill_top + 0xF, CARD_MAX0(skill_card_count() - 0xF));
                     }
@@ -901,25 +901,25 @@ void cmenu_update(void)
                         snd_play(SE_SCROLL);
                     }
                 } else if (rep & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-                    int r = m->skill_row;
+                    int skill_row_new = m->skill_row;
 
                     if (rep & PAD_BUTTON_UP) {
-                        r--;
+                        skill_row_new--;
                     } else {
-                        r++;
+                        skill_row_new++;
                     }
-                    if (r < 0) {
+                    if (skill_row_new < 0) {
                         if (m->skill_top != 0) {
                             m->skill_top -= 1;
                         }
-                        r = 0;
-                    } else if (r >= 0xF) {
+                        skill_row_new = 0;
+                    } else if (skill_row_new >= 0xF) {
                         if (m->skill_top < CARD_MAX0(skill_card_count() - 0xF)) {
                             m->skill_top += 1;
                         }
-                        r = 0xE;
+                        skill_row_new = 0xE;
                     }
-                    m->skill_row = r;
+                    m->skill_row = skill_row_new;
                     snd_play(SE_CURSOR);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -1159,7 +1159,7 @@ int cmenu_skill_slot_used(int formation, int mon, int skill)
 {
     CardMenu* m = &g_cmenu;
     Formation* f = formation_get(m->side, formation);
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (f == NULL) {
         return 0;
@@ -1170,11 +1170,11 @@ int cmenu_skill_slot_used(int formation, int mon, int skill)
     if (skill < 0 || skill >= 3) {
         return 0;
     }
-    r = roster_get(m->side, f->monster[mon]);
-    if (r == NULL) {
+    roster = roster_get(m->side, f->monster[mon]);
+    if (roster == NULL) {
         return 0;
     }
-    return r->skill[skill].id < SKILL_COUNT;
+    return roster->skill[skill].id < SKILL_COUNT;
 }
 
 /* Sum of the ratings of a formation's monsters, the "G" value. */
@@ -1221,10 +1221,10 @@ int cmenu_list_usable_skills(int formation, int slot)
             case 0x12:
             case 0x13:
             case 0x14: {
-                int t = mon->def->trait[i].kind - 0x10;
+                int trait_tier = mon->def->trait[i].kind - 0x10;
 
-                if (tier < t) {
-                    tier = t;
+                if (tier < trait_tier) {
+                    tier = trait_tier;
                 }
                 break;
             }
@@ -1288,15 +1288,15 @@ int cmenu_list_usable_skills(int formation, int slot)
                 ok = 1;
                 break;
             case 4: {
-                int r;
+                int rule;
 
-                for (r = 0; r < 7; r++) {
-                    if (mon->id == cmenu_fusion_rules[r][0] && i == cmenu_fusion_rules[r][1]) {
+                for (rule = 0; rule < 7; rule++) {
+                    if (mon->id == cmenu_fusion_rules[rule][0] && i == cmenu_fusion_rules[rule][1]) {
                         break;
                     }
                 }
-                if (r < 7) {
-                    if (monster_is_owned(m->side, cmenu_fusion_rules[r][2]) == 0) {
+                if (rule < 7) {
+                    if (monster_is_owned(m->side, cmenu_fusion_rules[rule][2]) == 0) {
                         ok = 1;
                     }
                 }
@@ -1466,15 +1466,15 @@ void cmenu_load_preview(int formation, int slot)
     }
     if (scale > 0.0f) {
         f32 s = 20.0f / scale;
-        Vec v;
+        Vec scale_vec;
 
         if (s > 1.0f) {
             s = 1.0f;
         }
-        v.z = s;
-        v.y = s;
-        v.x = s;
-        model_set_scale(mslot, &v);
+        scale_vec.z = s;
+        scale_vec.y = s;
+        scale_vec.x = s;
+        model_set_scale(mslot, &scale_vec);
     }
     model_set_pos(mslot, (Vec*) &cmenu_preview_offsets[slot]);
 }
@@ -1490,7 +1490,7 @@ int cmenu_cmp_keys(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
     int i;
-    int r = 0;
+    int cmp = 0;
 
     for (i = 0; i < 3; i++) {
         if (i != 0) {
@@ -1505,20 +1505,20 @@ int cmenu_cmp_keys(const void* pa, const void* pb)
                 continue;
             }
         }
-        r = cmenu_comparators[m->sort_key[i]](pa, pb);
-        if (r != 0) {
+        cmp = cmenu_comparators[m->sort_key[i]](pa, pb);
+        if (cmp != 0) {
             break;
         }
     }
-    return r;
+    return cmp;
 }
 
 /* Sort comparators, one per sort key (cmenu_comparators). By card book number. */
 int cmenu_cmp_book(const void* pa, const void* pb)
 {
-    int b = CARD_LIST_ELEM(pb);
+    int id_b = CARD_LIST_ELEM(pb);
     const MonsterDef* da = monster_def_get(CARD_LIST_ELEM(pa));
-    const MonsterDef* db = monster_def_get(b);
+    const MonsterDef* db = monster_def_get(id_b);
     int ka;
     int kb;
 
@@ -1542,15 +1542,15 @@ int cmenu_cmp_book(const void* pa, const void* pb)
 int cmenu_cmp_alpha(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    int b = CARD_LIST_ELEM(pb);
-    const MonsterDef* da = monster_def_get(a);
-    const MonsterDef* db = monster_def_get(b);
+    int id_a = CARD_LIST_ELEM(pa);
+    int id_b = CARD_LIST_ELEM(pb);
+    const MonsterDef* da = monster_def_get(id_a);
+    const MonsterDef* db = monster_def_get(id_b);
     int ok = 0;
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0 && da != NULL) {
+    if (monster_is_seen(m->side, id_a) != 0 && da != NULL) {
         ok = 1;
     }
     if (ok != 0) {
@@ -1559,7 +1559,7 @@ int cmenu_cmp_alpha(const void* pa, const void* pb)
         ka = 0x7FFFFFFF;
     }
     ok = 0;
-    if (monster_is_seen(m->side, b) != 0 && db != NULL) {
+    if (monster_is_seen(m->side, id_b) != 0 && db != NULL) {
         ok = 1;
     }
     if (ok != 0) {
@@ -1577,15 +1577,15 @@ int cmenu_cmp_alpha(const void* pa, const void* pb)
 int cmenu_cmp_class(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    int b = CARD_LIST_ELEM(pb);
-    const MonsterDef* da = monster_def_get(a);
-    const MonsterDef* db = monster_def_get(b);
+    int id_a = CARD_LIST_ELEM(pa);
+    int id_b = CARD_LIST_ELEM(pb);
+    const MonsterDef* da = monster_def_get(id_a);
+    const MonsterDef* db = monster_def_get(id_b);
     int ok = 0;
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0 && da != NULL) {
+    if (monster_is_seen(m->side, id_a) != 0 && da != NULL) {
         ok = 1;
     }
     if (ok != 0) {
@@ -1594,7 +1594,7 @@ int cmenu_cmp_class(const void* pa, const void* pb)
         ka = 0x7FFFFFFF;
     }
     ok = 0;
-    if (monster_is_seen(m->side, b) != 0 && db != NULL) {
+    if (monster_is_seen(m->side, id_b) != 0 && db != NULL) {
         ok = 1;
     }
     if (ok != 0) {
@@ -1612,19 +1612,19 @@ int cmenu_cmp_class(const void* pa, const void* pb)
 int cmenu_cmp_level(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    MonsterStats* sa = &m->stats[a];
-    int b = CARD_LIST_ELEM(pb);
-    MonsterStats* sb = &m->stats[b];
+    int id_a = CARD_LIST_ELEM(pa);
+    MonsterStats* sa = &m->stats[id_a];
+    int id_b = CARD_LIST_ELEM(pb);
+    MonsterStats* sb = &m->stats[id_b];
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0) {
+    if (monster_is_seen(m->side, id_a) != 0) {
         ka = sa->level;
     } else {
         ka = 0x7FFFFFFF;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         kb = sb->level;
     } else {
         kb = 0x7FFFFFFF;
@@ -1639,19 +1639,19 @@ int cmenu_cmp_level(const void* pa, const void* pb)
 int cmenu_cmp_hp(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    MonsterStats* sa = &m->stats[a];
-    int b = CARD_LIST_ELEM(pb);
-    MonsterStats* sb = &m->stats[b];
+    int id_a = CARD_LIST_ELEM(pa);
+    MonsterStats* sa = &m->stats[id_a];
+    int id_b = CARD_LIST_ELEM(pb);
+    MonsterStats* sb = &m->stats[id_b];
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0) {
+    if (monster_is_seen(m->side, id_a) != 0) {
         ka = sa->hp_max;
     } else {
         ka = -1;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         kb = sb->hp_max;
     } else {
         kb = -1;
@@ -1666,19 +1666,19 @@ int cmenu_cmp_hp(const void* pa, const void* pb)
 int cmenu_cmp_atk(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    MonsterStats* sa = &m->stats[a];
-    int b = CARD_LIST_ELEM(pb);
-    MonsterStats* sb = &m->stats[b];
+    int id_a = CARD_LIST_ELEM(pa);
+    MonsterStats* sa = &m->stats[id_a];
+    int id_b = CARD_LIST_ELEM(pb);
+    MonsterStats* sb = &m->stats[id_b];
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0) {
+    if (monster_is_seen(m->side, id_a) != 0) {
         ka = sa->atk;
     } else {
         ka = -1;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         kb = sb->atk;
     } else {
         kb = -1;
@@ -1693,19 +1693,19 @@ int cmenu_cmp_atk(const void* pa, const void* pb)
 int cmenu_cmp_def(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    MonsterStats* sa = &m->stats[a];
-    int b = CARD_LIST_ELEM(pb);
-    MonsterStats* sb = &m->stats[b];
+    int id_a = CARD_LIST_ELEM(pa);
+    MonsterStats* sa = &m->stats[id_a];
+    int id_b = CARD_LIST_ELEM(pb);
+    MonsterStats* sb = &m->stats[id_b];
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0) {
+    if (monster_is_seen(m->side, id_a) != 0) {
         ka = sa->def;
     } else {
         ka = -1;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         kb = sb->def;
     } else {
         kb = -1;
@@ -1720,19 +1720,19 @@ int cmenu_cmp_def(const void* pa, const void* pb)
 int cmenu_cmp_energy(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
-    MonsterStats* sa = &m->stats[a];
-    int b = CARD_LIST_ELEM(pb);
-    MonsterStats* sb = &m->stats[b];
+    int id_a = CARD_LIST_ELEM(pa);
+    MonsterStats* sa = &m->stats[id_a];
+    int id_b = CARD_LIST_ELEM(pb);
+    MonsterStats* sb = &m->stats[id_b];
     int ka;
     int kb;
 
-    if (monster_is_seen(m->side, a) != 0) {
+    if (monster_is_seen(m->side, id_a) != 0) {
         ka = sa->energy_max;
     } else {
         ka = -1;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         kb = sb->energy_max;
     } else {
         kb = -1;
@@ -1747,21 +1747,21 @@ int cmenu_cmp_energy(const void* pa, const void* pb)
 int cmenu_cmp_affinity(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = CARD_LIST_ELEM(pa);
+    int id_a = CARD_LIST_ELEM(pa);
     MonsterStats* sa;
-    int b = CARD_LIST_ELEM(pb);
+    int id_b = CARD_LIST_ELEM(pb);
     MonsterStats* sb;
     MarshalRec* ref = marshal_rec_get(m->side, m->cur);
     int key[2];
 
-    sa = &m->stats[a];
-    sb = &m->stats[b];
-    if (monster_is_seen(m->side, a) != 0) {
+    sa = &m->stats[id_a];
+    sb = &m->stats[id_b];
+    if (monster_is_seen(m->side, id_a) != 0) {
         key[0] = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
     } else {
         key[0] = 0x7FFFFFFF;
     }
-    if (monster_is_seen(m->side, b) != 0) {
+    if (monster_is_seen(m->side, id_b) != 0) {
         key[1] = CARD_ABS(sb->aff[0] - ref->aff[0]) + CARD_ABS(sb->aff[1] - ref->aff[1]) + CARD_ABS(sb->aff[2] - ref->aff[2]);
     } else {
         key[1] = 0x7FFFFFFF;
@@ -1825,10 +1825,10 @@ int cmenu_draw_preview_shadow(int idx, u8 alpha)
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 1);
     {
-        GXColor t = { 0x80, 0x80, 0x80, 0 };
+        GXColor tint = { 0x80, 0x80, 0x80, 0 };
 
-        t.a = alpha;
-        q.color = t;
+        tint.a = alpha;
+        q.color = tint;
     }
     q.v[0].uv.u = (f32) (idx * 64) / (f32) img->width;
     q.v[0].uv.v = 0.0f;
@@ -1885,9 +1885,9 @@ void cmenu_draw_hud(void)
             ok = 0;
         }
         if (ok != 0) {
-            int t = m->page_fade + 0x10;
+            int stepped = m->page_fade + 0x10;
 
-            m->page_fade = t < 0x80 ? t : 0x80;
+            m->page_fade = stepped < 0x80 ? stepped : 0x80;
         }
     }
     if (m->rank_mode && m->setup_pending) {
@@ -1904,27 +1904,27 @@ void cmenu_draw_hud(void)
     cmenu_draw_image(0, 2, 0, 0.0f, 0.0f, -1.0f, -1.0f, 0x40404080);
     mode = m->mode[0];
     if (mode >= 6 || mode == 2 || mode == 5) {
-        int t = m->summary_fade - 0x10;
+        int stepped = m->summary_fade - 0x10;
 
-        m->summary_fade = t > 0 ? t : 0;
+        m->summary_fade = stepped > 0 ? stepped : 0;
     } else {
-        int t = m->summary_fade + 0x10;
+        int stepped = m->summary_fade + 0x10;
 
-        m->summary_fade = t < 0x80 ? t : 0x80;
+        m->summary_fade = stepped < 0x80 ? stepped : 0x80;
     }
     if (!m->rank_mode) {
         u16 codes[0x100];
         GXColor col;
         f32 w;
-        GXColor t = { 0x80, 0x80, 0, 0 };
+        GXColor tint = { 0x80, 0x80, 0, 0 };
         int n1;
         int n2;
         int total = 0;
         int count = 0;
         int i;
 
-        t.a = m->summary_fade;
-        col = t;
+        tint.a = m->summary_fade;
+        col = tint;
         for (i = 0; i < 10; i++) {
             if (m->formations_picked & (1 << i)) {
                 total += cmenu_formation_rating(i);
@@ -1955,7 +1955,7 @@ void cmenu_draw_views(void)
     int two = 0;
     int page = 1;
     u8 mode;
-    u8 t;
+    u8 fade;
 
     if ((m->mode[0] <= 2 && m->mode[1] <= 2) || (m->mode[0] >= 3 && m->mode[0] < 8 && m->mode[1] >= 3 && m->mode[1] < 8)) {
         if (m->mode[0] < m->mode[1]) {
@@ -1970,9 +1970,9 @@ void cmenu_draw_views(void)
     }
     while (page >= 0) {
         mode = m->mode[page];
-        t = m->page_fade;
+        fade = m->page_fade;
         if (page != 0 || rev != 0) {
-            t = 0x80 - m->page_fade;
+            fade = 0x80 - m->page_fade;
             if (rev != 0) {
                 mode = m->mode[1];
             }
@@ -1986,8 +1986,8 @@ void cmenu_draw_views(void)
         case 10:
         case 11:
         case 12: {
-            u8 col = t;
-            u8 b1 = t;
+            u8 col = fade;
+            u8 b1 = fade;
             u8 b2 = 0x80;
             u8 b3 = 0;
             u8 b4 = 0;
@@ -1996,14 +1996,14 @@ void cmenu_draw_views(void)
                 switch (mode) {
                 case 0:
                     b2 = 0x80;
-                    b4 = 0x80 - t;
+                    b4 = 0x80 - fade;
                     b3 = 0;
                     break;
                 case 1:
                     col = 0x80;
                     b1 = 0x80;
                     b3 = 0;
-                    b2 = 0x80 - ((t >> 1) & 0x7F);
+                    b2 = 0x80 - ((fade >> 1) & 0x7F);
                     b4 = 0;
                     break;
                 case 2:
@@ -2030,14 +2030,14 @@ void cmenu_draw_views(void)
                     break;
                 case 11:
                     col = 0;
-                    b3 = t;
+                    b3 = fade;
                     b1 = 0;
                     b2 = 0x80;
                     b4 = 0;
                     break;
                 case 12:
-                    b4 = t;
-                    b3 = 0x80 - t;
+                    b4 = fade;
+                    b3 = 0x80 - fade;
                     col = 0;
                     b1 = 0;
                     b2 = 0x80;
@@ -2061,10 +2061,10 @@ void cmenu_draw_views(void)
         case 5:
         case 6:
         case 7: {
-            u8 col = t;
+            u8 col = fade;
             u8 a2 = 0;
             u32 color;
-            u8 a1 = t;
+            u8 a1 = fade;
             u8 a3 = 0;
             u8 a4 = 0;
 
@@ -2072,23 +2072,23 @@ void cmenu_draw_views(void)
                 switch (mode) {
                 case 4:
                     col = 0x80;
-                    a2 = t;
+                    a2 = fade;
                     a3 = 0;
-                    a1 = 0x80 - t;
+                    a1 = 0x80 - fade;
                     a4 = 0;
                     break;
                 case 5:
-                    a3 = t;
-                    a2 = 0x80 - t;
+                    a3 = fade;
+                    a2 = 0x80 - fade;
                     col = 0x80;
                     a1 = 0;
                     a4 = 0;
                     break;
                 case 6:
-                    a1 = 0x80 - t;
+                    a1 = 0x80 - fade;
                     col = 0x80;
                     a2 = 0;
-                    a4 = t;
+                    a4 = fade;
                     a3 = 0;
                     break;
                 case 7:
@@ -2323,7 +2323,7 @@ void cmenu_draw_formations(u8 alpha, u8 gray)
     u32 color2;
     int i;
     int bit;
-    u32 c;
+    u32 rgba;
     int x;
     int y;
     int w;
@@ -2338,21 +2338,21 @@ void cmenu_draw_formations(u8 alpha, u8 gray)
     dim_color = alpha | 0x40404000;
     for (i = 0; i < 10; i++) {
         bit = 1 << i;
-        c = m->cur == i ? sel_color : base;
+        rgba = m->cur == i ? sel_color : base;
         x = (i / 5) * 0x48 + 0x130;
         y = (i % 5) * 0x38 + 0xB8;
         if (!(m->formations_present & bit)) {
-            c = dim_color;
+            rgba = dim_color;
         }
-        cmenu_draw_formation_marshal(i, x, y, 0x48, 0x38, c);
+        cmenu_draw_formation_marshal(i, x, y, 0x48, 0x38, rgba);
         if (m->formations_picked & bit) {
-            GXColor t = { 0, 0, 0, 0 };
+            GXColor tint = { 0, 0, 0, 0 };
 
-            t.r = c >> 24;
-            t.g = c >> 16;
-            t.b = c >> 8;
-            t.a = c;
-            col = t;
+            tint.r = rgba >> 24;
+            tint.g = rgba >> 16;
+            tint.b = rgba >> 8;
+            tint.a = rgba;
+            col = tint;
             if (m->formations_fielded & bit) {
                 col.b = 0;
                 col.g = 0;
@@ -2370,13 +2370,13 @@ void cmenu_draw_formations(u8 alpha, u8 gray)
         if (m->unit_view) {
             cmenu_monster_msgs(&slot.monster[sel], m->detail_page, m->skill_slot, &name, &desc);
             if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
-                int t = m->info_fade + 0x10;
+                int stepped = m->info_fade + 0x10;
 
-                m->info_fade = t < 0x80 ? t : 0x80;
+                m->info_fade = stepped < 0x80 ? stepped : 0x80;
             } else {
-                int t = m->info_fade - 0x10;
+                int stepped = m->info_fade - 0x10;
 
-                m->info_fade = t > 0 ? t : 0;
+                m->info_fade = stepped > 0 ? stepped : 0;
             }
             if (m->info_fade != 0) {
                 cmenu_draw_info_window(m->detail_page, m->skill_slot, name, desc, m->info_fade);
@@ -2436,7 +2436,7 @@ void cmenu_draw_monster_grid(u8 alpha)
     u32 color2;
     Formation* f;
     MarshalRec* rec;
-    u32 a;
+    u32 alpha_bits;
     int n;
     f32 frac;
     int held;
@@ -2478,16 +2478,16 @@ void cmenu_draw_monster_grid(u8 alpha)
             text_draw_codes(&c3, n, buf1, 156.0f - mw / 2.0f, 24.0f, sx, -1.0f, spacing);
         }
     }
-    a = alpha;
-    color = a | 0x80808000;
+    alpha_bits = alpha;
+    color = alpha_bits | 0x80808000;
     cmenu_draw_line(0xC, 0x1A, 0x34, 0x11E, 0x34, color);
     rec = marshal_rec_get(m->side, m->cur);
     col_sel = color;
-    col_dim = a | 0x20202000;
+    col_dim = alpha_bits | 0x20202000;
     held = game_pad_query(0, PAD_Q_HELD, PAD_BUTTON_X) != 0;
     if (rec != NULL) {
-        col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
-        col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
+        col_sel = alpha_bits | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
+        col_dim = alpha_bits | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
     }
     ui_draw_icon_alpha(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
@@ -2532,14 +2532,14 @@ void cmenu_draw_monster_grid(u8 alpha)
             cmenu_draw_monster_card_known(m->list[idx], px, py, color);
         }
     }
-    color2 = a | 0x808000;
+    color2 = alpha_bits | 0x808000;
     frac = (f32) m->grid_top / CARD_GRID_LAST_F;
     thumb = (int) (222.0f * frac);
     {
-        GXColor tmp = { 0, 0x80, 0x80, 0 };
+        GXColor tinted = { 0, 0x80, 0x80, 0 };
 
-        tmp.a = alpha;
-        col = tmp;
+        tinted.a = alpha;
+        col = tinted;
     }
     cmenu_fill_rect(thumb + 0x21, 0x1BC, 0x18, 8, color2);
     ui_draw_frame(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
@@ -2566,7 +2566,7 @@ void cmenu_draw_equipped_skills(u8 alpha)
     f32 mh;
     int k;
     Formation* f;
-    MonsterRoster* r;
+    MonsterRoster* roster;
     u16 buf[0x100];
     f32 sx;
     f32 spacing;
@@ -2588,8 +2588,8 @@ void cmenu_draw_equipped_skills(u8 alpha)
     }
     k = cmenu_slot_order[m->sel];
     if (f != NULL) {
-        r = roster_get(m->side, f->monster[k]);
-        if (r != NULL) {
+        roster = roster_get(m->side, f->monster[k]);
+        if (roster != NULL) {
             static const u8 icons[3] = { 0, 3, 2 };
 
             for (j = 0; j < 3; j++) {
@@ -2617,7 +2617,7 @@ void cmenu_draw_equipped_skills(u8 alpha)
             color = (u8) alpha | 0x80808000;
             cmenu_draw_line(0xC, 0x13A, 0x84, 0x23E, 0x84, color);
             for (i = 0; i < ARMY_MONSTERS; i++) {
-                cmenu_draw_skill(r->skill[i].id, 0x13D, 0x8D + i * 0x1B, 0x18, 0x18, color, 1);
+                cmenu_draw_skill(roster->skill[i].id, 0x13D, 0x8D + i * 0x1B, 0x18, 0x18, color, 1);
             }
         }
     }
@@ -2628,7 +2628,7 @@ void cmenu_draw_skill_list(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
     int i;
-    int v;
+    int skill;
     int thumb;
     f32 frac;
     u32 color;
@@ -2636,12 +2636,12 @@ void cmenu_draw_skill_list(u8 alpha)
 
     ui_draw_frame_alpha(1, 16.0f, 16.0f, 280.0f, 448.0f, alpha);
     for (i = 0; i < 15; i++) {
-        v = skill_card_get(m->skill_top + i);
+        skill = skill_card_get(m->skill_top + i);
         color = alpha | 0x80808000;
-        if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
+        if (!(m->skill_seen[skill / 8] & (1 << (skill % 8)))) {
             color = alpha | 0x20202000;
         }
-        cmenu_draw_skill(v, 0x1D, 0x1D + i * 0x1B, 0x18, 0x18, color, 1);
+        cmenu_draw_skill(skill, 0x1D, 0x1D + i * 0x1B, 0x18, 0x18, color, 1);
     }
     if (MAX(skill_card_count() - 15, 0) != 0) {
         frac = (f32) m->skill_top / (f32) MAX(skill_card_count() - 15, 0);
@@ -2649,10 +2649,10 @@ void cmenu_draw_skill_list(u8 alpha)
         frac = 0.0f;
     }
     {
-        GXColor tmp = { 0, 0x80, 0x80, 0 };
+        GXColor tinted = { 0, 0x80, 0x80, 0 };
 
-        tmp.a = alpha;
-        col = tmp;
+        tinted.a = alpha;
+        col = tinted;
     }
     thumb = (int) (222.0f * frac);
     cmenu_fill_rect(thumb + 0x21, 0x1BC, 0x18, 8, alpha | 0x808000);
@@ -2666,14 +2666,14 @@ void cmenu_draw_skill_help(u8 alpha)
     CardMenu* m = &g_cmenu;
     int id = 0xFF;
     Formation* f;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (m->mode[0] == 6) {
         f = formation_get(m->side, m->cur);
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
-            r = roster_get(m->side, f->monster[cmenu_slot_order[m->sel]]);
-            if (r != NULL) {
-                id = r->skill[m->skill_slot].id;
+            roster = roster_get(m->side, f->monster[cmenu_slot_order[m->sel]]);
+            if (roster != NULL) {
+                id = roster->skill[m->skill_slot].id;
             }
         }
     } else {
@@ -2711,7 +2711,7 @@ int cmenu_draw_msg_wrapped(int max_cols, int msg, u32 color, u32 shadow, f32 x, 
     int brk;
     int wlen;
     int count;
-    u16 c;
+    u16 code;
     f32 h;
 
     newline = text_newline_code() & 0xFFFF;
@@ -2734,8 +2734,8 @@ int cmenu_draw_msg_wrapped(int max_cols, int msg, u32 color, u32 shadow, f32 x, 
             brk = 1;
         } else {
             for (j = idx; j < n_text; j++, wlen++) {
-                c = text[j] & 0x1FFF;
-                if (newline == c || space == c) {
+                code = text[j] & 0x1FFF;
+                if (newline == code || space == code) {
                     break;
                 }
             }
@@ -2764,9 +2764,9 @@ int cmenu_draw_msg_wrapped(int max_cols, int msg, u32 color, u32 shadow, f32 x, 
         }
         count = wlen > 1 ? wlen : 1;
         for (j = 0; j < count; j++, idx++) {
-            c = text[idx];
-            if (newline != (c & 0x1FFF)) {
-                bufp[cur++] = c;
+            code = text[idx];
+            if (newline != (code & 0x1FFF)) {
+                bufp[cur++] = code;
             }
         }
     }
@@ -2853,7 +2853,7 @@ void cmenu_draw_skill_cursor(u8 alpha)
 int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_uses)
 {
     static const u8 category_icon[10] = { 0x36, 0x41, 0x41, 0x41, 0x42, 0x43, 0x43, 0x43, 0x43, 0x43 };
-    GXColor c;
+    GXColor tint;
     GXColor c2;
     const SkillDef* def;
     u16 buf[0x100];
@@ -2872,13 +2872,13 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
         t1.g = color >> 16;
         t1.b = color >> 8;
         t1.a = color;
-        c = t1;
+        tint = t1;
     }
     {
         GXColor t2 = { 0, 0, 0, 0 };
-        t2.r = c.r * 128 / 128;
-        t2.g = c.g * 128 / 128;
-        t2.a = c.a * 128 / 128;
+        t2.r = tint.r * 128 / 128;
+        t2.g = tint.g * 128 / 128;
+        t2.a = tint.a * 128 / 128;
         c2 = t2;
     }
     def = skill_def_get(skill);
@@ -2887,7 +2887,7 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
     if (def == NULL) {
         return 0;
     }
-    ui_draw_icon(category_icon[def->category], &c, (f32) (x + w / 2), (f32) (y + h / 2), (f32) w, (f32) h);
+    ui_draw_icon(category_icon[def->category], &tint, (f32) (x + w / 2), (f32) (y + h / 2), (f32) w, (f32) h);
     x2 = w;
     if (with_uses != 0) {
         if (def->max_uses != 0) {
@@ -2902,13 +2902,13 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
     text_measure(len, buf, &mw, &mh, sx, -1.0f, 0.0f);
     avail = 0x100 - x2;
     if (mw > (f32) avail) {
-        f32 r = (f32) avail / mw;
+        f32 scale = (f32) avail / mw;
 
-        sx *= r;
-        spacing *= r;
+        sx *= scale;
+        spacing *= scale;
         mw = (f32) avail;
     }
-    text_draw_codes(&c, len, buf, (f32) (x + x2), (f32) y, sx, (f32) h, spacing);
+    text_draw_codes(&tint, len, buf, (f32) (x + x2), (f32) y, sx, (f32) h, spacing);
     return 1;
 }
 
@@ -2916,11 +2916,11 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
 void cmenu_draw_unit_view(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
-    ArmySlot a;
+    ArmySlot army;
     int x2;
 
-    if (army_slot_build(&a, m->side, m->cur, 1) != 0) {
-        hud_draw_unit_panel(&a, 0x10, 0x10, cmenu_slot_order[m->sel], m->detail_page, alpha);
+    if (army_slot_build(&army, m->side, m->cur, 1) != 0) {
+        hud_draw_unit_panel(&army, 0x10, 0x10, cmenu_slot_order[m->sel], m->detail_page, alpha);
         hud_draw_tile_cursor(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
     }
     if (ui_box_moving(0) == 0) {
@@ -2938,7 +2938,7 @@ void cmenu_draw_unit_view(u8 alpha)
 void cmenu_draw_monster_detail(int id, u8 alpha)
 {
     CardMenu* m = &g_cmenu;
-    ArmySlot a;
+    ArmySlot army;
     ArmySlotMonster* mon;
     s32 name;
     Formation* f;
@@ -2948,18 +2948,18 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
     int i;
 
     f = formation_get(m->side, m->cur);
-    mon = a.monster;
+    mon = army.monster;
 
     name = -1;
     desc = -1;
     if (f != NULL) {
-        a.id = (m->side << 4) | m->cur;
-        a.marshal_def = marshal_def_get(f->marshal);
-        a.marshal_rec = marshal_rec_get(m->side, m->cur);
-        marshal_stats_build(1, a.marshal_def, a.marshal_rec, &a.marshal);
+        army.id = (m->side << 4) | m->cur;
+        army.marshal_def = marshal_def_get(f->marshal);
+        army.marshal_rec = marshal_rec_get(m->side, m->cur);
+        marshal_stats_build(1, army.marshal_def, army.marshal_rec, &army.marshal);
         mon->def = monster_def_get(id);
         mon->roster = roster_get(m->side, id);
-        stats_compute(1, m->side, a.marshal_def, a.marshal_rec, &a.marshal.level, mon->def, mon->roster, &mon->stats);
+        stats_compute(1, m->side, army.marshal_def, army.marshal_rec, &army.marshal.level, mon->def, mon->roster, &mon->stats);
         mon->id = id;
         p = mon + 1;
         for (i = 1; i < ARMY_MONSTERS; i++, p++) {
@@ -2969,16 +2969,16 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
             p->id = MONSTER_NONE;
         }
 
-        hud_draw_unit_panel(&a, 0x10, 0x10, 0, m->detail_page, alpha);
+        hud_draw_unit_panel(&army, 0x10, 0x10, 0, m->detail_page, alpha);
         cmenu_monster_msgs(mon, m->detail_page, m->skill_slot, &name, &desc);
         if (name >= 0 && desc >= 0 && m->mode[0] == 5) {
-            int t = m->info_fade + 0x10;
+            int stepped = m->info_fade + 0x10;
 
-            m->info_fade = t < 0x80 ? t : 0x80;
+            m->info_fade = stepped < 0x80 ? stepped : 0x80;
         } else {
-            int t = m->info_fade - 0x10;
+            int stepped = m->info_fade - 0x10;
 
-            m->info_fade = t > 0 ? t : 0;
+            m->info_fade = stepped > 0 ? stepped : 0;
         }
         if (m->info_fade != 0) {
             cmenu_draw_info_window(m->detail_page, m->skill_slot, name, desc, m->info_fade);
@@ -3014,15 +3014,15 @@ int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 co
     CardMenu* m = &g_cmenu;
     u8 cells[0x100];
     GXColor col;
-    GXColor tmp = { 0, 0, 0, 0 };
+    GXColor rgba = { 0, 0, 0, 0 };
     int n = 0;
     const MonsterDef* def;
 
-    tmp.r = color >> 24;
-    tmp.g = color >> 16;
-    tmp.b = color >> 8;
-    tmp.a = color;
-    col = tmp;
+    rgba.r = color >> 24;
+    rgba.g = color >> 16;
+    rgba.b = color >> 8;
+    rgba.a = color;
+    col = rgba;
     switch (m->sort_key[page]) {
     case 0:
         def = monster_def_get(id);
@@ -3090,13 +3090,13 @@ void cmenu_draw_formation_marshal(int slot, int x, int y, int w, int h, u32 colo
 void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color)
 {
     GXColor col;
-    GXColor tmp = { 0, 0, 0, 0 };
+    GXColor rgba = { 0, 0, 0, 0 };
 
-    tmp.r = color >> 24;
-    tmp.g = color >> 16;
-    tmp.b = color >> 8;
-    tmp.a = color;
-    col = tmp;
+    rgba.r = color >> 24;
+    rgba.g = color >> 16;
+    rgba.b = color >> 8;
+    rgba.a = color;
+    col = rgba;
     ui_draw_frame(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
     cmenu_draw_image(5, sub, 0, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8), color);
     col.b = 0;
@@ -3108,22 +3108,22 @@ void cmenu_draw_roster_tile(int id, int x, int y, int w, int h, u32 color)
 {
     CardMenu* m = &g_cmenu;
     GXColor col;
-    GXColor tmp = { 0, 0, 0, 0 };
-    u32 a = color & 0xFF;
+    GXColor rgba = { 0, 0, 0, 0 };
+    u32 alpha = color & 0xFF;
 
 
-    tmp.r = color >> 24;
-    tmp.g = color >> 16;
-    tmp.b = color >> 8;
-    tmp.a = color;
-    col = tmp;
+    rgba.r = color >> 24;
+    rgba.g = color >> 16;
+    rgba.b = color >> 8;
+    rgba.a = color;
+    col = rgba;
     if (monster_is_owned(m->side, id) != 0 || monster_is_seen(m->side, id) != 0) {
         if (monster_is_owned(m->side, id) != 0) {
             if (roster_get_formation(m->side, id) < 10) {
                 color = ((u32) col.r >> 2 << 24) | ((u32) col.g >> 2 << 16) | ((u32) col.b >> 2 << 8) | col.a;
             }
         } else {
-            color = (color & 0xFFFFFF00) | (a >> 2);
+            color = (color & 0xFFFFFF00) | (alpha >> 2);
         }
     } else {
         id = ROSTER_COUNT;
@@ -3135,13 +3135,13 @@ void cmenu_draw_roster_tile(int id, int x, int y, int w, int h, u32 color)
 void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color)
 {
     GXColor col;
-    GXColor tmp = { 0, 0, 0, 0 };
+    GXColor rgba = { 0, 0, 0, 0 };
 
-    tmp.r = color >> 24;
-    tmp.g = color >> 16;
-    tmp.b = color >> 8;
-    tmp.a = color;
-    col = tmp;
+    rgba.r = color >> 24;
+    rgba.g = color >> 16;
+    rgba.b = color >> 8;
+    rgba.a = color;
+    col = rgba;
     ui_draw_frame(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
     cmenu_draw_image(1, sub, 0, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8), color);
     ui_draw_frame(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
@@ -3347,10 +3347,10 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
     u8 mode;
     CardMenuRow* row;
     int i;
-    u32 t;
+    u32 mon_slot;
 
     mode = m->mode[page];
-    t = cmenu_slot_order[m->sel];
+    mon_slot = cmenu_slot_order[m->sel];
     if (mode < CARD_MENU_PAGES) {
         row = cmenu_rows[mode];
         for (i = 0; i < CARD_MENU_ROWS; i++, row++) {
@@ -3382,7 +3382,7 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
                     Formation* f;
                     if (row->code == 0) {
                         f = formation_get(m->side, m->cur);
-                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[t])) {
+                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[mon_slot])) {
                             row->enabled = 0;
                         }
                     }
@@ -3392,7 +3392,7 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
                     Formation* f;
                     if (row->code == 2 || row->code == 4) {
                         f = formation_get(m->side, m->cur);
-                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[t])) {
+                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[mon_slot])) {
                             row->enabled = 0;
                         }
                     }
@@ -3409,27 +3409,27 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
                     break;
                 }
                 case 6:
-                    if ((row->code == 2 || row->code == 3) && cmenu_skill_slot_used(m->cur, t, m->skill_slot) == 0) {
+                    if ((row->code == 2 || row->code == 3) && cmenu_skill_slot_used(m->cur, mon_slot, m->skill_slot) == 0) {
                         row->enabled = 0;
                     }
                     break;
                 case 7:
                     if (row->code == 0 || row->code == 2 || row->code == 3) {
-                        int v = skill_card_get(m->skill_top + m->skill_row);
-                        const SkillDef* def = skill_def_get(v);
+                        int skill = skill_card_get(m->skill_top + m->skill_row);
+                        const SkillDef* def = skill_def_get(skill);
                         if (def != NULL) {
                             if (def->category == 4) {
                                 if (row->code == 0) {
                                     row->enabled = 0;
                                 }
                                 if (row->code == 2) {
-                                    if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
+                                    if (!(m->skill_seen[skill / 8] & (1 << (skill % 8)))) {
                                         row->enabled = 0;
                                     }
                                 }
                             } else {
                                 if (row->code == 0) {
-                                    if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
+                                    if (!(m->skill_seen[skill / 8] & (1 << (skill % 8)))) {
                                         row->enabled = 0;
                                     }
                                 }
@@ -3492,8 +3492,8 @@ void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* d
 {
     const MonsterDef* def;
     MonsterRoster* roster;
-    int a = -1;
-    int b = -1;
+    int name_msg = -1;
+    int desc_msg = -1;
 
     if (m == NULL || (def = m->def) == NULL || (roster = m->roster) == NULL) {
         if (name != NULL) {
@@ -3506,40 +3506,40 @@ void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* d
     }
     switch (kind) {
     case 0: {
-        const u8* t = (const u8*) &def->trait[idx];
-        if (t[0] != 0 && t[0] <= m->stats.level) {
-            b = t[1] + 0x7FE;
-            a = MON_MSG(m->id, 0x321 + m->id * 3 + idx);
+        const u8* trait = (const u8*) &def->trait[idx];
+        if (trait[0] != 0 && trait[0] <= m->stats.level) {
+            desc_msg = trait[1] + 0x7FE;
+            name_msg = MON_MSG(m->id, 0x321 + m->id * 3 + idx);
         }
         break;
     }
     case 1:
         if (idx == 0) {
             if (def->pas.req_level != 0 && def->pas.req_level <= m->stats.level) {
-                a = MON_MSG(m->id, m->id + 0x1AB);
-                b = MON_MSG(m->id, m->id + 0x690);
+                name_msg = MON_MSG(m->id, m->id + 0x1AB);
+                desc_msg = MON_MSG(m->id, m->id + 0x690);
             }
         } else if (idx == 1) {
             if (def->fx.req_level != 0 && def->fx.req_level <= m->stats.level) {
-                a = MON_MSG(m->id, m->id + 0x266);
-                b = MON_MSG(m->id, m->id + 0x747);
+                name_msg = MON_MSG(m->id, m->id + 0x266);
+                desc_msg = MON_MSG(m->id, m->id + 0x747);
             }
         }
         break;
     case 2: {
         int s = roster->skill[idx].id;
         if (s >= 0 && s < SKILL_COUNT) {
-            a = s;
-            b = s + 0x819;
+            name_msg = s;
+            desc_msg = s + 0x819;
         }
         break;
     }
     }
     if (name != NULL) {
-        *name = a;
+        *name = name_msg;
     }
     if (desc != NULL) {
-        *desc = b;
+        *desc = desc_msg;
     }
 }
 

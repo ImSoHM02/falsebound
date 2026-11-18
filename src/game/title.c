@@ -169,15 +169,15 @@ void title_update(void)
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
         movie_update();
         if (s->movie_stopping) {
-            u8 a = s->alpha[0xF];
+            u8 fade_level = s->alpha[0xF];
             int done = 1;
 
-            if (a < 0x80) {
-                int t = a + 0x10;
-                int v = t < 0x80 ? t : 0x80;
+            if (fade_level < 0x80) {
+                int stepped = fade_level + 0x10;
+                int level = stepped < 0x80 ? stepped : 0x80;
 
-                s->alpha[0xF] = v;
-                movie_set_volume(0, 127.0f * (1.0f - (f32) (u8) v / 128.0f));
+                s->alpha[0xF] = level;
+                movie_set_volume(0, 127.0f * (1.0f - (f32) (u8) level / 128.0f));
                 done = 0;
             }
             if (done) {
@@ -228,13 +228,13 @@ void title_update(void)
         break;
     case TITLE_FADE_IN: {
         /* Fade the models in. */
-        u8 v = s->alpha[0xF];
+        u8 level = s->alpha[0xF];
         int done = 1;
 
-        if (v != 0) {
-            int t = v - 0x10;
+        if (level != 0) {
+            int stepped = level - 0x10;
 
-            s->alpha[0xF] = t > 0 ? t : 0;
+            s->alpha[0xF] = stepped > 0 ? stepped : 0;
             done = 0;
         }
         if (!done) {
@@ -252,7 +252,7 @@ void title_update(void)
             { 0xE6, 0x104, 0x00, 0x80, 10 }, { 0x122, 0x140, 0x80, 0x20, 10 }, { 0x140, 0x15E, 0x20, 0x80, 10 },
         };
         int i;
-        u8 v;
+        u8 level;
 
         for (i = 0; i < 15; i++) {
             if (s->timer >= keys[i].start && s->timer <= keys[i].end) {
@@ -261,11 +261,11 @@ void title_update(void)
                 s->alpha[keys[i].index] = keys[i].to;
             }
         }
-        v = s->alpha[0xF];
-        if (v != 0) {
-            int t = v - 0x10;
+        level = s->alpha[0xF];
+        if (level != 0) {
+            int stepped = level - 0x10;
 
-            s->alpha[0xF] = t > 0 ? t : 0;
+            s->alpha[0xF] = stepped > 0 ? stepped : 0;
             break;
         }
         if (s->alpha[8] >= 0x80) {
@@ -304,35 +304,35 @@ void title_update(void)
         done = 1;
         for (i = 3; i < 11; i++) {
             if (s->alpha[i] != 0) {
-                int t = s->alpha[i] - 0x10;
+                int stepped = s->alpha[i] - 0x10;
 
                 done = 0;
-                s->alpha[i] = t > 0 ? t : 0;
+                s->alpha[i] = stepped > 0 ? stepped : 0;
             }
         }
         if (s->alpha[0] < 0x80) {
-            int t = s->alpha[0] + 8;
+            int stepped = s->alpha[0] + 8;
 
-            s->alpha[0] = t < 0x80 ? t : 0x80;
+            s->alpha[0] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xB] < 0x80) {
-            int t = s->alpha[0xB] + 8;
+            int stepped = s->alpha[0xB] + 8;
 
-            s->alpha[0xB] = t < 0x80 ? t : 0x80;
+            s->alpha[0xB] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xC] != 0) {
-            int t = s->alpha[0xC] - 8;
+            int stepped = s->alpha[0xC] - 8;
 
             done = 0;
-            s->alpha[0xC] = t > 0 ? t : 0;
+            s->alpha[0xC] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xD] != 0) {
-            int t = s->alpha[0xD] - 8;
+            int stepped = s->alpha[0xD] - 8;
 
             done = 0;
-            s->alpha[0xD] = t > 0 ? t : 0;
+            s->alpha[0xD] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_A) {
@@ -350,13 +350,13 @@ void title_update(void)
                 }
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
-                int d = 1;
+                int dir = 1;
                 int cur = s->sel[0];
 
                 if (rep & PAD_DIR_UP) {
-                    d = -1;
+                    dir = -1;
                 }
-                cur += d;
+                cur += dir;
                 s->sel[0] = (cur + 2) % 2;
                 snd_play(SE_CURSOR);
             }
@@ -368,28 +368,28 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[0xB] != 0) {
-            int t = s->alpha[0xB] - 8;
+            int stepped = s->alpha[0xB] - 8;
 
             done = 0;
-            s->alpha[0xB] = t > 0 ? t : 0;
+            s->alpha[0xB] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xC] < 0x80) {
-            int t = s->alpha[0xC] + 8;
+            int stepped = s->alpha[0xC] + 8;
 
-            s->alpha[0xC] = t < 0x80 ? t : 0x80;
+            s->alpha[0xC] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xD] != 0) {
-            int t = s->alpha[0xD] - 8;
+            int stepped = s->alpha[0xD] - 8;
 
             done = 0;
-            s->alpha[0xD] = t > 0 ? t : 0;
+            s->alpha[0xD] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xE] != 0) {
-            int t = s->alpha[0xE] - 8;
+            int stepped = s->alpha[0xE] - 8;
 
             done = 0;
-            s->alpha[0xE] = t > 0 ? t : 0;
+            s->alpha[0xE] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -403,13 +403,13 @@ void title_update(void)
                 }
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
-                int d = 1;
+                int dir = 1;
                 int cur = s->sel[1];
 
                 if (rep & PAD_DIR_UP) {
-                    d = -1;
+                    dir = -1;
                 }
-                cur += d;
+                cur += dir;
                 s->sel[1] = (cur + 2) % 2;
                 snd_play(SE_CURSOR);
             }
@@ -447,28 +447,28 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[0xB] != 0) {
-            int t = s->alpha[0xB] - 8;
+            int stepped = s->alpha[0xB] - 8;
 
             done = 0;
-            s->alpha[0xB] = t > 0 ? t : 0;
+            s->alpha[0xB] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xC] < 0x80) {
-            int t = s->alpha[0xC] + 8;
+            int stepped = s->alpha[0xC] + 8;
 
-            s->alpha[0xC] = t < 0x80 ? t : 0x80;
+            s->alpha[0xC] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xD] != 0) {
-            int t = s->alpha[0xD] - 8;
+            int stepped = s->alpha[0xD] - 8;
 
             done = 0;
-            s->alpha[0xD] = t > 0 ? t : 0;
+            s->alpha[0xD] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xE] != 0) {
-            int t = s->alpha[0xE] - 8;
+            int stepped = s->alpha[0xE] - 8;
 
             done = 0;
-            s->alpha[0xE] = t > 0 ? t : 0;
+            s->alpha[0xE] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -482,13 +482,13 @@ void title_update(void)
                 }
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
-                int d = 1;
+                int dir = 1;
                 int cur = s->sel[1];
 
                 if (rep & PAD_DIR_UP) {
-                    d = -1;
+                    dir = -1;
                 }
-                cur += d;
+                cur += dir;
                 s->sel[1] = (cur + 2) % 2;
                 snd_play(SE_CURSOR);
             }
@@ -530,21 +530,21 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[0xC] != 0) {
-            int t = s->alpha[0xC] - 8;
+            int stepped = s->alpha[0xC] - 8;
 
             done = 0;
-            s->alpha[0xC] = t > 0 ? t : 0;
+            s->alpha[0xC] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xD] != 0) {
-            int t = s->alpha[0xD] - 8;
+            int stepped = s->alpha[0xD] - 8;
 
             done = 0;
-            s->alpha[0xD] = t > 0 ? t : 0;
+            s->alpha[0xD] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xE] < 0x80) {
-            int t = s->alpha[0xE] + 8;
+            int stepped = s->alpha[0xE] + 8;
 
-            s->alpha[0xE] = t < 0x80 ? t : 0x80;
+            s->alpha[0xE] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (done) {
@@ -555,13 +555,13 @@ void title_update(void)
                 s->state = TITLE_PICK;
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
-                int d = 1;
+                int dir = 1;
                 int cur = s->sel[3];
 
                 if (rep & PAD_DIR_UP) {
-                    d = -1;
+                    dir = -1;
                 }
-                s->sel[3] = (cur + 5 + d) % 5;
+                s->sel[3] = (cur + 5 + dir) % 5;
                 snd_play(SE_CURSOR);
             }
         }
@@ -569,33 +569,33 @@ void title_update(void)
     }
     case TITLE_PICK: {
         /* Selection screen of the three title models. */
-        int t;
+        int stepped;
         int done = 1;
 
         if (s->alpha[0xF] != 0) {
-            t = s->alpha[0xF] - 0x10;
+            stepped = s->alpha[0xF] - 0x10;
             done = 0;
-            s->alpha[0xF] = t > 0 ? t : 0;
+            s->alpha[0xF] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xB] != 0) {
-            t = s->alpha[0xB] - 8;
+            stepped = s->alpha[0xB] - 8;
             done = 0;
-            s->alpha[0xB] = t > 0 ? t : 0;
+            s->alpha[0xB] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xC] != 0) {
-            t = s->alpha[0xC] - 8;
+            stepped = s->alpha[0xC] - 8;
             done = 0;
-            s->alpha[0xC] = t > 0 ? t : 0;
+            s->alpha[0xC] = stepped > 0 ? stepped : 0;
         }
         if (s->alpha[0xD] < 0x80) {
-            t = s->alpha[0xD] + 8;
-            s->alpha[0xD] = t < 0x80 ? t : 0x80;
+            stepped = s->alpha[0xD] + 8;
+            s->alpha[0xD] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xE] != 0) {
-            t = s->alpha[0xE] - 8;
+            stepped = s->alpha[0xE] - 8;
             done = 0;
-            s->alpha[0xE] = t > 0 ? t : 0;
+            s->alpha[0xE] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -632,17 +632,17 @@ void title_update(void)
                 s->state = TITLE_GO;
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_LEFT_RIGHT) {
-                int d = 1;
+                int dir = 1;
                 int n;
 
                 if (rep & PAD_DIR_LEFT) {
-                    d = -1;
+                    dir = -1;
                 }
                 n = 3;
                 if ((game_get_story_clear() & 3) != 3) {
                     n = 2;
                 }
-                s->sel[2] = (s->sel[2] + n + d) % n;
+                s->sel[2] = (s->sel[2] + n + dir) % n;
                 snd_play(SE_CURSOR);
             }
         }
@@ -653,24 +653,24 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[1] < 0x80) {
-            int t = s->alpha[1] + 8;
+            int stepped = s->alpha[1] + 8;
 
-            s->alpha[1] = t < 0x80 ? t : 0x80;
+            s->alpha[1] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (s->alpha[0xD] != 0) {
-            int t = s->alpha[0xD] - 8;
-            u8 v;
-            GXColor c;
+            int stepped = s->alpha[0xD] - 8;
+            u8 level;
+            GXColor color;
             f32 off;
             int j;
 
-            c.a = 0x80;
-            s->alpha[0xD] = v = t > 0 ? t : 0;
-            c.b = v;
-            c.g = v;
-            c.r = v;
-            off = (f32) ((0x80 - v) * 600 / 128);
+            color.a = 0x80;
+            s->alpha[0xD] = level = stepped > 0 ? stepped : 0;
+            color.b = level;
+            color.g = level;
+            color.r = level;
+            off = (f32) ((0x80 - level) * 600 / 128);
             for (j = 0; j < 3; j++) {
                 if (s->sel[2] != j) {
                     Vec3 pos = { 0.0f, 0.0f, 0.0f };
@@ -687,9 +687,9 @@ void title_update(void)
                         pos.x = -off;
                         break;
                     }
-                    model_set_color_b(slot, 0, &c);
+                    model_set_color_b(slot, 0, &color);
                     model_set_pos(slot, &pos);
-                    if (c.r == 0) {
+                    if (color.r == 0) {
                         model_set_visible(slot, 0);
                     }
                 }
@@ -731,9 +731,9 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[0x10] < 0xFF) {
-            int t = s->alpha[0x10] + 0x10;
+            int stepped = s->alpha[0x10] + 0x10;
 
-            s->alpha[0x10] = t < 0xFF ? t : 0xFF;
+            s->alpha[0x10] = stepped < 0xFF ? stepped : 0xFF;
             done = 0;
         }
         if (done) {
@@ -797,9 +797,9 @@ void title_update(void)
         int done = 1;
 
         if (s->alpha[0xF] < 0x80) {
-            int t = s->alpha[0xF] + 8;
+            int stepped = s->alpha[0xF] + 8;
 
-            s->alpha[0xF] = t < 0x80 ? t : 0x80;
+            s->alpha[0xF] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (done) {
@@ -894,58 +894,58 @@ void title_draw_hud(void)
     s = &title_state;
     /* Fade from black. */
     if (s->alpha[0] < 0x80) {
-        u8 a = 0x80 - s->alpha[0];
-        title_fill_rect(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+        u8 alpha = 0x80 - s->alpha[0];
+        title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
     }
     /* The attract movie. */
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
-        int t = movie_get_cur_frame();
+        int val = movie_get_cur_frame();
         int total = movie_get_frame_count() - 1;
-        u8 a;
+        u8 alpha;
 
-        if (t >= 0 && total >= 0) {
+        if (val >= 0 && total >= 0) {
             title_show_models(0);
             if (s->movie_fullscreen) {
                 movie_draw_frame(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f);
             }
-            if (t > 0) {
+            if (val > 0) {
                 movie_set_audio_on(1);
             }
             if (s->movie_playing) {
                 int lvl = dbg_overlay_get();
 
-                if (t < 0x168) {
+                if (val < 0x168) {
                     dbg_overlay_set(0);
-                } else if (t < 0x257) {
+                } else if (val < 0x257) {
                     dbg_overlay_set(1);
-                } else if (t < 0x294) {
+                } else if (val < 0x294) {
                     if (lvl < 6) {
                         dbg_overlay_set(lvl + 1);
                     }
                 } else if (lvl > 0) {
                     dbg_overlay_set(lvl - 1);
                 }
-                if (t >= 0x2E5) {
+                if (val >= 0x2E5) {
                     snd_play(0x1001);
                 }
-                if (t >= 0x2FD) {
+                if (val >= 0x2FD) {
                     s->movie_fullscreen = 0;
                 }
-                if (t >= 0x370) {
+                if (val >= 0x370) {
                     movie_stop();
                     s->movie_playing = 0;
                 }
             }
-            if (t >= total) {
+            if (val >= total) {
                 snd_play(0x1001);
                 movie_stop();
                 s->movie_fullscreen = 0;
                 s->movie_playing = 0;
             }
         }
-        a = s->alpha[0xF];
-        if (a != 0) {
-            title_fill_rect(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+        alpha = s->alpha[0xF];
+        if (alpha != 0) {
+            title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
         }
         if (s->movie_fullscreen) {
             return;
@@ -954,84 +954,84 @@ void title_draw_hud(void)
     /* Background and logo layers. */
     {
         if (s->alpha[1] < 0x80) {
-            u8 v = 0x80 - s->alpha[1];
-            GameBlend b = { 1, 2, 5, 0 };
+            u8 shade = 0x80 - s->alpha[1];
+            GameBlend blend = { 1, 2, 5, 0 };
 
-            title_draw_image(0, b, (v << 24) | (v << 16) | (v << 8) | v, 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            title_draw_image(0, blend, (shade << 24) | (shade << 16) | (shade << 8) | shade, 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[2];
+        u8 alpha = s->alpha[2];
 
-        if (a != 0) {
-            title_draw_image(1, game_blend_get(1), a | 0x80808000, 94.0f, 45.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(1, game_blend_get(1), alpha | 0x80808000, 94.0f, 45.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[3];
+        u8 alpha = s->alpha[3];
 
-        if (a != 0) {
-            title_draw_image(2, game_blend_get(0), a | 0x80808000, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            title_draw_blend_image(3, 4, game_blend_get(1), game_tev_get_stage(0, 1, 1), a | 0x80808000, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
+        if (alpha != 0) {
+            title_draw_image(2, game_blend_get(0), alpha | 0x80808000, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            title_draw_blend_image(3, 4, game_blend_get(1), game_tev_get_stage(0, 1, 1), alpha | 0x80808000, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
         }
     }
     {
-        u8 a = s->alpha[4];
+        u8 alpha = s->alpha[4];
 
-        if (a != 0) {
-            title_draw_image(5, game_blend_get(0), a | 0x80808000, 204.0f, 97.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(5, game_blend_get(0), alpha | 0x80808000, 204.0f, 97.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[6];
+        u8 alpha = s->alpha[6];
 
-        if (a != 0) {
-            title_draw_image(9, game_blend_get(0), a | 0x80808000, 381.0f, 193.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(9, game_blend_get(0), alpha | 0x80808000, 381.0f, 193.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[5];
+        u8 alpha = s->alpha[5];
 
-        if (a != 0) {
-            f32 t = (f32) a;
-            f32 k = 1.0f - t / 128.0f;
+        if (alpha != 0) {
+            f32 val = (f32) alpha;
+            f32 k = 1.0f - val / 128.0f;
             f32 e = 2.0f * k + 1.0f;
             f32 w = 352.0f * e;
             f32 h = 110.0f * e;
             GameTevIn tev = { 0, 8, 15, 15, 0, 0, 7, 7, 7, 0 };
             f32 dx = 320.0f * k;
 
-            title_draw_blend_image(7, 0x10, game_blend_get(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
-            title_draw_blend_image(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w / 2.0f, 241.0f - h / 2.0f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            title_draw_blend_image(7, 0x10, game_blend_get(0), tev, alpha | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            title_draw_blend_image(6, 0x10, game_blend_get(0), tev, alpha | 0x80808000, 221.0f - w / 2.0f, 241.0f - h / 2.0f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
         }
     }
     {
-        u8 a = s->alpha[6];
+        u8 alpha = s->alpha[6];
 
-        if (a != 0) {
-            title_draw_image(8, game_blend_get(0), a | 0x80808000, 86.0f, 255.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(8, game_blend_get(0), alpha | 0x80808000, 86.0f, 255.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[7];
+        u8 alpha = s->alpha[7];
 
-        if (a != 0) {
-            title_draw_image(10, game_blend_get(1), a | 0x80808000, 0.0f, 176.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(10, game_blend_get(1), alpha | 0x80808000, 0.0f, 176.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[8];
+        u8 alpha = s->alpha[8];
 
-        if (a != 0) {
-            title_draw_image(12, game_blend_get(0), a | 0x80808000, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            title_draw_image(0x11, game_blend_get(0), a | 0x80808000, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(12, game_blend_get(0), alpha | 0x80808000, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            title_draw_image(0x11, game_blend_get(0), alpha | 0x80808000, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
-        u8 a = s->alpha[9];
+        u8 alpha = s->alpha[9];
 
-        if (a != 0) {
-            title_draw_image(11, game_blend_get(0), a | 0x80808000, 220.0f, 360.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        if (alpha != 0) {
+            title_draw_image(11, game_blend_get(0), alpha | 0x80808000, 220.0f, 360.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     /* The press-start message. */
@@ -1040,12 +1040,12 @@ void title_draw_hud(void)
     }
     /* Main menu. */
     {
-        u8 a = s->alpha[0xB];
+        u8 alpha = s->alpha[0xB];
 
-        if (a != 0) {
-            f32 sn = 1.0f - math_sin((a << 14) / 128);
+        if (alpha != 0) {
+            f32 sn = 1.0f - math_sin((alpha << 14) / 128);
             int k;
-            u32 col = a | 0x80808000;
+            u32 col = alpha | 0x80808000;
 
             for (k = 1, i = 0; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
@@ -1056,24 +1056,24 @@ void title_draw_hud(void)
                     c2 = 0x80606000;
                 }
                 title_draw_image(0xB, game_blend_get(0), col, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-                title_draw_msg_shadow(i + 0x16, c2 | a, x, y);
+                title_draw_msg_shadow(i + 0x16, c2 | alpha, x, y);
             }
         }
     }
     /* Model selection screen. */
     {
-        u8 a = s->alpha[0xD];
+        u8 alpha = s->alpha[0xD];
 
-        if (a != 0) {
+        if (alpha != 0) {
             int msg = (s->sel[1] == 0) + 0x1A;
-            f32 sn = 1.0f - math_sin((a << 14) / 128);
+            f32 sn = 1.0f - math_sin((alpha << 14) / 128);
             int n = 3;
             f32 pts[3][4] = {
                 { 371.0f, 82.0f, 495.0f, 401.0f }, { 13.0f, 83.0f, 145.0f, 401.0f },
                 { 170.0f, 91.0f, 320.0f, 324.0f },
             };
             f32* p;
-            f32 d;
+            f32 shift;
             u32 col;
             int j;
 
@@ -1081,12 +1081,12 @@ void title_draw_hud(void)
                 n = 2;
             }
             j = n - 1;
-            d = 320.0f * sn;
-            col = a | 0x80808000;
-            pts[0][0] += d;
-            pts[0][2] += d;
-            pts[1][0] -= d;
-            pts[1][2] -= d;
+            shift = 320.0f * sn;
+            col = alpha | 0x80808000;
+            pts[0][0] += shift;
+            pts[0][2] += shift;
+            pts[1][0] -= shift;
+            pts[1][2] -= shift;
             for (p = pts[j]; j >= 0; p -= 4, j--) {
                 f32 px = p[0];
                 f32 py = p[1];
@@ -1102,18 +1102,18 @@ void title_draw_hud(void)
                     c2 = 0x80606000;
                 }
                 title_draw_image(0xB, game_blend_get(0), col, px - 100.0f, py - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-                title_draw_msg_shadow(j + 0x22, c2 | a, px, py);
+                title_draw_msg_shadow(j + 0x22, c2 | alpha, px, py);
             }
             title_draw_image(0xB, game_blend_get(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            title_draw_msg_shadow(msg, a | 0x60602000, 320.0f, 48.0f);
+            title_draw_msg_shadow(msg, alpha | 0x60602000, 320.0f, 48.0f);
         }
     }
     /* Second-level menu. */
     {
-        u8 a = s->alpha[0xC];
+        u8 alpha = s->alpha[0xC];
 
-        if (a != 0) {
-            f32 sn = 1.0f - math_sin((a << 14) / 128);
+        if (alpha != 0) {
+            f32 sn = 1.0f - math_sin((alpha << 14) / 128);
             int k;
 
             for (k = 2, i = 0; i < 2; i++, k += 2) {
@@ -1124,19 +1124,19 @@ void title_draw_hud(void)
                 if (s->sel[1] == i) {
                     c2 = 0x80606000;
                 }
-                title_draw_image(0xB, game_blend_get(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-                title_draw_msg_shadow(i + 0x19, c2 | a, x, y);
+                title_draw_image(0xB, game_blend_get(0), alpha | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                title_draw_msg_shadow(i + 0x19, c2 | alpha, x, y);
             }
         }
     }
     /* Story and difficulty list. */
     {
-        u8 a = s->alpha[0xE];
+        u8 alpha = s->alpha[0xE];
 
-        if (a != 0) {
-            f32 sn = 1.0f - math_sin((a << 14) / 128);
+        if (alpha != 0) {
+            f32 sn = 1.0f - math_sin((alpha << 14) / 128);
             int k;
-            u32 col = a | 0x80808000;
+            u32 col = alpha | 0x80808000;
 
             for (k = 2, i = 0; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
@@ -1147,25 +1147,25 @@ void title_draw_hud(void)
                     c2 = 0x80606000;
                 }
                 title_draw_image(0xB, game_blend_get(0), col, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-                title_draw_msg_shadow(i + 0x1D, c2 | a, x, y);
+                title_draw_msg_shadow(i + 0x1D, c2 | alpha, x, y);
             }
             title_draw_image(0xB, game_blend_get(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            title_draw_msg_shadow(0x1C, a | 0x60602000, 320.0f, 48.0f);
+            title_draw_msg_shadow(0x1C, alpha | 0x60602000, 320.0f, 48.0f);
         }
     }
     /* Black and white full-screen fades. */
     {
-        u8 a = s->alpha[0xF];
+        u8 alpha = s->alpha[0xF];
 
-        if (a != 0) {
-            title_fill_rect(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+        if (alpha != 0) {
+            title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
     {
-        u8 a = s->alpha[0x10];
+        u8 alpha = s->alpha[0x10];
 
-        if (a != 0) {
-            title_fill_rect(game_blend_get(1), a | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);
+        if (alpha != 0) {
+            title_fill_rect(game_blend_get(1), alpha | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
     /* The memory card screen while one runs. */
@@ -1193,22 +1193,22 @@ void title_draw_codes_shadow(int count, u16* codes, u32 color, f32 x, f32 y)
     f32 w;
     f32 h;
     GXColor sh = { 0, 0, 0x40, 0 };
-    GXColor c = { 0, 0, 0, 0 };
+    GXColor rgba = { 0, 0, 0, 0 };
 
     sh.a = color & 0xFF;
     sh2 = sh;
-    c.r = (color >> 24) & 0xFF;
-    c.g = (color >> 16) & 0xFF;
-    c.b = (color >> 8) & 0xFF;
-    c.a = color & 0xFF;
-    c2 = c;
+    rgba.r = (color >> 24) & 0xFF;
+    rgba.g = (color >> 16) & 0xFF;
+    rgba.b = (color >> 8) & 0xFF;
+    rgba.a = color & 0xFF;
+    c2 = rgba;
     text_measure(count, codes, &w, &h, size, -1.0f, spacing);
     if (w > 180.0f) {
-        f32 r = 180.0f / w;
+        f32 scale = 180.0f / w;
 
         w = 180.0f;
-        size *= r;
-        spacing *= r;
+        size *= scale;
+        spacing *= scale;
     }
     text_draw_codes_layer(0, &sh2, count, codes, 2.0f + (x - w / 2.0f), 2.0f + (y - h / 2.0f), size, -1.0f, spacing);
     text_draw_codes_layer(0, &c2, count, codes, x - w / 2.0f, y - h / 2.0f, size, -1.0f, spacing);
@@ -1217,33 +1217,33 @@ void title_draw_codes_shadow(int count, u16* codes, u32 color, f32 x, f32 y)
 /* Fills a screen rectangle with an RGBA colour. Returns 1. */
 int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 {
-    DrawRect r;
-    GameBlend b;
+    DrawRect rect;
+    GameBlend blend_copy;
 
     x -= 320.0f;
     y -= 240.0f;
-    r.flags = 7;
-    r.tag = 0x30;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    r.flags |= 0x40000;
-    b = blend;
-    prim_set_blend((GfxPrim*) &r, &b);
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = (color >> 24) & 0xFF;
-    r.color.g = (color >> 16) & 0xFF;
-    r.color.b = (color >> 8) & 0xFF;
-    r.color.a = color & 0xFF;
-    r.x0 = x;
-    r.y0 = y;
-    r.z0 = 633.0f;
-    r.x1 = x + w;
-    r.y1 = y + h;
-    r.z1 = 633.0f;
-    gfx_draw_prim((GfxPrim*) &r);
+    rect.flags = 7;
+    rect.tag = 0x30;
+    rect.layers = 1;
+    rect.extra = 0;
+    rect.vtx_prog_lo = 0x99B;
+    rect.vtx_prog_hi = 0;
+    rect.next = 0;
+    rect.flags |= 0x40000;
+    blend_copy = blend;
+    prim_set_blend((GfxPrim*) &rect, &blend_copy);
+    prim_set_mtx((GfxPrim*) &rect, 2);
+    rect.color.r = (color >> 24) & 0xFF;
+    rect.color.g = (color >> 16) & 0xFF;
+    rect.color.b = (color >> 8) & 0xFF;
+    rect.color.a = color & 0xFF;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.z0 = 633.0f;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    rect.z1 = 633.0f;
+    gfx_draw_prim((GfxPrim*) &rect);
     return 1;
 }
 
@@ -1253,7 +1253,7 @@ int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w,
     TplDescriptor* tex = asset_get_image(0, 5, index);
     TplImage* img;
     DrawQuad q;
-    GameBlend b;
+    GameBlend blend_copy;
 
     if (tex == NULL) {
         return 0;
@@ -1287,8 +1287,8 @@ int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w,
     q.vtx_prog_hi = 0;
     q.next = 0;
     q.flags |= 0x40000;
-    b = blend;
-    prim_set_blend((GfxPrim*) &q, &b);
+    blend_copy = blend;
+    prim_set_blend((GfxPrim*) &q, &blend_copy);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = (color >> 24) & 0xFF;
@@ -1316,7 +1316,7 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     TplDescriptor* tex2 = asset_get_image(0, 5, top);
     TplImage* img;
     DrawQuadLayered q;
-    GameBlend b;
+    GameBlend blend_copy;
 
     if (tex == NULL || tex2 == NULL) {
         return;
@@ -1350,8 +1350,8 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     q.vtx_prog_hi = 0;
     q.next = 0;
     q.flags |= 0x40000;
-    b = blend;
-    prim_set_blend((GfxPrim*) &q, &b);
+    blend_copy = blend;
+    prim_set_blend((GfxPrim*) &q, &blend_copy);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_layers((GfxPrim*) &q, 1);
     prim_set_mtx((GfxPrim*) &q, 2);
