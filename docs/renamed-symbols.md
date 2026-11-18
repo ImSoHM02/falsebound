@@ -514,7 +514,6 @@ The second batch applied the `sure` rows of lane N1's proposals (`docs/proposed-
 - The source aliases the new names replace are gone: region A's `#define g_map lbl_8018E280` .. `g_map_pad`, the sound driver's `#define g_sd lbl_801D1704`, and the hub's leftover `#define g_hub_script lbl_80195F7C` (its header now declares `g_hub_script`).
 - `symbols.txt` gained two objects dtk had folded into their neighbours: `skill_dev_names` (0x80178C14, the 61 internal skill names, 0xF4 bytes; `skill_defs` is 0x356 = 61 x 0xE bytes, not 0x44A) and `cmenu_preview_offsets` (0x8017AA14, `Vec[3]`, 0x24 bytes; `cmenu_fusion_rules` before it is 0x2A bytes, not 0x50). `font_image` (0x80148EBC) is now 0x10084 bytes, the whole font up to `light.c`'s `.rodata`; the six labels dtk had inside it were unused and are gone.
 - The type headers whose names the new unit headers needed moved: `include/game/battle.h` -> `battle_types.h`, `map.h` -> `map_types.h`, `hud.h` -> `hud_types.h` (contents unchanged; the unit headers include them).
-- `struct_diag.py --selftest` translates fixture bodies taken from commits before a rename through this file's tables, and the fixtures' `old_file` names the file as it was then.
 
 ### Units
 
@@ -1530,7 +1529,7 @@ Module-local functions of the effect modules b017-b098, named after the library 
 
 ## Effect-module batch b100-b199 (lane SL281)
 
-Every module-local `fn_NN_XXXX` of b100-b199 (34), in the modules' `symbols.txt`, sources and the current docs. The trail starts (the `FXTI_NAME` body of `fx_trail_init.inc`) are `fx_trail_init_<module>`; b119's bodies are the tr48 family its macros already named (`fx_tr48_*_b119`); b152's module-local rainbow-rite bodies take the rite part names (`fx_rite_<part>_b152`, replacing the comments' `fx_r152_*` proposals); b179's are the names its comments proposed. All `sure` (a library body or the role its source comment documents). Not renamed: `fn_162_1774` in `tools/struct_diag_fixtures.json` (a fixture at the historical commit `1da0cebb^`, where the old name is right) and the old names in `docs/matching-log.md` (history). Bytes unchanged (main.dol OK, 233 modules OK).
+Every module-local `fn_NN_XXXX` of b100-b199 (34), in the modules' `symbols.txt`, sources and the current docs. The trail starts (the `FXTI_NAME` body of `fx_trail_init.inc`) are `fx_trail_init_<module>`; b119's bodies are the tr48 family its macros already named (`fx_tr48_*_b119`); b152's module-local rainbow-rite bodies take the rite part names (`fx_rite_<part>_b152`, replacing the comments' `fx_r152_*` proposals); b179's are the names its comments proposed. All `sure` (a library body or the role its source comment documents). Not renamed: the old names in `docs/matching-log.md` (history). Bytes unchanged (main.dol OK, 233 modules OK).
 
 | Old | New | Unit |
 |---|---|---|
@@ -1571,7 +1570,7 @@ Every module-local `fn_NN_XXXX` of b100-b199 (34), in the modules' `symbols.txt`
 
 ## Effect-module batch z (lane SL282)
 
-The last `fn_NN_XXXX` module-local functions of the z effect modules, in the modules' `symbols.txt`, sources, `tools/behav_check.py` (z042 sheet draw known entry) and `tools/struct_diag_fixtures.json`; all `likely`. No `port/` reference to any old name. Every z module is now fully named.
+The last `fn_NN_XXXX` module-local functions of the z effect modules, in the modules' `symbols.txt`, sources, `tools/behav_check.py` (z042 sheet draw known entry) and the structural-diagnosis fixtures (since removed); all `likely`. No `port/` reference to any old name. Every z module is now fully named.
 
 | Old | New | Unit | Reason |
 |---|---|---|---|
