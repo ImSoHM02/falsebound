@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Pool entries of effect z168 (the special attack of the three Harpie Ladies): bodies in src/effect/lib/hrp/. They
+ * Pool entries of effect z168 (the special attack of the three Harpie Ladies): bodies in src/effect/lib/harpie/. They
  * live in the module's work area (built by its start, not a file image).
  */
 #ifndef EFFECT_LIB_FXHRP_H
@@ -15,7 +15,7 @@
 #include <effect/lib/fxrkt.h>
 
 /*
- * Pool entry of the homing prisms of z168 (0x1C bytes), see src/effect/lib/hrp/fx_hrp_hprisms_step.inc: FxRktPrism
+ * Pool entry of the homing prisms of z168 (0x1C bytes), see src/effect/lib/harpie/fx_hrp_hprisms_step.inc: FxRktPrism
  * without the target; the head flies to a point the caller passes.
  */
 typedef struct FxHrpPrism {
@@ -39,7 +39,7 @@ typedef struct FxHrpPrismPts {
     FxHrpVec5 hi;
 } FxHrpPrismPts;
 
-/* Pool entry of the glows of z168 (0x14 bytes), see src/effect/lib/hrp/fx_hrp_glows_step.inc. */
+/* Pool entry of the glows of z168 (0x14 bytes), see src/effect/lib/harpie/fx_hrp_glows_step.inc. */
 typedef struct FxHrpGlow {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
@@ -50,7 +50,7 @@ typedef struct FxHrpGlow {
 } FxHrpGlow; /* size 0x14 */
 
 /*
- * Pool entry of the light bars of z168 (0x2C bytes), see src/effect/lib/hrp/fx_hrp_prisms_step.inc: FxPrism with a
+ * Pool entry of the light bars of z168 (0x2C bytes), see src/effect/lib/harpie/fx_hrp_prisms_step.inc: FxPrism with a
  * float the step does not read at +4 (the start writes 1.0 there) where FxPrism has its priority.
  */
 typedef struct FxHrpBar {

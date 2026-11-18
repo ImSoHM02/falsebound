@@ -6,32 +6,32 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* The scr80 library start (b028's), uncalled (the linker strips it): its 128.0f precedes 8.0f and 6.0f in the pool. */
-#include "effect/lib/scr80/fx_scr80_init.inc"
+#include "effect/lib/screen_mesh80/fx_scr80_init.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF14 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10B0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1310 */
-#include "effect/lib/scr80/fx_scr80_step.inc" /* @text 0x168C */
+#include "effect/lib/screen_mesh80/fx_scr80_step.inc" /* @text 0x168C */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x22C8 */
-#include "effect/lib/mb/fx_mb_draw_r2.inc" /* @text 0x25A4 */
+#include "effect/lib/motes_burst/fx_mb_draw_r2.inc" /* @text 0x25A4 */
 #include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2B3C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2E64 */
-#include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x31CC */
-#include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
+#include "effect/lib/particle_swarm/fx_swarm128_place_r1.inc" /* @text 0x31CC */
+#include "effect/lib/particle_swarm/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
 /* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
-#include "effect/lib/scr9/fx_scr9_place.inc"
+#include "effect/lib/screen_ribbon/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3840 */
-#include "effect/lib/scr80/fx_scr80_orbit_draw.inc" /* @text 0x3C94 */
+#include "effect/lib/screen_mesh80/fx_scr80_orbit_draw.inc" /* @text 0x3C94 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
-#include "effect/lib/scr80/fx_scr80_helix_draw.inc" /* @text 0x423C */
+#include "effect/lib/screen_mesh80/fx_scr80_helix_draw.inc" /* @text 0x423C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4534 */
 #include "effect/lib/ring/fx_disc_draw.inc" /* @text 0x4684 */
-#include "effect/lib/scr80/fx_scr80_swarm_place.inc" /* @text 0x4A08 */
+#include "effect/lib/screen_mesh80/fx_scr80_swarm_place.inc" /* @text 0x4A08 */
 #include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4CBC */
-#include "effect/lib/scr80/fx_s80b_init.inc" /* @text 0x4FC8 */
-#include "effect/lib/scr80/fx_s80b_step.inc" /* @text 0x53E8 */
-#include "effect/lib/scr80/fx_s80b_place.inc" /* @text 0x5698 */
-#include "effect/lib/scr80/fx_s80b_draw.inc" /* @text 0x5A64 */
-#include "effect/lib/scr80/fx_s80b_dead.inc"
+#include "effect/lib/screen_mesh80/fx_s80b_init.inc" /* @text 0x4FC8 */
+#include "effect/lib/screen_mesh80/fx_s80b_step.inc" /* @text 0x53E8 */
+#include "effect/lib/screen_mesh80/fx_s80b_place.inc" /* @text 0x5698 */
+#include "effect/lib/screen_mesh80/fx_s80b_draw.inc" /* @text 0x5A64 */
+#include "effect/lib/screen_mesh80/fx_s80b_dead.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -160,4 +160,4 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     }
     return ret;
 }
-#include "effect/lib/scr80/fx_scr80_init_p1.inc" /* @text 0x4E4 */
+#include "effect/lib/screen_mesh80/fx_scr80_init_p1.inc" /* @text 0x4E4 */

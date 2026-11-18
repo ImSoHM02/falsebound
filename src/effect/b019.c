@@ -6,25 +6,25 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/b19/fx_b19_init.inc" /* @text 0x3F8 */
+#include "effect/lib/clock/fx_b19_init.inc" /* @text 0x3F8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xBA8 */
-#include "effect/lib/b19/fx_b19_step.inc" /* @text 0xE08 */
-#include "effect/lib/b19/fx_b19_clock_place.inc" /* @text 0x1A6C */
-#include "effect/lib/b19/fx_b19_hands_draw.inc" /* @text 0x1F24 */
-#include "effect/lib/b19/fx_b19_grid_place.inc" /* @text 0x263C */
-#include "effect/lib/b19/fx_b19_grid_draw.inc" /* @text 0x2910 */
-#include "effect/lib/b19/fx_b19_orbit_place.inc" /* @text 0x307C */
+#include "effect/lib/clock/fx_b19_step.inc" /* @text 0xE08 */
+#include "effect/lib/clock/fx_b19_clock_place.inc" /* @text 0x1A6C */
+#include "effect/lib/clock/fx_b19_hands_draw.inc" /* @text 0x1F24 */
+#include "effect/lib/clock/fx_b19_grid_place.inc" /* @text 0x263C */
+#include "effect/lib/clock/fx_b19_grid_draw.inc" /* @text 0x2910 */
+#include "effect/lib/clock/fx_b19_orbit_place.inc" /* @text 0x307C */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3468 */
 #include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x37EC */
-#include "effect/lib/b19/fx_b19_rings_draw.inc" /* @text 0x39AC */
+#include "effect/lib/clock/fx_b19_rings_draw.inc" /* @text 0x39AC */
 #include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3E18 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x406C */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4380 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
 /* Uncalled library body: only its pool literals (1.5f, 1.3f) remain, before the swarm place's. */
 #include "effect/lib/spire/fx_spire_bolts_place.inc"
-#include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4850 */
-#include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4ABC */
+#include "effect/lib/clock/fx_b19_swarm_place.inc" /* @text 0x4850 */
+#include "effect/lib/particle_swarm/fx_swarm128_draw_r1.inc" /* @text 0x4ABC */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

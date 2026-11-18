@@ -963,7 +963,7 @@ static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch*
         }
     }
 }
-#include "effect/lib/slf/fx_z042_quad_dead.inc"
+#include "effect/lib/slifer/fx_z042_quad_dead.inc"
 
 /* @text 0x3134 */
 /*
@@ -1293,7 +1293,7 @@ static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratc
         seed += w->wseed_z;
     }
 }
-#include "effect/lib/vz/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
+#include "effect/lib/travel_vortex/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

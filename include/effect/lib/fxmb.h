@@ -3,10 +3,10 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The "motes burst" effects (src/effect/lib/mb, b096, b151 and the modules that share its bodies): a beam of
+ * The "motes burst" effects (src/effect/lib/motes_burst, b096, b151 and the modules that share its bodies): a beam of
  * orbiting motes with a shell of 16 rings of 33 points round the first target, two swarms of motes, a disc and
  * a set of bands. FxMbWork is the main work area (at +0x30C of the controller; the flare part follows at +0x27AC and
- * a third, never-updated part at +0x2860). Only the fields that the bodies in src/effect/lib/mb use are named.
+ * a third, never-updated part at +0x2860). Only the fields that the bodies in src/effect/lib/motes_burst use are named.
  */
 #ifndef EFFECT_LIB_FXMB_H
 #define EFFECT_LIB_FXMB_H
@@ -135,7 +135,7 @@ typedef struct FxMcWork {
     /* 0x12C8 */ s16 cw[8];
 } FxMcWork; /* size 0x12D8 */
 
-/* fx_mc_init (lib/mb/fx_mc_init.inc) has no prototype here: the modules declare it after their .init pragma, since it
+/* fx_mc_init (lib/motes_burst/fx_mc_init.inc) has no prototype here: the modules declare it after their .init pragma, since it
  * is compiled after _unresolved in .init (CodeWarrior binds a function's section at its first declaration). */
 
 /* The per-frame scratch of the update: the beam length, the position of the first band, the origin of the shell

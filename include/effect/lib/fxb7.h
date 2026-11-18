@@ -3,12 +3,12 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The b007 family (b007, b010, b011; src/effect/lib/b7): three effects in one work area (+0x30C of the controller):
+ * The b007 family (b007, b010, b011; src/effect/lib/beam_rings): three effects in one work area (+0x30C of the controller):
  *  - part A (FxB7AWork, 0x15D8 bytes): ten beams that run from the source to the target. Each carries a two-ring disc,
  *    and once it arrives a burst of three rings of 24 points (fx_b7_rings_place/_draw) and a five-row band
  *    (fx_b7_band_place/_draw) grow round the point where it arrived, lit by a point light;
  *  - part B (FxB7BWork, 0x1D4 bytes at +0x15D8);
- *  - part C: the particle swarm of src/effect/lib/part (FxPartWork, at +0x17AC), started by fx_b7_part_init.
+ *  - part C: the particle swarm of src/effect/lib/particle_swarm (FxPartWork, at +0x17AC), started by fx_b7_part_init.
  * The update and step bodies call their place and draw bodies before their definitions, so their prototypes are here.
  */
 #ifndef EFFECT_LIB_FXB7_H
@@ -186,7 +186,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 
-/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not
+/* Part C as its start and the module see it: FxPartWork (src/effect/lib/particle_swarm) with the words the swarm bodies do not
  * read. */
 typedef struct FxB7PartInitWork {
     /* 0x000 */ GameTexBuf* tex;

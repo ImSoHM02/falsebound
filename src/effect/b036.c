@@ -17,7 +17,7 @@
 #include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x2124 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x270C */
-#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2998 */
+#include "effect/lib/particle_swarm/fx_part_draw_r1.inc" /* @text 0x2998 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

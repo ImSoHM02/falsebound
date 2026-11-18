@@ -5,13 +5,13 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-#include "effect/lib/bgd/fx_bgd_portrait_draw.inc" /* @text 0x191C */
-#include "effect/lib/bgd/fx_bgd_split_draw.inc" /* @text 0x1C70 */
-#include "effect/lib/bgd/fx_bgd_cracks_step.inc" /* @text 0x21E0 */
+#include "effect/lib/battleguard/fx_bgd_portrait_draw.inc" /* @text 0x191C */
+#include "effect/lib/battleguard/fx_bgd_split_draw.inc" /* @text 0x1C70 */
+#include "effect/lib/battleguard/fx_bgd_cracks_step.inc" /* @text 0x21E0 */
 #include "effect/lib/strip/fx_strips_step_z008.inc" /* @text 0x27F0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2DF8 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x32A0 */
-#include "effect/lib/bgd/fx_bgd_chips_step.inc" /* @text 0x3814 */
+#include "effect/lib/battleguard/fx_bgd_chips_step.inc" /* @text 0x3814 */
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x3CD0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
 

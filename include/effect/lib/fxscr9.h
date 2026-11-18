@@ -3,9 +3,9 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The screen-ribbon effect of b009 and b079 (src/effect/lib/scr9, the model-chain family of b032 with a screen-space
+ * The screen-ribbon effect of b009 and b079 (src/effect/lib/screen_ribbon, the model-chain family of b032 with a screen-space
  * ribbon of 3 x 33 points instead of the big grid): the work area (at +0x30C of the controller) and the per-frame
- * scratch on the stack. Only the fields that the bodies in src/effect/lib/scr9 use are named.
+ * scratch on the stack. Only the fields that the bodies in src/effect/lib/screen_ribbon use are named.
  */
 #ifndef EFFECT_LIB_FXSCR9_H
 #define EFFECT_LIB_FXSCR9_H

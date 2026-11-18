@@ -4,27 +4,27 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr/fx_scrmesh_init_lib.inc"
+#include "effect/lib/screen_mesh/fx_scrmesh_init_lib.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDEC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF88 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11E8 */
-#include "effect/lib/scr/fx_scrmesh_step.inc" /* @text 0x1564 */
+#include "effect/lib/screen_mesh/fx_scrmesh_step.inc" /* @text 0x1564 */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20EC */
-#include "effect/lib/scr/fx_scrgrid_draw.inc" /* @text 0x23C8 */
+#include "effect/lib/screen_mesh/fx_scrgrid_draw.inc" /* @text 0x23C8 */
 #include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2970 */
 #include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C98 */
-#include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x3008 */
-#include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3250 */
+#include "effect/lib/particle_swarm/fx_swarm128_place.inc" /* @text 0x3008 */
+#include "effect/lib/particle_swarm/fx_swarm128_draw.inc" /* @text 0x3250 */
 /* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
-#include "effect/lib/scr9/fx_scr9_place.inc"
+#include "effect/lib/screen_ribbon/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x367C */
 #include "effect/lib/funnel/fx_orbit64b_draw.inc" /* @text 0x3AD0 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
 #include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x4098 */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x43AC */
-#include "effect/lib/scr/fx_scrband_draw.inc" /* @text 0x44FC */
-#include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x48BC */
-#include "effect/lib/part/fx_swarm128_draw_r3.inc" /* @text 0x4B28 */
+#include "effect/lib/screen_mesh/fx_scrband_draw.inc" /* @text 0x44FC */
+#include "effect/lib/particle_swarm/fx_swarm128b_place.inc" /* @text 0x48BC */
+#include "effect/lib/particle_swarm/fx_swarm128_draw_r3.inc" /* @text 0x4B28 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -61,4 +61,4 @@
 /* The module's own start (at 0x43C) is compiled after _unresolved: its literals end the pool. */
 static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"
-#include "effect/lib/scr/fx_scrmesh_init.inc" /* @text 0x43C */
+#include "effect/lib/screen_mesh/fx_scrmesh_init.inc" /* @text 0x43C */

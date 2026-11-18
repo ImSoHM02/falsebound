@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The "double 256 cloud" effects (src/effect/lib/dual256, z111 and others): the b091 family's 256-mote cloud and
+ * The "double 256 cloud" effects (src/effect/lib/twin_clouds, z111 and others): the b091 family's 256-mote cloud and
  * 256-spark cloud one after the other, behind the controller (at +0x30C of the effect's controller, after the
  * effect's own work area). FxDual256Work is its work area.
  */

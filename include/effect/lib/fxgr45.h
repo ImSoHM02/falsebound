@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * b045's spark grid (src/effect/lib/gr45): the b015 grid effect (fxgi24.h) with 384 sparks that fly from the first
+ * b045's spark grid (src/effect/lib/spark_grid384): the b015 grid effect (fxgi24.h) with 384 sparks that fly from the first
  * target's three attachment points straight to the second point, and three colour sets (spark i, row i and the grid
  * points of row i take set i % 3). FxGr45Work is the part's work area at +0x30C of the controller (FxWaveCtl); the
  * 256-mote part of fx_motes256_init_p4 follows it at +0x3A48 (only its start and its stage are used).

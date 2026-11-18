@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The "multi-target motes burst" effects (src/effect/lib/mz, z270 and z299): the motes burst of fxmb.h (a beam of
+ * The "multi-target motes burst" effects (src/effect/lib/motes_burst_multi, z270 and z299): the motes burst of fxmb.h (a beam of
  * orbiting motes, a shell of rings, a swarm and a disc) at half the density (8 rings of 16 segments, 40 streams of
  * seven points, 48 motes, a 13-point disc) and played once for every target model of the second mask: the update
  * builds one transform per target (its attachment point, scaled by the model's size) and draws the shell, the

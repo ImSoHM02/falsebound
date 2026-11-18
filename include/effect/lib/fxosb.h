@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Declarations for the orbit-and-sphere burst (src/effect/lib/osb/fx_osb_update.inc, z299, z257): the update calls
+ * Declarations for the orbit-and-sphere burst (src/effect/lib/orbit_sphere/fx_osb_update.inc, z299, z257): the update calls
  * bodies that sit after it in the module. File-scope tags so the prototypes name the same types as the definitions
  * (a tag first seen in a parameter list would be local to it).
  */

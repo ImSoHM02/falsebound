@@ -6,12 +6,12 @@
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0x1920 */
-#include "effect/lib/hrp/fx_hrp_portrait_draw.inc" /* @text 0x2B30 */
-#include "effect/lib/hrp/fx_hrp_split_draw.inc" /* @text 0x2EEC */
+#include "effect/lib/harpie/fx_hrp_portrait_draw.inc" /* @text 0x2B30 */
+#include "effect/lib/harpie/fx_hrp_split_draw.inc" /* @text 0x2EEC */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x3804 */
-#include "effect/lib/hrp/fx_hrp_glows_step.inc" /* @text 0x423C */
-#include "effect/lib/hrp/fx_hrp_prisms_step.inc" /* @text 0x4540 */
-#include "effect/lib/hrp/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
+#include "effect/lib/harpie/fx_hrp_glows_step.inc" /* @text 0x423C */
+#include "effect/lib/harpie/fx_hrp_prisms_step.inc" /* @text 0x4540 */
+#include "effect/lib/harpie/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
 /* The fade quad's colour (_unresolved): the original pool has it between fx_discs_step's and fx_screenglow_step's

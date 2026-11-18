@@ -700,7 +700,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 }
 
 #include "effect/lib/orb/fx_disc_tables_place_r2.inc" /* @text 0x2660 */
-#include "effect/lib/mb/fx_mb_draw_r3.inc" /* @text 0x293C */
+#include "effect/lib/motes_burst/fx_mb_draw_r3.inc" /* @text 0x293C */
 #include "effect/lib/orb/fx_model8_mtx_r6.inc" /* @text 0x2ED4 */
 #include "effect/lib/funnel/fx_fnscreen_draw_r3.inc" /* @text 0x31FC */
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x3564 */
@@ -801,7 +801,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     }
 }
 
-#include "effect/lib/part/fx_swarm128_place_r1.inc"
+#include "effect/lib/particle_swarm/fx_swarm128_place_r1.inc"
 #include "effect/lib/ring/fx_band2b_place_r1.inc" /* @text 0x3D54 */
 #include "effect/lib/ring/fx_disc_draw_r2.inc" /* @text 0x3EA4 */
 

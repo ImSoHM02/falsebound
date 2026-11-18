@@ -1639,7 +1639,7 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s)
 static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 
 /*
- * The particle swarm effects (src/effect/lib/part): 256 particles that circle round `center` while their
+ * The particle swarm effects (src/effect/lib/particle_swarm): 256 particles that circle round `center` while their
  * progress runs from 0 to 0x4000 (and, in wrap mode, start over). FxPartWork is the part of the work area
  * the three bodies use, FxPartScratch the per-frame scratch.
  */

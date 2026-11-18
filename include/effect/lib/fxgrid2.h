@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The "mote grid" effects (src/effect/lib/grid2, z039): the 24 x 16 grid of the b012 family (rows of points on
+ * The "mote grid" effects (src/effect/lib/mote_grid192, z039): the 24 x 16 grid of the b012 family (rows of points on
  * ellipses, drawn with an atlas texture) together with 192 glowing motes that start at the attachment points of the
  * target models and fly along the line to the effect's far end. FxGrid2Work is the effect's work area (at +0x30C of
  * the controller), FxGrid2Scratch the per-frame scratch that the step builds on its stack.

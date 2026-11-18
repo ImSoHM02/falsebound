@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * Declarations for the effects of Slifer the Sky Dragon (z163, z181) and Kuriboh (z034): the screen halo that wraps the
- * first target's model (src/effect/lib/slf/fx_slf_halo_*.inc) and the bodies they share. File-scope tags so the
+ * first target's model (src/effect/lib/slifer/fx_slf_halo_*.inc) and the bodies they share. File-scope tags so the
  * prototypes name the same types as the definitions.
  */
 #ifndef EFFECT_LIB_FXSLF_H

@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The scr80 family (b027, b028; src/effect/lib/scr80): a relative of the b032 family's screen-space effect
+ * The scr80 family (b027, b028; src/effect/lib/screen_mesh80): a relative of the b032 family's screen-space effect
  * (FxScrMeshTop in fxmesh.h) with 80 bands instead of 64 (every field after them sits 0x80 bytes further on), a sixth
  * texture where the b032 family keeps its sort depth, and a point light at the destination (its position at the end of
  * the work area). The shared single parts (fx_mb_draw_r2, fx_model8_mtx_r3, fx_fnscreen_draw_r2, fx_swarm128_*,

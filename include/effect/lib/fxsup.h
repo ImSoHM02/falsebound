@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The support aura of z261 (src/effect/lib/sup; the common effect of support monsters and cards, handbook 4.4): drawn
+ * The support aura of z261 (src/effect/lib/support_aura; the common effect of support monsters and cards, handbook 4.4): drawn
  * round every target of the second mask in turn, scaled by that target's model size: a flat disc of 4 coloured bands on
  * the ground, 8 rings that rise and fade one after the other, a textured dome of 8 x 10 quads, and 60 sparkles that
  * spiral up round the target. FxSupWork is the work area (+0x30C of the controller), FxSupScratch the per-frame

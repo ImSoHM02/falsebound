@@ -4,19 +4,19 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/dpath1/fx_dp1_init.inc" /* @text 0x71C */
-#include "effect/lib/dpath1/fx_dp1_step.inc" /* @text 0xD1C */
-#include "effect/lib/dpath1/fx_dp1_place_a.inc" /* @text 0x108C */
-#include "effect/lib/dpath1/fx_dp1_draw_a.inc" /* @text 0x1380 */
+#include "effect/lib/double_path_single/fx_dp1_init.inc" /* @text 0x71C */
+#include "effect/lib/double_path_single/fx_dp1_step.inc" /* @text 0xD1C */
+#include "effect/lib/double_path_single/fx_dp1_place_a.inc" /* @text 0x108C */
+#include "effect/lib/double_path_single/fx_dp1_draw_a.inc" /* @text 0x1380 */
 #include "effect/lib/ring/fx_motes128d_place_r2.inc" /* @text 0x1724 */
 #include "effect/lib/orb/fx_orbs256_draw_n3.inc" /* @text 0x1918 */
-#include "effect/lib/dpath1/fx_dp1_swarm_place.inc" /* @text 0x1CC0 */
+#include "effect/lib/double_path_single/fx_dp1_swarm_place.inc" /* @text 0x1CC0 */
 #include "effect/lib/orb/fx_orbs_draw_a_r4.inc" /* @text 0x1E64 */
-#include "effect/lib/dpath1/fx_dp1b_init_dead.inc"
-#include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x2168 */
-#include "effect/lib/dpath1/fx_dp1b_place.inc" /* @text 0x23D8 */
+#include "effect/lib/double_path_single/fx_dp1b_init_dead.inc"
+#include "effect/lib/double_path_single/fx_dp1b_step.inc" /* @text 0x2168 */
+#include "effect/lib/double_path_single/fx_dp1b_place.inc" /* @text 0x23D8 */
 #include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x25C4 */
-#include "effect/lib/part/fx_swarm256_place_r1.inc" /* @text 0x296C */
+#include "effect/lib/particle_swarm/fx_swarm256_place_r1.inc" /* @text 0x296C */
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2B08 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
@@ -120,4 +120,4 @@ s32 _unresolved(FxB141Work* w, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/dpath1/fx_dp1b_init.inc" /* @text 0x3AC */
+#include "effect/lib/double_path_single/fx_dp1b_init.inc" /* @text 0x3AC */

@@ -7,10 +7,10 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6F4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x890 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xAF0 */
-#include "effect/lib/mz/fx_mz_init.inc" /* @text 0xE6C */
-#include "effect/lib/mz/fx_mz_update.inc" /* @text 0x14B4 */
-#include "effect/lib/mz/fx_mz_place.inc" /* @text 0x1B34 */
-#include "effect/lib/mz/fx_mz_draw.inc" /* @text 0x1DAC */
+#include "effect/lib/motes_burst_multi/fx_mz_init.inc" /* @text 0xE6C */
+#include "effect/lib/motes_burst_multi/fx_mz_update.inc" /* @text 0x14B4 */
+#include "effect/lib/motes_burst_multi/fx_mz_place.inc" /* @text 0x1B34 */
+#include "effect/lib/motes_burst_multi/fx_mz_draw.inc" /* @text 0x1DAC */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x2344 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x2584 */
 #include "effect/lib/funnel/fx_orbit64b_place_r5.inc" /* @text 0x29AC */

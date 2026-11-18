@@ -1021,7 +1021,7 @@ static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     s->gpt.z = 0.0f;
 }
 
-#include "effect/lib/scr/fx_scrgrid_draw_r3.inc" /* @text 0x333C */
+#include "effect/lib/screen_mesh/fx_scrgrid_draw_r3.inc" /* @text 0x333C */
 #include "effect/lib/orb/fx_model8_mtx_r7.inc" /* @text 0x38E4 */
 #include "effect/lib/orb/fx_model8_draw_r3.inc" /* @text 0x3C0C */
 
@@ -1482,7 +1482,7 @@ static void fx_sparks80_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     }
 }
 
-#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
+#include "effect/lib/screen_mesh80/fx_scr80_strands_dead.inc"
 /* @text 0x5210 */
 /*
  * The picture halves over a grey fade, in screen units at depth -633: while fade_lv is set, a full-screen grey quad

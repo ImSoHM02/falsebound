@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Pool entries of effect b177's own steps (src/effect/lib/b177/). They live in the module's work area (built by its
+ * Pool entries of effect b177's own steps (src/effect/lib/obelisk_summon/). They live in the module's work area (built by its
  * start, not a file image).
  */
 #ifndef EFFECT_LIB_FXB177_H
@@ -14,7 +14,7 @@
 #include <effect/lib/fxlib.h>
 
 /*
- * Pool entry of the screen squares (0x30 bytes), see src/effect/lib/b177/fx_b177_squares_step.inc: a turning square
+ * Pool entry of the screen squares (0x30 bytes), see src/effect/lib/obelisk_summon/fx_b177_squares_step.inc: a turning square
  * in screen coordinates (`pos` from the top left corner, 640 x 480) of half diagonal 2 * size.
  */
 typedef struct FxB177Square {
@@ -31,7 +31,7 @@ typedef struct FxB177Square {
     /* 0x24 */ Vec vel;
 } FxB177Square; /* size 0x30 */
 
-/* Pool entry of the model zoom blurs (0x14 bytes), see src/effect/lib/b177/fx_b177_zoom_step.inc. */
+/* Pool entry of the model zoom blurs (0x14 bytes), see src/effect/lib/obelisk_summon/fx_b177_zoom_step.inc. */
 typedef struct FxB177Zoom {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
@@ -45,7 +45,7 @@ typedef struct FxB177Zoom {
     /* 0x10 */ GXColor color;
 } FxB177Zoom; /* size 0x14 */
 
-/* Pool entry of the turning tiles (0x34 bytes), see src/effect/lib/b177/fx_b177_tiles_step.inc. */
+/* Pool entry of the turning tiles (0x34 bytes), see src/effect/lib/obelisk_summon/fx_b177_tiles_step.inc. */
 typedef struct FxB177Tile {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
@@ -61,7 +61,7 @@ typedef struct FxB177Tile {
     /* 0x28 */ Vec vel;
 } FxB177Tile; /* size 0x34 */
 
-/* Pool entry of the shell pieces (0x44 bytes), see src/effect/lib/b177/fx_b177_shells_step.inc. */
+/* Pool entry of the shell pieces (0x44 bytes), see src/effect/lib/obelisk_summon/fx_b177_shells_step.inc. */
 typedef struct FxB177Shell {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;

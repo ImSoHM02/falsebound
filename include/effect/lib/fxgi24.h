@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The 192-spark / 24 x 16 grid effect of b015 (and z039; src/effect/lib/gi24): a stream of 192 glow sprites flying from
+ * The 192-spark / 24 x 16 grid effect of b015 (and z039; src/effect/lib/spark_grid): a stream of 192 glow sprites flying from
  * a few path points towards the target with a wobble (like fx_motes64_place, but three times as many and with a
  * stage machine), and the 24 x 16 grid of the b036 family (fx_grid24_place_r1 / fx_grid24_draw_r1 see the same
  * area through their own views). FxGi24Work is that part's work area (at +0x30C of the controller; the 256-mote

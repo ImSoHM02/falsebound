@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The volley-kuri family (z094; src/effect/lib/vk): the volley effect (fxvolley.h: 12 shots with discs and trails, the
+ * The volley-kuri family (z094; src/effect/lib/volley_kuriboh): the volley effect (fxvolley.h: 12 shots with discs and trails, the
  * shared fx_volley_*_r1 bodies) aimed at several targets in turn (shot i flies to target i % the controller's target
  * count), with the Kuriboh finale's impact (fxkuri.h): 128 spark pairs and 64 two-layer motes placed round the origin
  * and drawn once per target, each target with its own matrix, plus the volley's point light. FxVkWork is the effect's

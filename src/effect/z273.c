@@ -5,19 +5,19 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/sup/fx_heal_init.inc" /* @text 0x838 */
-#include "effect/lib/sup/fx_heal_update.inc" /* @text 0xE90 */
-#include "effect/lib/sup/fx_heal_disc_place.inc" /* @text 0x1468 */
-#include "effect/lib/sup/fx_heal_disc_draw.inc" /* @text 0x15E8 */
-#include "effect/lib/sup/fx_heal_wall_place.inc" /* @text 0x18FC */
-#include "effect/lib/sup/fx_heal_wall_draw.inc" /* @text 0x1A4C */
-#include "effect/lib/sup/fx_heal_motes_place.inc" /* @text 0x1F28 */
-#include "effect/lib/sup/fx_heal_motes_draw.inc" /* @text 0x21B8 */
-#include "effect/lib/sup/fx_heal_streaks_place.inc" /* @text 0x25AC */
-#include "effect/lib/sup/fx_heal_streaks_draw.inc" /* @text 0x2784 */
+#include "effect/lib/support_aura/fx_heal_init.inc" /* @text 0x838 */
+#include "effect/lib/support_aura/fx_heal_update.inc" /* @text 0xE90 */
+#include "effect/lib/support_aura/fx_heal_disc_place.inc" /* @text 0x1468 */
+#include "effect/lib/support_aura/fx_heal_disc_draw.inc" /* @text 0x15E8 */
+#include "effect/lib/support_aura/fx_heal_wall_place.inc" /* @text 0x18FC */
+#include "effect/lib/support_aura/fx_heal_wall_draw.inc" /* @text 0x1A4C */
+#include "effect/lib/support_aura/fx_heal_motes_place.inc" /* @text 0x1F28 */
+#include "effect/lib/support_aura/fx_heal_motes_draw.inc" /* @text 0x21B8 */
+#include "effect/lib/support_aura/fx_heal_streaks_place.inc" /* @text 0x25AC */
+#include "effect/lib/support_aura/fx_heal_streaks_draw.inc" /* @text 0x2784 */
 /* The cloud library's start state and a mote placer: not called (stripped), their literals stay. */
 #define fx_dual256_init_p1 fx_dual256_init_lib
-#include "effect/lib/dual256/fx_dual256_init_p1.inc"
+#include "effect/lib/twin_clouds/fx_dual256_init_p1.inc"
 #undef fx_dual256_init_p1
 #include "effect/lib/ring/fx_motes128d_place.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
@@ -39,6 +39,6 @@ static s32 fx_dual256_init_z261(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
 #define SUP_CLOUD_INIT fx_dual256_init_z261
 #define SUP_CLOSE 0xFFFF
 #define SUP_T_END 0xA0
-#include "effect/lib/sup/sup_unresolved.inc"
+#include "effect/lib/support_aura/sup_unresolved.inc"
 
-#include "effect/lib/dual256/fx_dual256_init_z261.inc" /* @text 0x4C0 */
+#include "effect/lib/twin_clouds/fx_dual256_init_z261.inc" /* @text 0x4C0 */

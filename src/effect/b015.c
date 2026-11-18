@@ -6,17 +6,17 @@
 
 /* The grid's library start state (same body as b015's own): not called (stripped), its literals stay. */
 #define fx_gi24_init fx_gi24_init_lib
-#include "effect/lib/gi24/fx_gi24_init.inc"
+#include "effect/lib/spark_grid/fx_gi24_init.inc"
 #undef fx_gi24_init
-#include "effect/lib/gi24/fx_gi24_update.inc" /* @text 0xBC0 */
-#include "effect/lib/gi24/fx_gi24_place.inc" /* @text 0x1060 */
+#include "effect/lib/spark_grid/fx_gi24_update.inc" /* @text 0xBC0 */
+#include "effect/lib/spark_grid/fx_gi24_place.inc" /* @text 0x1060 */
 #include "effect/lib/sprite/fx_sprites64_draw_r1.inc" /* @text 0x14B8 */
 #include "effect/lib/grid/fx_grid24_place_r1.inc" /* @text 0x185C */
 #include "effect/lib/grid/fx_grid24_draw_r1.inc" /* @text 0x1CF0 */
 #include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A8 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2790 */
-#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A1C */
+#include "effect/lib/particle_swarm/fx_part_draw_r1.inc" /* @text 0x2A1C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -130,5 +130,5 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
+#include "effect/lib/spark_grid/fx_gi24_init.inc" /* @text 0x450 */
 #include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */

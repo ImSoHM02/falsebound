@@ -25,7 +25,7 @@ static void fx_vgrid_sparks_place_b107(FxWaveCtl* ctl, FxVgWork107* w, FxVgScrat
 #define VG_SPARKS
 #define VG_SPARKS_PLACE fx_vgrid_sparks_place_b107
 #define VG_SPARKS_DRAW fx_sparks128_draw_r3
-#include "effect/lib/vgrid/vg_step.inc"
+#include "effect/lib/volley_grid/vg_step.inc"
 #undef VG_STEP
 #undef VG_WORK
 #undef VG_SCRATCH

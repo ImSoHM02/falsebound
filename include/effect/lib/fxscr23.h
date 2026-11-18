@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Work area of b023's effect (src/effect/lib/scr23/): a member of the b032 family (FxScrMeshTop in fxmesh.h) with
+ * Work area of b023's effect (src/effect/lib/screen_mesh_sparks/): a member of the b032 family (FxScrMeshTop in fxmesh.h) with
  * another set of parts: the disc tables, 96 rising sparks, 48 orbiting streams, the eight discs of fx_model8_*, the
  * three rings of fx_scr9_place_r1 and 128 motes started at the two attachment points. Built by fx_scr23_init, advanced
  * by fx_scr23_step; the shared parts see it through their own types.

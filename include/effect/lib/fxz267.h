@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Effect z267 (src/effect/lib/z267): the screen-ribbon effect of b009/b079 (src/effect/lib/scr9) aimed at up to six
+ * Effect z267 (src/effect/lib/screen_ribbon_multi): the screen-ribbon effect of b009/b079 (src/effect/lib/screen_ribbon) aimed at up to six
  * targets at once, with two ring groups at the two ends, a helix at the source, twelve model shells and 64 sparks
  * that start once per target. The work area sits at +0x30C of the controller (FxOrb64Ctl), the scratch on the step's
  * stack. Both are built at run time (not file images). Only the fields the bodies use are named.

@@ -24,20 +24,20 @@
 #include "effect/lib/init/fx_dual128_init_p1.inc"
 #undef fx_dual128_init_p1
 #include "effect/lib/orb/fx_orbs_place_b.inc"
-#include "effect/lib/ch125/fx_ch125_init.inc" /* @text 0x3DF0 */
+#include "effect/lib/chain_burst/fx_ch125_init.inc" /* @text 0x3DF0 */
 /* Uncalled funnel library bodies (the linker drops them): their literals 1792, 336, 1536 and 1/128 follow the
  * start's in the pool, as in b078/b106. */
 #include "effect/lib/funnel/fx_orbit64_place.inc"
 #include "effect/lib/funnel/fx_orbit64_draw.inc"
-#include "effect/lib/ch125/fx_ch125_step.inc" /* @text 0x4494 */
-#include "effect/lib/ch125/fx_ch125_mb_place.inc" /* @text 0x4A18 */
-#include "effect/lib/ch125/fx_ch125_shell_draw.inc" /* @text 0x4CB0 */
+#include "effect/lib/chain_burst/fx_ch125_step.inc" /* @text 0x4494 */
+#include "effect/lib/chain_burst/fx_ch125_mb_place.inc" /* @text 0x4A18 */
+#include "effect/lib/chain_burst/fx_ch125_shell_draw.inc" /* @text 0x4CB0 */
 #include "effect/lib/orb/fx_model8_mtx_r4.inc" /* @text 0x5248 */
 #include "effect/lib/orb/fx_model8_draw_r2.inc" /* @text 0x5570 */
 #include "effect/lib/ring/fx_sphere32_place.inc" /* @text 0x58E0 */
-#include "effect/lib/ch125/fx_ch125_rays_draw.inc" /* @text 0x5AD4 */
-#include "effect/lib/ch125/fx_ch125_sparks_place.inc" /* @text 0x5E68 */
-#include "effect/lib/ch125/fx_ch125_sparks_draw.inc" /* @text 0x613C */
+#include "effect/lib/chain_burst/fx_ch125_rays_draw.inc" /* @text 0x5AD4 */
+#include "effect/lib/chain_burst/fx_ch125_sparks_place.inc" /* @text 0x5E68 */
+#include "effect/lib/chain_burst/fx_ch125_sparks_draw.inc" /* @text 0x613C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

@@ -8,19 +8,19 @@
 
 /* @text 0x168 _unresolved (size 0x410): after fx_collect_targets_v below */
 /* @text 0x578 fn_45_578: fx_slf271_init, after _unresolved below */
-#include "effect/lib/slf/fx_slf_init_dead.inc"
+#include "effect/lib/slifer/fx_slf_init_dead.inc"
 #include "effect/lib/misc/fx_init_tex23_p1.inc" /* @text 0xE38 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEF4 */
-#include "effect/lib/slf/fx_slf271_update.inc" /* @text 0x1154 */
-#include "effect/lib/slf/fx_orbit32_place_slf271.inc" /* @text 0x1E80 */
-#include "effect/lib/slf/fx_orbit32_draw_slf271.inc" /* @text 0x2214 */
-#include "effect/lib/slf/fx_strands64_place_slf271.inc" /* @text 0x25E0 */
-#include "effect/lib/slf/fx_streams64_draw_slf271.inc" /* @text 0x2A08 */
-#include "effect/lib/slf/fx_discs12_place_slf271.inc" /* @text 0x2F9C */
-#include "effect/lib/slf/fx_discs12_draw_slf271.inc" /* @text 0x322C */
+#include "effect/lib/slifer/fx_slf271_update.inc" /* @text 0x1154 */
+#include "effect/lib/slifer/fx_orbit32_place_slf271.inc" /* @text 0x1E80 */
+#include "effect/lib/slifer/fx_orbit32_draw_slf271.inc" /* @text 0x2214 */
+#include "effect/lib/slifer/fx_strands64_place_slf271.inc" /* @text 0x25E0 */
+#include "effect/lib/slifer/fx_streams64_draw_slf271.inc" /* @text 0x2A08 */
+#include "effect/lib/slifer/fx_discs12_place_slf271.inc" /* @text 0x2F9C */
+#include "effect/lib/slifer/fx_discs12_draw_slf271.inc" /* @text 0x322C */
 /* The halo place of the Slifer library, uncalled in z271 (stripped): its 320/240 sit at this pool place. */
-#include "effect/lib/slf/fx_slf_disc_dead.inc"
-#include "effect/lib/slf/fx_slf_halo_place.inc"
+#include "effect/lib/slifer/fx_slf_disc_dead.inc"
+#include "effect/lib/slifer/fx_slf_halo_place.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -135,4 +135,4 @@ s32 _unresolved(void* arg, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/slf/fx_slf271_init.inc" /* @text 0x578 */
+#include "effect/lib/slifer/fx_slf271_init.inc" /* @text 0x578 */

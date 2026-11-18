@@ -9,19 +9,19 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x878 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA14 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xC74 */
-#include "effect/lib/osb17/fx_osb17_init.inc" /* @text 0xFF0 */
-#include "effect/lib/osb17/fx_osb17_update.inc" /* @text 0x1734 */
+#include "effect/lib/orbit_sphere17/fx_osb17_init.inc" /* @text 0xFF0 */
+#include "effect/lib/orbit_sphere17/fx_osb17_update.inc" /* @text 0x1734 */
 #include "effect/lib/funnel/fx_orbit24_place_r1.inc" /* @text 0x1E50 */
 #include "effect/lib/funnel/fx_orbit64_draw_r4.inc" /* @text 0x21EC */
 #include "effect/lib/ring/fx_band2b_place_r4.inc" /* @text 0x25A8 */
-#include "effect/lib/scr/fx_scrband2_draw_r1.inc" /* @text 0x26F8 */
-#include "effect/lib/osb17/fx_osb17_sphere_place.inc" /* @text 0x2AE4 */
-#include "effect/lib/osb17/fx_osb17_sphere_draw.inc" /* @text 0x2CB4 */
+#include "effect/lib/screen_mesh/fx_scrband2_draw_r1.inc" /* @text 0x26F8 */
+#include "effect/lib/orbit_sphere17/fx_osb17_sphere_place.inc" /* @text 0x2AE4 */
+#include "effect/lib/orbit_sphere17/fx_osb17_sphere_draw.inc" /* @text 0x2CB4 */
 #include "effect/lib/ring/fx_cyls16_place_n1.inc" /* @text 0x311C */
-#include "effect/lib/osb/fx_osb_orbit_dead.inc"
+#include "effect/lib/orbit_sphere/fx_osb_orbit_dead.inc"
 #include "effect/lib/ring/fx_cyls16_draw_r1.inc" /* @text 0x33C0 */
 #include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
-#include "effect/lib/osb17/fx_osb17_pairs_draw.inc" /* @text 0x3820 */
+#include "effect/lib/orbit_sphere17/fx_osb17_pairs_draw.inc" /* @text 0x3820 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw_n1.inc" /* @text 0x3CF8 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */

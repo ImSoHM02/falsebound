@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * Pool entries and work area of effect z008 (the special attack of Swamp Battleguard and Lava Battleguard): bodies in
- * src/effect/lib/bgd/. They live in the module's work area (built by its start, not a file image).
+ * src/effect/lib/battleguard/. They live in the module's work area (built by its start, not a file image).
  */
 #ifndef EFFECT_LIB_FXBGD_H
 #define EFFECT_LIB_FXBGD_H
@@ -16,7 +16,7 @@
 #include <effect/lib/fxrkt.h>
 
 /*
- * Pool entry of the ground cracks (0x20 bytes), see src/effect/lib/bgd/fx_bgd_cracks_step.inc: a path through the
+ * Pool entry of the ground cracks (0x20 bytes), see src/effect/lib/battleguard/fx_bgd_cracks_step.inc: a path through the
  * points (xs[k], 0.1, zs[k]). Each segment is drawn as three textured quads between camera-facing diamonds of half
  * size `size` at its two ends.
  */
@@ -36,7 +36,7 @@ typedef struct FxBgdCrack {
 } FxBgdCrack; /* size 0x20 */
 
 /*
- * Pool entry of the rising chips (0x28 bytes), see src/effect/lib/bgd/fx_bgd_chips_step.inc: a textured flat quad that
+ * Pool entry of the rising chips (0x28 bytes), see src/effect/lib/battleguard/fx_bgd_chips_step.inc: a textured flat quad that
  * rises by `vy` per frame and turns by `spin` degrees per frame about each axis.
  */
 typedef struct FxBgdChip {

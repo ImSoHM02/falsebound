@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The rocket family (b120, b161, z175; src/effect/lib/rkt): pool steps of the self-contained "pool_head_a" modules
+ * The rocket family (b120, b161, z175; src/effect/lib/rocket): pool steps of the self-contained "pool_head_a" modules
  * that b120 and z175 (Rocket Warrior's special attack) share with b161:
  *  - fx_rkt_tubes_step: elliptic tubes from a target's attachment point along the line to a second point (or along a
  *    fixed direction), FxRktTube;
@@ -24,7 +24,7 @@ typedef struct FxTri60 {
 } FxTri60;
 
 /*
- * Pool entry of the tube effects (0x34 bytes), see src/effect/lib/rkt/fx_rkt_tubes_step.inc: an open tube of
+ * Pool entry of the tube effects (0x34 bytes), see src/effect/lib/rocket/fx_rkt_tubes_step.inc: an open tube of
  * 4 * nseg (clamped to 9) quads around the axis from attachment point `joint_a` of `target`, `len` long, with the
  * elliptic cross-section rad_x, rad_z.
  */
@@ -49,7 +49,7 @@ typedef struct FxRktTube {
 } FxRktTube; /* size 0x34 */
 
 /*
- * Pool entry of the falling sparks (0x20 bytes), see src/effect/lib/rkt/fx_rkt_sparks_step.inc. The line width of
+ * Pool entry of the falling sparks (0x20 bytes), see src/effect/lib/rocket/fx_rkt_sparks_step.inc. The line width of
  * the whole pool is the first entry's `width`.
  */
 typedef struct FxRktSpark {
@@ -65,7 +65,7 @@ typedef struct FxRktSpark {
 } FxRktSpark; /* size 0x20 */
 
 /*
- * Pool entry of the homing prisms (0x24 bytes), see src/effect/lib/rkt/fx_rkt_hprisms_step.inc: a light prism whose
+ * Pool entry of the homing prisms (0x24 bytes), see src/effect/lib/rocket/fx_rkt_hprisms_step.inc: a light prism whose
  * head flies to attachment point `joint` of `target` in `life` frames.
  */
 typedef struct FxRktPrism {
@@ -91,7 +91,7 @@ typedef struct FxRktPrismPts {
     FxRktVec5 hi;
 } FxRktPrismPts;
 
-/* Pool entry of the still beams (0x3C bytes), see src/effect/lib/rkt/fx_rkt_beams_step.inc: FxBeam without drot. */
+/* Pool entry of the still beams (0x3C bytes), see src/effect/lib/rocket/fx_rkt_beams_step.inc: FxBeam without drot. */
 typedef struct FxRktBeam {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
@@ -113,7 +113,7 @@ typedef struct FxRktBeam {
 } FxRktBeam; /* size 0x3C */
 
 /*
- * Pool entry of the facing rings (0x3C bytes), see src/effect/lib/rkt/fx_rkt_rings_step.inc: a flat ring turned to the
+ * Pool entry of the facing rings (0x3C bytes), see src/effect/lib/rocket/fx_rkt_rings_step.inc: a flat ring turned to the
  * camera, optionally riding on an attachment point.
  */
 typedef struct FxRktRing {
@@ -144,7 +144,7 @@ typedef struct FxQuadC {
 } FxQuadC;
 
 /*
- * Pool entry of the tumbling flakes (0x34 bytes), see src/effect/lib/rkt/fx_rkt_flakes_step.inc (laid out like
+ * Pool entry of the tumbling flakes (0x34 bytes), see src/effect/lib/rocket/fx_rkt_flakes_step.inc (laid out like
  * FxShard, with a shape instead of the blend mode and a fall acceleration instead of the colour).
  */
 typedef struct FxRktFlake {

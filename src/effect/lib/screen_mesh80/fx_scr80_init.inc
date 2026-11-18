@@ -15,4 +15,4 @@
 #define SCR80_H4 0x20
 #define SCR80_H8 0x20
 #define SCR80_C3DD8_3 0x80
-#include "effect/lib/scr80/scr80_init.inc"
+#include "effect/lib/screen_mesh80/scr80_init.inc"

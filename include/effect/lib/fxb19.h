@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The b019 family (b019, z010; src/effect/lib/b19): the clock effect. One work area at +0x30C of the controller holds
+ * The b019 family (b019, z010; src/effect/lib/clock): the clock effect. One work area at +0x30C of the controller holds
  *  - the clock: a running time of day (seconds) that advances towards an end time (midnight in both modules), three
  *    hands (minute, hour, second) and a centre plate that shows the last digit of the remaining count
  *    (fx_b19_clock_place / fx_b19_hands_draw);

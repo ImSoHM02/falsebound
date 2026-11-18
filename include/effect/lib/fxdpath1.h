@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The single-stream variant of the double path effects (b141 and b150; src/effect/lib/dpath1): three rings of motes
+ * The single-stream variant of the double path effects (b141 and b150; src/effect/lib/double_path_single): three rings of motes
  * that fly from the controller's start point to one end point (256 motes, ring A), 128 that start at the end point
  * and 256 sparks that trail off it (like fxdpath.h, whose bodies they copy). FxDP1Work is the effect's work area (at
  * +0x30C of the controller; the 0x2BDC bytes are followed by a second effect state), FxDPathScratch (fxdpath.h) the
@@ -72,7 +72,7 @@ typedef struct FxDP1Work {
 } FxDP1Work; /* size 0x2BDC */
 
 /*
- * The second state of b141 (a pair of 128-mote clouds, src/effect/lib/dpath1), right after the FxDP1Work state: each
+ * The second state of b141 (a pair of 128-mote clouds, src/effect/lib/double_path_single), right after the FxDP1Work state: each
  * cloud is a progress counter, a lap counter and a start point per mote and the constants of its glow; `src` is the
  * controller's start point, copied in every frame. FxDP1bScratch is the scratch the update builds on its stack
  * (0x1500 bytes: the draws of the 256-spark part see the same area through their own views).

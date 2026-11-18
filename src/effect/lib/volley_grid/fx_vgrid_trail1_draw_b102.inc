@@ -9,7 +9,7 @@
 #define VG_TD_ALPHA alpha1
 #define VG_TD_COL col1
 #define VG_TD_SPIN spin1
-#include "effect/lib/vgrid/vg_trail_draw.inc"
+#include "effect/lib/volley_grid/vg_trail_draw.inc"
 #undef VG_TD
 #undef VG_WORK
 #undef VG_SCRATCH

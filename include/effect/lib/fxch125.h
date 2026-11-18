@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The second part of b125 (src/effect/lib/ch125): after the chain part (FxChainTop, 0x2A50 bytes at +0x30C of the
+ * The second part of b125 (src/effect/lib/chain_burst): after the chain part (FxChainTop, 0x2A50 bytes at +0x30C of the
  * controller) comes this work area (+0x2D5C): 100 sparks that fall into the controller's source point and then rise
  * from it (fx_ch125_sparks_place / _draw), and from stage 5 on the burst round the target point: a sphere of 32 rays
  * (fx_sphere32_place, fx_ch125_rays_draw), a screen-copy shell of 16 x 33 points (fx_ch125_mb_place,

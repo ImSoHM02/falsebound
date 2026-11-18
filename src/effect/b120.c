@@ -10,8 +10,8 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1F40 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x276C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2CE4 */
-#include "effect/lib/rkt/fx_rkt_tubes_step.inc" /* @text 0x3300 */
-#include "effect/lib/rkt/fx_rkt_sparks_step.inc" /* @text 0x39C0 */
+#include "effect/lib/rocket/fx_rkt_tubes_step.inc" /* @text 0x3300 */
+#include "effect/lib/rocket/fx_rkt_sparks_step.inc" /* @text 0x39C0 */
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/common/shake_step.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */

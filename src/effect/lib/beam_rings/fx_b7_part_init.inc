@@ -1,5 +1,5 @@
 /*
- * Start state of part C of the b007 family (the particle swarm of src/effect/lib/part, fx_motes256_init_p2's code at
+ * Start state of part C of the b007 family (the particle swarm of src/effect/lib/particle_swarm, fx_motes256_init_p2's code at
  * the swarm's offsets): one texture (the result is 5 when it is missing), the controller's scale reset, every
  * particle's start progress -i * 0x4000 / 256 with lap 0 and alpha 0, then the swarm's rates, sizes and grey colour.
  */

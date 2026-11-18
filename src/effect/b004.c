@@ -17,7 +17,7 @@
 #include "effect/lib/spray/fx_spray_b_draw10.inc" /* @text 0x2DE0 */
 #include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x3344 */
 #include "effect/lib/spray/fx_spray_b_draw6.inc" /* @text 0x359C */
-#include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3A9C */
+#include "effect/lib/particle_swarm/fx_swarm96_place.inc" /* @text 0x3A9C */
 #include "effect/lib/ring/fx_strips96_draw.inc" /* @text 0x3C84 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__

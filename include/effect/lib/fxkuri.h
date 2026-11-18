@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The effect of Kuriboh's special attack (z034, src/effect/lib/kuri): a variant of the eight-chain effect (b006, b013;
+ * The effect of Kuriboh's special attack (z034, src/effect/lib/kuriboh): a variant of the eight-chain effect (b006, b013;
  * FxChain8Top) whose chains run from the source to the target points in turn, with a mote grid along the chains and,
  * from stage 5, 80 spark pairs and 80 two-layer motes drawn once per target (each target with its own matrix), plus
  * a full-screen fade (FxFadeWork, fx_fade_init_p1) that follows the chain part. The controller is FxSlfCtl

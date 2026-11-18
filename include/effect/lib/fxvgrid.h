@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The vgrid family (b102, b107; src/effect/lib/vgrid): a relative of the volley family (fxvolley.h) without the disc
+ * The vgrid family (b102, b107; src/effect/lib/volley_grid): a relative of the volley family (fxvolley.h) without the disc
  * draw and the impact. One (b102, room for four) or two (b107) shots fly from the attachment points of the first target
  * to the second target, each with its own aim matrix. The shot's disc point (disc, in the shot's frame) rises on an arc
  * along the line. Two trails follow it: 32 sprites placed round the disc point (trail 1) and 64 sprites that drift out

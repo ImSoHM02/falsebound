@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The "double path" effects (src/effect/lib/dpath, z111): two glowing streams that follow the corners of a path between
+ * The "double path" effects (src/effect/lib/double_path, z111): two glowing streams that follow the corners of a path between
  * the target models (like fxpath.h, but the two streams run on their own position and counters), 256 motes along the
  * first, 128 along the second and 256 sparks that trail off it. FxDPathWork is the effect's work area (at +0x30C of the
  * controller), FxDPathScratch the per-frame scratch that the step builds on its stack.

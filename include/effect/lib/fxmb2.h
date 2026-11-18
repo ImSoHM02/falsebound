@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The work area of the shell of b009's (and b079's) motes burst, as far as fx_mb_place_r1 and fx_mb_draw_r1 use it
- * (src/effect/lib/mb): the shell tables of fxmb.h's FxMbWork sit 0x68 bytes lower and the origin of the shell is kept
+ * (src/effect/lib/motes_burst): the shell tables of fxmb.h's FxMbWork sit 0x68 bytes lower and the origin of the shell is kept
  * in the work area. Only the fields that the two bodies use are named.
  */
 #ifndef EFFECT_LIB_FXMB2_H

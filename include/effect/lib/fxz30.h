@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The z030 family (z030, z075, z150; src/effect/lib/z30): work areas of the two effects the module runs (the three-ring
+ * The z030 family (z030, z075, z150; src/effect/lib/orb_rings): work areas of the two effects the module runs (the three-ring
  * and 16-orb effect, the 48-orb swarm with the two 64-orb rings) and the prototypes of the bodies, which the
  * module's `_unresolved` and the two update bodies call before their definitions. File-scope tags so the prototypes
  * name the same types as the definitions.

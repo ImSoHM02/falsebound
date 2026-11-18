@@ -4,23 +4,23 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/z30/fx_z30_init_a.inc" /* @text 0x914 */
-#include "effect/lib/z30/fx_z30_update_a.inc" /* @text 0xE74 */
-#include "effect/lib/z30/fx_band2d_place.inc" /* @text 0x140C */
-#include "effect/lib/z30/fx_band2f_draw.inc" /* @text 0x166C */
-#include "effect/lib/z30/fx_rings3_place.inc" /* @text 0x1AA4 */
-#include "effect/lib/z30/fx_rings3_draw.inc" /* @text 0x1F18 */
-#include "effect/lib/z30/fx_band2e_place.inc" /* @text 0x2644 */
-#include "effect/lib/z30/fx_band3_draw.inc" /* @text 0x2848 */
-#include "effect/lib/z30/fx_orbs16_place.inc" /* @text 0x2C50 */
+#include "effect/lib/orb_rings/fx_z30_init_a.inc" /* @text 0x914 */
+#include "effect/lib/orb_rings/fx_z30_update_a.inc" /* @text 0xE74 */
+#include "effect/lib/orb_rings/fx_band2d_place.inc" /* @text 0x140C */
+#include "effect/lib/orb_rings/fx_band2f_draw.inc" /* @text 0x166C */
+#include "effect/lib/orb_rings/fx_rings3_place.inc" /* @text 0x1AA4 */
+#include "effect/lib/orb_rings/fx_rings3_draw.inc" /* @text 0x1F18 */
+#include "effect/lib/orb_rings/fx_band2e_place.inc" /* @text 0x2644 */
+#include "effect/lib/orb_rings/fx_band3_draw.inc" /* @text 0x2848 */
+#include "effect/lib/orb_rings/fx_orbs16_place.inc" /* @text 0x2C50 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2E94 */
-#include "effect/lib/z30/fx_z30_init_b.inc" /* @text 0x32C0 */
-#include "effect/lib/z30/fx_z30_update_b.inc" /* @text 0x3944 */
-#include "effect/lib/z30/fx_orbs48_place.inc" /* @text 0x3FCC */
+#include "effect/lib/orb_rings/fx_z30_init_b.inc" /* @text 0x32C0 */
+#include "effect/lib/orb_rings/fx_z30_update_b.inc" /* @text 0x3944 */
+#include "effect/lib/orb_rings/fx_orbs48_place.inc" /* @text 0x3FCC */
 #include "effect/lib/funnel/fx_swarm40_draw_r4.inc" /* @text 0x4328 */
-#include "effect/lib/z30/fx_orbs64_place_c.inc" /* @text 0x483C */
+#include "effect/lib/orb_rings/fx_orbs64_place_c.inc" /* @text 0x483C */
 #include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4AFC */
-#include "effect/lib/z30/fx_orbs64_place_d.inc" /* @text 0x5010 */
+#include "effect/lib/orb_rings/fx_orbs64_place_d.inc" /* @text 0x5010 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x5284 */
 #include "effect/lib/funnel/fx_fnp_dead_c.inc"
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56B0 */
@@ -46,5 +46,5 @@
 #define Z30_F_A4 0x5F
 #define Z30_F_B 0x87
 #define Z30_F_END 0x96
-#include "effect/lib/z30/z30_unresolved.inc"
+#include "effect/lib/orb_rings/z30_unresolved.inc"
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x59C */

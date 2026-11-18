@@ -4,18 +4,18 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr9/fx_scr9_init.inc" /* not called (stripped by the linker); its literals stay in the pool */
+#include "effect/lib/screen_ribbon/fx_scr9_init.inc" /* not called (stripped by the linker); its literals stay in the pool */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x89C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
-#include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDB4 */
-#include "effect/lib/mb/fx_mb_place_r1.inc" /* @text 0x1668 */
-#include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18CC */
+#include "effect/lib/screen_ribbon/fx_scr9_step.inc" /* @text 0xDB4 */
+#include "effect/lib/motes_burst/fx_mb_place_r1.inc" /* @text 0x1668 */
+#include "effect/lib/motes_burst/fx_mb_draw_r1.inc" /* @text 0x18CC */
 #include "effect/lib/orb/fx_model8_mtx_r8.inc" /* @text 0x1E1C */
 #include "effect/lib/orb/fx_model8_draw_r4.inc" /* @text 0x20F8 */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23EC */
 #include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25E0 */
-#include "effect/lib/scr9/fx_scr9_place.inc" /* @text 0x28EC */
-#include "effect/lib/scr9/fx_scr9_draw.inc" /* @text 0x2C10 */
+#include "effect/lib/screen_ribbon/fx_scr9_place.inc" /* @text 0x28EC */
+#include "effect/lib/screen_ribbon/fx_scr9_draw.inc" /* @text 0x2C10 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -33,5 +33,5 @@ static s32 fx_scr9_init_p1(void* unused0, s32 unused1, FxScr9Work* w);
 #define SC9_T3 0x96
 #define SC9_T4 0xA0
 #define SC9_END 0x12C
-#include "effect/lib/scr9/scr9_unresolved.inc"
-#include "effect/lib/scr9/fx_scr9_init_p1.inc" /* @text 0x388 */
+#include "effect/lib/screen_ribbon/scr9_unresolved.inc"
+#include "effect/lib/screen_ribbon/fx_scr9_init_p1.inc" /* @text 0x388 */

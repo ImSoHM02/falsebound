@@ -18,7 +18,7 @@
 #define VG_I_ROW_K 40.0f
 #define VG_I_ROW_Y 5.0f
 #define VG_I_ROW_A 0xFF
-#include "effect/lib/vgrid/vg_init.inc"
+#include "effect/lib/volley_grid/vg_init.inc"
 #undef VG_INIT
 #undef VG_WORK
 #undef VG_I_TEX1

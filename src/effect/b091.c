@@ -21,12 +21,12 @@
 #include "effect/lib/burst/fx_burst_dead.inc"
 /* Uncalled library start of part R at its pool place (12.0, 8.0); the linker drops it. */
 #define fx_dual256_init_p1 fx_dual256_init_lib
-#include "effect/lib/dual256/fx_dual256_init_p1.inc"
+#include "effect/lib/twin_clouds/fx_dual256_init_p1.inc"
 #undef fx_dual256_init_p1
-#include "effect/lib/dual256/fx_dual256_step.inc" /* @text 0x2F10 */
+#include "effect/lib/twin_clouds/fx_dual256_step.inc" /* @text 0x2F10 */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31A4 */
 #include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x33BC */
-#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x3764 */
+#include "effect/lib/particle_swarm/fx_swarm256_place.inc" /* @text 0x3764 */
 #include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x3900 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
@@ -48,4 +48,4 @@ static s32 fx_dual256_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
 #define BST_T_Q 0x8C
 #include "effect/lib/burst/burst_unresolved.inc"
 #include "effect/lib/burst/fx_burst_p_init.inc" /* @text 0x424 */
-#include "effect/lib/dual256/fx_dual256_init_p1.inc" /* @text 0x700 */
+#include "effect/lib/twin_clouds/fx_dual256_init_p1.inc" /* @text 0x700 */

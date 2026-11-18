@@ -8,7 +8,7 @@
 #define fx_scrmesh_init fx_scrmesh_init_lib
 #define FX_SCRMESH_K2454 60.0f
 #define FX_SCRMESH_K2458 0.5f
-#include "effect/lib/scr/fx_scrmesh_init.inc"
+#include "effect/lib/screen_mesh/fx_scrmesh_init.inc"
 #undef FX_SCRMESH_K2454
 #undef FX_SCRMESH_K2458
 #undef fx_scrmesh_init

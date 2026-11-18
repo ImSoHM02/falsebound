@@ -1204,7 +1204,7 @@ static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
         }
     }
 }
-#include "effect/lib/scr80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
+#include "effect/lib/screen_mesh80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
 #include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
 /* @text 0x47FC */
 /*
@@ -1601,7 +1601,7 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
     }
 }
 
-#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
+#include "effect/lib/screen_mesh80/fx_scr80_strands_dead.inc"
 /* @text 0x55F4 */
 /*
  * The picture and the flash, on the screen plane (z = minus the focal length): while flash_level is non-zero a grey
@@ -1823,7 +1823,7 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
         }
     }
 }
-#include "effect/lib/scr80/fx_scr80_swarm_place_z020a.inc" /* @text 0x5D40 */
+#include "effect/lib/screen_mesh80/fx_scr80_swarm_place_z020a.inc" /* @text 0x5D40 */
 /* @text 0x602C */
 /*
  * Draws the sparks at the target (the 96 of fx_scr80_swarm_place_z020a): a tex[1] square at the first point in the
@@ -1942,7 +1942,7 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
     }
 }
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
-#include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
+#include "effect/lib/chain_burst/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

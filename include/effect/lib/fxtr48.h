@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The 48-particle trail of b084 and b119 (src/effect/lib/tr48): 48 glowing particles follow a path between two
+ * The 48-particle trail of b084 and b119 (src/effect/lib/particle_trail): 48 glowing particles follow a path between two
  * attachment points of the battle model, shedding rings (8 points per particle) and sparks (16 short segments per
  * particle). The two modules share every body; they differ in the joints, the frames and the colours of the start.
  */

@@ -8,14 +8,14 @@
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x186C */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1ED4 */
 #include "effect/lib/burst/fx_burst_step_z175.inc" /* @text 0x2448 */
-#include "effect/lib/rkt/fx_rkt_tubes_step.inc" /* @text 0x2AAC */
-#include "effect/lib/rkt/fx_rkt_sparks_step.inc" /* @text 0x316C */
-#include "effect/lib/rkt/fx_rkt_hprisms_step.inc" /* @text 0x34E0 */
+#include "effect/lib/rocket/fx_rkt_tubes_step.inc" /* @text 0x2AAC */
+#include "effect/lib/rocket/fx_rkt_sparks_step.inc" /* @text 0x316C */
+#include "effect/lib/rocket/fx_rkt_hprisms_step.inc" /* @text 0x34E0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
 #include "effect/lib/debris/fx_spinquads_step.inc" /* uncalled */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
-#include "effect/lib/rkt/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
+#include "effect/lib/rocket/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5888 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */

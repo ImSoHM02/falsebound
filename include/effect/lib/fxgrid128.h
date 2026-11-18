@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The 128-mote variant of the b012 family's grid effect (b136; src/effect/lib/grid128): 128 glow motes fly from the
+ * The 128-mote variant of the b012 family's grid effect (b136; src/effect/lib/mote_grid128): 128 glow motes fly from the
  * source to the target (their size grows with the progress), then the 24 x 16 grid runs as in fx_grid_step. The
  * work area (at +0x30C of the controller) is the b012 one with 64 more motes. The scratch the update builds on its
  * stack is the b012 one with the mote tables twice as long. FxGrid128Work / FxGrid128Scratch name every field the
@@ -79,7 +79,7 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
 
 
 /*
- * The work area of b150's grid effect (src/effect/lib/grid150): the b012 family's 24 x 16 grid with 64 motes
+ * The work area of b150's grid effect (src/effect/lib/mote_grid64): the b012 family's 24 x 16 grid with 64 motes
  * (FxGridInitWork) behind a longer header: two attachment points of the first target at 0x3C and everything from
  * the flags on sits 0x18 bytes higher, and from the pattern mode on 0x1C (one more word at 0x64). 0x1420 bytes.
  */

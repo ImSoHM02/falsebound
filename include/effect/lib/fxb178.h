@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Module b178 (src/effect/b178.c, src/effect/lib/b178/): one work area at +0x30C of the controller with
+ * Module b178 (src/effect/b178.c, src/effect/lib/slifer_summon/): one work area at +0x30C of the controller with
  *  - a 30 x 30 field of pulsing sprites on a plane round the target (fx_b178_field_step / _draw), dropped to
  *    y = -1200 at frame 0x1D;
  *  - 192 sparks that rise from the second target and spiral out (fx_b178_sparks_place / _draw);

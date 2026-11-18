@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * b031's stream (src/effect/lib/pb31): the path stream of fxpath2.h without the path. Ring A is the 128-mote spray of
+ * b031's stream (src/effect/lib/point_stream): the path stream of fxpath2.h without the path. Ring A is the 128-mote spray of
  * fx_motes128f_place (between the host's two points), ring B 20 sprites round the second point, ring C eight sprites
  * trailing off each ring B sprite and ring D a glint on every ring C sprite. FxPb31Work is FxPath3Work with the path
  * members (corners, current end, segment counters) taken out and the two points kept in their place; its head is the

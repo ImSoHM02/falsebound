@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The flame effect of z009 (Flame Swordsman's special attack; src/effect/lib/fs9/): the work area at +0x30C of the
+ * The flame effect of z009 (Flame Swordsman's special attack; src/effect/lib/flame_swordsman/): the work area at +0x30C of the
  * controller (FxOrb64Ctl) holds four textures, the stage counters, the attachment points of the targets (copied on
  * the first frame), two points of the attacker (attachment points 0 and 1 of its first model) and four particle
  * sets with their progress counters, per-particle start state and settings:

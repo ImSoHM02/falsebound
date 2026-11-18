@@ -17,18 +17,18 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF38 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10D4 */
 #include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x1334 */
-#include "effect/lib/kuri/fx_kuri_step.inc" /* @text 0x1708 */
-#include "effect/lib/kuri/fx_kuri_chain_place.inc" /* @text 0x21BC */
+#include "effect/lib/kuriboh/fx_kuri_step.inc" /* @text 0x1708 */
+#include "effect/lib/kuriboh/fx_kuri_chain_place.inc" /* @text 0x21BC */
 #include "effect/lib/ring/fx_chain_draw_r2.inc" /* @text 0x24BC */
-#include "effect/lib/kuri/fx_kuri_pairs_place.inc" /* @text 0x2B04 */
-#include "effect/lib/kuri/fx_kuri_pairs_draw.inc" /* @text 0x2D98 */
-#include "effect/lib/kuri/fx_kuri_motes_place.inc" /* @text 0x316C */
-#include "effect/lib/kuri/fx_kuri_orbs_draw.inc" /* @text 0x337C */
+#include "effect/lib/kuriboh/fx_kuri_pairs_place.inc" /* @text 0x2B04 */
+#include "effect/lib/kuriboh/fx_kuri_pairs_draw.inc" /* @text 0x2D98 */
+#include "effect/lib/kuriboh/fx_kuri_motes_place.inc" /* @text 0x316C */
+#include "effect/lib/kuriboh/fx_kuri_orbs_draw.inc" /* @text 0x337C */
 #include "effect/lib/ring/fx_grid4x96_place_r2.inc" /* @text 0x3A84 */
 #include "effect/lib/ring/fx_grid4x96_draw_r2.inc" /* @text 0x3C90 */
-#include "effect/lib/kuri/fx_kuri_fade_update.inc" /* @text 0x40F8 */
-#include "effect/lib/kuri/fx_kuri_fade_place.inc" /* @text 0x4280 */
-#include "effect/lib/kuri/fx_kuri_fade_draw.inc" /* @text 0x4388 */
+#include "effect/lib/kuriboh/fx_kuri_fade_update.inc" /* @text 0x40F8 */
+#include "effect/lib/kuriboh/fx_kuri_fade_place.inc" /* @text 0x4280 */
+#include "effect/lib/kuriboh/fx_kuri_fade_draw.inc" /* @text 0x4388 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -39,5 +39,5 @@ static s32 fx_kuri_init(struct FxSlfCtl* ctl, s32 cmd, FxKuriWork* w);
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r1.inc" /* @text 0x30 */
-#include "effect/lib/kuri/kuri_unresolved.inc" /* @text 0x170 */
-#include "effect/lib/kuri/fx_kuri_init.inc" /* @text 0x54C */
+#include "effect/lib/kuriboh/kuri_unresolved.inc" /* @text 0x170 */
+#include "effect/lib/kuriboh/fx_kuri_init.inc" /* @text 0x54C */

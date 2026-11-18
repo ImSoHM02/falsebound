@@ -7,9 +7,9 @@
 
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x102C */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x1858 */
-#include "effect/lib/rkt/fx_rkt_hprisms_step.inc" /* @text 0x1E5C */
-#include "effect/lib/rkt/fx_rkt_rings_step.inc" /* @text 0x2518 */
-#include "effect/lib/rkt/fx_rkt_beams_step.inc" /* @text 0x2BB4 */
+#include "effect/lib/rocket/fx_rkt_hprisms_step.inc" /* @text 0x1E5C */
+#include "effect/lib/rocket/fx_rkt_rings_step.inc" /* @text 0x2518 */
+#include "effect/lib/rocket/fx_rkt_beams_step.inc" /* @text 0x2BB4 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x3110 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3730 */
 #include "effect/lib/ring/fx_rings_step.inc" /* uncalled library body: its uv templates sit here in the pool */

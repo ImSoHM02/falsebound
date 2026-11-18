@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Module z298 (Polymerization; src/effect/z298.c, src/effect/lib/z298/): screen-space parts in front of the camera
+ * Module z298 (Polymerization; src/effect/z298.c, src/effect/lib/polymerization/): screen-space parts in front of the camera
  * (z = -633) round the centre of the screen, in one work area at +0x30C of the controller (FxOrb64Ctl):
  *  - the screen swirl: a 64 x 32 grid of quads that shows the screen texture twisted by an angle that grows from the
  *    centre outwards (fx_z298_swirl_place / _draw);

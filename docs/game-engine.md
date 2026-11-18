@@ -1653,7 +1653,7 @@ after frame 0x12C). Part A's light (slot 3) rises by 0x1000 a frame while any be
 in the loop decides the mode. Part B (`FxB7BWork`, 0x1D4 bytes) runs five groups at the target, each started (at most one per frame) when part
 A reports a hit: 10 clusters of 5 sprites with glows, 5 expanding three-circle rings tilted by two running angles (drawn through the
 controller's matrix) and 40 strips from arcs round the target; a group is free again once its sprites, its last ring and its strips are done
-(light slot 4, rising by 0x2000). Part C is the particle swarm of `src/effect/lib/part` (256 particles) round the source (b010: round the
+(light slot 4, rising by 0x2000). Part C is the particle swarm of `src/effect/lib/particle_swarm` (256 particles) round the source (b010: round the
 first target's attachment point 1, which it copies twice), started at frames 0x13 / 8 / 0x19 and told to stop at 0x1E / 0x28 / 0x2D. b007
 also sets debug level 1 every frame and clears it in its `_epilog`. b010 and b011 start all their part B groups at progress 0 (b007 spreads
 them), b010 uses light slot 3 for part B and its swarm has no wave height.
@@ -1775,7 +1775,7 @@ Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161
 (ticks 0x28, 0x2E, 0x38, 0x42), lights four exhaust tubes from attachment point 1 towards point 0 (tick 0x37), pulls homing prisms into point 0
 (ticks 0x46 to 0x5B), then explodes at the target at tick 0x6A (the hit tick: `_unresolved` returns 1 there): eight debris, forty tumbling
 flakes, six rising columns of diamonds, a turning beam, discs, an elliptic loop and a camera shake, ending at tick 0x99. The shared steps
-(`src/effect/lib/rkt/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
+(`src/effect/lib/rocket/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
 with their own line width (`fx_rkt_sparks_step`, between two prim-buffer cursor marks, `gfx_group_begin`/`gfx_group_end`), homing prisms whose head
 covers 1/life of the remaining way each tick (`fx_rkt_hprisms_step`), still beams (`fx_rkt_beams_step`), camera-facing rings that may ride on an
 attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_rkt_flakes_step`). b120 is the rocket launch (exhaust tubes from

@@ -6,17 +6,17 @@
 
 /* The grid's library start state (same body as z039's own, as in b015): not called (stripped), its literals stay. */
 #define fx_grid2_init fx_grid2_init_lib
-#include "effect/lib/grid2/fx_grid2_init.inc"
+#include "effect/lib/mote_grid192/fx_grid2_init.inc"
 #undef fx_grid2_init
-#include "effect/lib/grid2/fx_grid2_step.inc" /* @text 0xD1C */
-#include "effect/lib/grid2/fx_grid2_motes_place.inc" /* @text 0x11D8 */
+#include "effect/lib/mote_grid192/fx_grid2_step.inc" /* @text 0xD1C */
+#include "effect/lib/mote_grid192/fx_grid2_motes_place.inc" /* @text 0x11D8 */
 #include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
-#include "effect/lib/grid2/fx_grid2_place.inc" /* @text 0x19D4 */
-#include "effect/lib/grid2/fx_grid2_draw.inc" /* @text 0x1E30 */
+#include "effect/lib/mote_grid192/fx_grid2_place.inc" /* @text 0x19D4 */
+#include "effect/lib/mote_grid192/fx_grid2_draw.inc" /* @text 0x1E30 */
 #include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x232C */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2914 */
-#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2BA0 */
+#include "effect/lib/particle_swarm/fx_part_draw_r1.inc" /* @text 0x2BA0 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -126,5 +126,5 @@ s32 _unresolved(void* arg, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/grid2/fx_grid2_init.inc" /* @text 0x5AC */
+#include "effect/lib/mote_grid192/fx_grid2_init.inc" /* @text 0x5AC */
 #include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0xB00 */

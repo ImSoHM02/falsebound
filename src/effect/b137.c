@@ -16,7 +16,7 @@
 #include "effect/lib/wave/fx_wave_twist12_b137.inc" /* @text 0x2160 */
 #include "effect/lib/arc/fx_arc_draw_b137.inc" /* @text 0x2584 */
 #include "effect/lib/wave/fx_wave_rings12_b137.inc" /* @text 0x2D0C */
-#include "effect/lib/b7/fx_b7_disc_draw_b137.inc" /* @text 0x2EE4 */
+#include "effect/lib/beam_rings/fx_b7_disc_draw_b137.inc" /* @text 0x2EE4 */
 #include "effect/lib/wave/fx_wave_fields_b137.inc" /* @text 0x32F4 */
 #include "effect/lib/wave/fx_wave_fields_draw_r1.inc" /* @text 0x35EC */
 #include "effect/lib/wave/fx_wave_helices_b137.inc" /* @text 0x3920 */

@@ -9,16 +9,16 @@
 /* The vgrid start as an uncalled library copy: its literals open the pool (the module's own start, compiled into .init
  * after _unresolved, reuses them). */
 #define fx_vgrid_init_b102 fx_vgrid_init_lib
-#include "effect/lib/vgrid/fx_vgrid_init_b102.inc"
+#include "effect/lib/volley_grid/fx_vgrid_init_b102.inc"
 #undef fx_vgrid_init_b102
 
-#include "effect/lib/vgrid/fx_vgrid_step_b102.inc" /* @text 0x920 */
+#include "effect/lib/volley_grid/fx_vgrid_step_b102.inc" /* @text 0x920 */
 #include "effect/lib/grid/fx_grid24_place_n1.inc" /* @text 0x1298 */
-#include "effect/lib/vgrid/fx_vgrid_grid_draw_b102.inc" /* @text 0x1734 */
-#include "effect/lib/vgrid/fx_vgrid_place_b102.inc" /* @text 0x1C8C */
-#include "effect/lib/vgrid/fx_vgrid_trail1_draw_b102.inc" /* @text 0x1F58 */
+#include "effect/lib/volley_grid/fx_vgrid_grid_draw_b102.inc" /* @text 0x1734 */
+#include "effect/lib/volley_grid/fx_vgrid_place_b102.inc" /* @text 0x1C8C */
+#include "effect/lib/volley_grid/fx_vgrid_trail1_draw_b102.inc" /* @text 0x1F58 */
 #include "effect/lib/volley/fx_volley_trail_place_r3.inc" /* @text 0x22D0 */
-#include "effect/lib/vgrid/fx_vgrid_trail2_draw_b102.inc" /* @text 0x2530 */
+#include "effect/lib/volley_grid/fx_vgrid_trail2_draw_b102.inc" /* @text 0x2530 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -114,4 +114,4 @@ s32 _unresolved(B102Work* w, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/vgrid/fx_vgrid_init_b102.inc" /* @text 0x358 */
+#include "effect/lib/volley_grid/fx_vgrid_init_b102.inc" /* @text 0x358 */

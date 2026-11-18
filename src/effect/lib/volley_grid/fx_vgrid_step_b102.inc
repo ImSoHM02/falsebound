@@ -18,7 +18,7 @@ static void fx_vgrid_grid_draw_b102(FxWaveCtl* ctl, FxVgWork102* w, FxVgScratch1
 #define VG_TRAIL1_DRAW fx_vgrid_trail1_draw_b102
 #define VG_TRAIL2_DRAW fx_vgrid_trail2_draw_b102
 #define VG_GRID_DRAW fx_vgrid_grid_draw_b102
-#include "effect/lib/vgrid/vg_step.inc"
+#include "effect/lib/volley_grid/vg_step.inc"
 #undef VG_STEP
 #undef VG_WORK
 #undef VG_SCRATCH

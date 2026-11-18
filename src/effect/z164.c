@@ -35,10 +35,10 @@
 #include "effect/lib/funnel/fx_orbit64_draw_ra.inc" /* @text 0x5C40 */
 #include "effect/lib/funnel/fx_funnel_orbs_ra.inc" /* @text 0x5FF4 */
 #include "effect/lib/funnel/fx_swarm128f_draw_ra.inc" /* @text 0x626C */
-#include "effect/lib/ra/fx_ra_sparks_init.inc" /* @text 0x659C */
-#include "effect/lib/ra/fx_ra_sparks_update.inc" /* @text 0x6794 */
-#include "effect/lib/ra/fx_ra_sparks_place.inc" /* @text 0x692C */
-#include "effect/lib/ra/fx_ra_sparks_draw.inc" /* @text 0x6AFC */
+#include "effect/lib/ra_sparks/fx_ra_sparks_init.inc" /* @text 0x659C */
+#include "effect/lib/ra_sparks/fx_ra_sparks_update.inc" /* @text 0x6794 */
+#include "effect/lib/ra_sparks/fx_ra_sparks_place.inc" /* @text 0x692C */
+#include "effect/lib/ra_sparks/fx_ra_sparks_draw.inc" /* @text 0x6AFC */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -47,6 +47,6 @@
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_z164.inc" /* @text 0x38 */
 /* @text 0x1B4 _unresolved (size 0x488) */
-#include "effect/lib/ra/ra_unresolved.inc"
+#include "effect/lib/ra_sparks/ra_unresolved.inc"
 #include "effect/lib/funnel/fx_fn_init2_ra.inc" /* @text 0x63C */
 #include "effect/lib/funnel/fx_fnp_init_ra.inc" /* @text 0xC5C */

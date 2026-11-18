@@ -4,7 +4,7 @@
 
 /*
  * b179's work area (0x438C bytes at +0x30C of the controller; the fade work of fx_fade_init follows). It is the b178 /
- * b125 family (src/effect/lib/b178, src/effect/lib/ch125) laid out again: 192 sparks that rise from the source on a
+ * b125 family (src/effect/lib/slifer_summon, src/effect/lib/chain_burst) laid out again: 192 sparks that rise from the source on a
  * spiral (fx_b179_sparks_place / fx_b179_sparks_draw), a screen-copy shell of 16 x 33 points round the source
  * (fx_b179_shell_place / fx_b179_shell_draw), eight screen-copy glow quads (fx_b179_glow_place / fx_b179_glow_draw), a
  * sphere of 32 rays from stage 5 (fx_sphere32_place_r1 / fx_b179_rays_draw) and a dark full-screen layer drawn every
