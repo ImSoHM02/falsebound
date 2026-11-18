@@ -447,7 +447,7 @@ The batch rename of 2026-10-18 applied the names collected in `docs/proposed-nam
 | `lbl_801BA990` | `g_fade` | `unit_80094AD8.c` |
 | `fn_8009C110` | `sys_scene_get` | `scene.c` |
 | `fn_8009C148` | `scene_exit` | `scene.c` |
-| `fn_8009C208` | `scene_exit_sound` | `scene.c` |
+| `fn_8009C208` | `scene_switch_sound` (was `scene_exit_sound`: it gets the scene being entered) | `scene.c` |
 | `fn_8009C268` | `scene_update` | `scene.c` |
 | `fn_8009C598` | `scene_draw_hud` | `scene.c` |
 | `fn_8009C6E0` | `scene_draw_3d_hudcam` | `scene.c` |

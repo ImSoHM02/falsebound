@@ -110,7 +110,7 @@ static inline Vec rotation_y(f32 angle);
 
 /* Functions of this unit (see also game/scene.h). */
 void scene_exit(int scene);
-void scene_exit_sound(int scene, int unused);
+void scene_switch_sound(int scene, int unused);
 void map_stage_setup(int arg);
 void scene_unload_assets(int scene);
 void scene_register_assets(int scene);
@@ -1089,7 +1089,7 @@ void scene_switch(int scene, int op)
     s->flag_fade_enabled = fade;
     s->flag_fade_color = ui_images_loaded() != 0;
     s->fade_level = 0;
-    scene_exit_sound(scene, 1);
+    scene_switch_sound(scene, 1);
 }
 
 /* Common scene reset: camera, lights and every model slot back to their defaults. */
@@ -1728,8 +1728,8 @@ void scene_update(void)
     }
 }
 
-/* Plays the sound that goes with leaving a scene. */
-void scene_exit_sound(int scene, int unused)
+/* Plays the sound for a scene switch; `scene` is the scene being entered (scene_switch passes the new one). */
+void scene_switch_sound(int scene, int unused)
 {
     switch (scene) {
     case SCENE_TRANSITION:

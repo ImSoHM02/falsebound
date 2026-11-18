@@ -318,8 +318,8 @@ typedef struct MapUnit {
     /* 0x019 */ u8 ai_target;     /* index of the base or unit chosen */
     /* 0x01A */ u8 terrain;          /* result of map_terrain_at(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
-    /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant
-                                      pool) */
+    /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats, read-only
+                                      data) */
     /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by map_hover_update */
     /* 0x01E */ u8 pad1E[2];
     /* 0x020 */ f32 y_offset;       /* added to the ground height after every map_terrain_at */

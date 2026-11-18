@@ -191,7 +191,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `movie_open(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
 | 11 AUTOBLUR | blur level | 0..6 | the trail overlay of scenes 0 and 3 (the previous frame drawn over at alpha `level * 8 + 0x30`); battles save it, set it to 0 and raise it themselves during slowed camera effects |
 | 12 SOFTFOCUS | on/off | 0..1 | every frame's HUD pass ends with a half-strength copy of the screen (`gfx_draw_screen_copy(0, 0.0, 0.5)` in `main`) |
-| 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (`BGM_STOP_ALL`: every music stream fades out over 0.5 s; a switch to scene -1 or -2 plays it, a switch to scene 2 the hub's menu track `0x1003` and a switch to scene 6 the 2 s track fade `0x1036`; `scene_switch` calls `scene_exit_sound` with the scene it enters), Y loads sound group bank `0xBC` into group 0 |
+| 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (`BGM_STOP_ALL`: every music stream fades out over 0.5 s; a switch to scene -1 or -2 plays it, a switch to scene 2 the hub's menu track `0x1003` and a switch to scene 6 the 2 s track fade `0x1036`; `scene_switch` calls `scene_switch_sound` with the scene it enters), Y loads sound group bank `0xBC` into group 0 |
 | 14 LOAD | (unused digits) | 0..99 | the memory card load screen (`card_screen_start(2)`); a load copies the save's story and mission into rows 4 and 5 |
 | 15 SAVE | (unused digits) | 0..99 | the memory card save screen (`card_screen_start(3)`) |
 

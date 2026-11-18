@@ -34,7 +34,7 @@ int sys_scene_get(int which);
 
 /* Scene exit (releases the model slots of the second group, then the scene's own exit handler) and its exit sound. */
 void scene_exit(int scene);
-void scene_exit_sound(int scene, int unused);
+void scene_switch_sound(int scene, int unused);
 
 /* Scene dispatchers (switch on the current scene id). */
 /* update, one logic tick: fade state machine, then the scene's update handler, then the model slot update */
