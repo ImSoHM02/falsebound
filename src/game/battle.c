@@ -444,8 +444,8 @@ void battle_load_assets(s32 flags)
 void battle_build_arena(s32 arena_id, s32 story)
 {
     ArenaDef* arena = (ArenaDef*) arena_def_get(arena_id);
-    GXColor c;
-    GXColor t = { 0, 0, 0, 0x80 };
+    GXColor color;
+    GXColor dimmed = { 0, 0, 0, 0x80 };
     Vec far;
     Vec pos;
     Vec rot;
@@ -459,15 +459,15 @@ void battle_build_arena(s32 arena_id, s32 story)
     s32 k;
     s32 slot;
     s32 vis;
-    s32 v;
+    s32 arena_flags;
     s32 id;
     s32 lf;
     u8 low;
     const BattleStatusTint* tp;
 
-    t.r = g_battle.hud_dim;
-    t.g = g_battle.hud_dim;
-    c = t;
+    dimmed.r = g_battle.hud_dim;
+    dimmed.g = g_battle.hud_dim;
+    color = dimmed;
     far = (Vec){ 0.0f, 100000.0f, 0.0f };
     for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
@@ -517,11 +517,11 @@ void battle_build_arena(s32 arena_id, s32 story)
         slot = i + 0x14;
         id = p->model_id;
         vis = 0;
-        v = (p->flags_e >> 1) & 0x7F;
-        if (v & (1 << (story * 2))) {
+        arena_flags = (p->flags_e >> 1) & 0x7F;
+        if (arena_flags & (1 << (story * 2))) {
             vis = 1;
         }
-        if ((v & (2 << (story * 2))) && (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+        if ((arena_flags & (2 << (story * 2))) && (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
             vis = 1;
         }
         model_set_visible(slot, vis);
@@ -589,7 +589,7 @@ void battle_build_arena(s32 arena_id, s32 story)
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
-    model_set_color_b(0x27, 1, &c);
+    model_set_color_b(0x27, 1, &color);
     model_set_pos(0x27, &far);
     model_set_visible(0x27, 0);
 }
@@ -654,30 +654,30 @@ void battle_cam_setup(void)
     b->cam_pos_idx[3] = 0;
     b->cam_min = 140.0f;
     {
-        Vec c = { 0.0f, 15.0f, 0.0f };
-        b->cam_center = c;
+        Vec center = { 0.0f, 15.0f, 0.0f };
+        b->cam_center = center;
     }
     if (b->arena == ARENA_GOD_ENEMY || b->arena == ARENA_GOD_PLAYER || b->arena == ARENA_GOD_BOTH) {
         switch (b->arena) {
         case ARENA_GOD_ENEMY:
             b->cam_min = 220.0f;
             {
-                Vec c = { 0.0f, 60.0f, -60.0f };
-                b->cam_center = c;
+                Vec center = { 0.0f, 60.0f, -60.0f };
+                b->cam_center = center;
             }
             break;
         case ARENA_GOD_PLAYER:
             b->cam_min = 220.0f;
             {
-                Vec c = { 0.0f, 60.0f, 60.0f };
-                b->cam_center = c;
+                Vec center = { 0.0f, 60.0f, 60.0f };
+                b->cam_center = center;
             }
             break;
         case ARENA_GOD_BOTH:
             b->cam_min = 500.0f;
             {
-                Vec c = { 0.0f, 95.0f, 0.0f };
-                b->cam_center = c;
+                Vec center = { 0.0f, 95.0f, 0.0f };
+                b->cam_center = center;
             }
             break;
         }
@@ -984,7 +984,7 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
     ArmySlotMonster* sl;
     MonsterStats* st;
     u8 lo;
-    s32 v;
+    s32 packed;
     u8 hi;
 
     bs = &g_battle.side[side];
@@ -1022,9 +1022,9 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                 m1 = bs->monster[n1].slot;
                 m2 = bs->monster[n2].slot;
                 if (def->fx.eff_up != 0) {
-                    v = def->fx.eff_val2;
-                    hi = v >> 8;
-                    lo = v & 0xFF;
+                    packed = def->fx.eff_val2;
+                    hi = packed >> 8;
+                    lo = packed & 0xFF;
                     if (m1 != NULL && m2 != NULL) {
                         if (m1->id == hi && m2->id == lo) {
                             bm->stance_bits.link_a = n1;
@@ -1127,7 +1127,7 @@ void battle_update(void)
     s32 ai = 2;
     u32 pressed;
     u32 held;
-    s32 t;
+    s32 val;
     s32 i;
     s32 j;
     s32 ms;
@@ -1156,17 +1156,17 @@ void battle_update(void)
             battle_cam_cursor_step(0, 1, 1);
         }
     } else {
-        t = !cam_is_model_cam_playing();
+        val = !cam_is_model_cam_playing();
         if (b->fl.wait_load) {
-            t = 0;
+            val = 0;
         }
 #ifdef TARGET_PC
         /* the hand's win or lose animation (sets 1, 2 from phase 0x7F) is side 0's view */
         if (b->phase >= BATTLE_PHASE_RESULT && battle_skip_results()) {
-            t = 0;
+            val = 0;
         }
 #endif
-        model_set_visible(0x27, t);
+        model_set_visible(0x27, val);
     }
     /* While a camera effect runs with fl.slow set, the debug overlay level rises step by step; afterwards it falls
        back. */
@@ -1207,10 +1207,10 @@ void battle_update(void)
         b->acting_latch = b->acting;
     }
     /* Put the pointing hand over the acting monster and note whether its side is the computer. */
-    t = b->acting_latch;
-    if (t > 0 || b->acting > 0) {
-        if (t > 0) {
-            sel = t;
+    val = b->acting_latch;
+    if (val > 0 || b->acting > 0) {
+        if (val > 0) {
+            sel = val;
         } else {
             sel = b->acting;
         }
@@ -1258,8 +1258,8 @@ void battle_update(void)
             b->banner_actor = b->acting_latch;
         }
     }
-    t = b->top_plate_slide + b->top_plate_slide_step;
-    b->top_plate_slide = EFFECT_MIN(EFFECT_MAX0(t), 0x80);
+    val = b->top_plate_slide + b->top_plate_slide_step;
+    b->top_plate_slide = EFFECT_MIN(EFFECT_MAX0(val), 0x80);
     if (b->hud_hold != 0) {
         b->hud_hold = b->hud_hold - 1;
     } else if (b->fl.show_plates) {
@@ -1633,9 +1633,9 @@ void battle_turn_step(s32 side, s32 mon)
     u32 ally;
     s32 user_slot;
     SkillSlot* ent;
-    s32 t;
+    s32 flag;
     s32 cur;
-    s32 v;
+    s32 val;
     s32 all;
     s32 mask;
     s32 tside;
@@ -1770,41 +1770,41 @@ void battle_turn_step(s32 side, s32 mon)
            X pick monster 0, 1 or 2, left and right move the camera, B goes back to after_phase. */
         case BATTLE_PHASE_TARGET_OWN_CAMERA:
         case BATTLE_PHASE_TARGET_FOE_CAMERA:
-            t = b->phase != BATTLE_PHASE_TARGET_OWN_CAMERA;
-            b->phase_scratch = battle_mask_filter(b->phase_mode, 0xFF << ((side ^ t) * 8));
+            flag = b->phase != BATTLE_PHASE_TARGET_OWN_CAMERA;
+            b->phase_scratch = battle_mask_filter(b->phase_mode, 0xFF << ((side ^ flag) * 8));
             if (b->phase_mode & BATTLE_FILTER_NOT_USER) {
                 b->phase_scratch = b->phase_scratch & ~((1 << mon) << (side * 8));
             }
-            battle_cam_place(t + 1, b->phase_scratch, 1);
-            b->phase = t + BATTLE_PHASE_TARGET_OWN;
+            battle_cam_place(flag + 1, b->phase_scratch, 1);
+            b->phase = flag + BATTLE_PHASE_TARGET_OWN;
             /* fallthrough */
         case BATTLE_PHASE_TARGET_OWN:
         case BATTLE_PHASE_TARGET_FOE:
-            t = b->phase != BATTLE_PHASE_TARGET_OWN;
-            tside = side ^ t;
+            flag = b->phase != BATTLE_PHASE_TARGET_OWN;
+            tside = side ^ flag;
             if (pressed & PAD_BUTTON_B) {
                 b->phase = b->after_phase;
                 snd_play(SE_CANCEL);
                 return;
             }
             if (dbg_overlay_get() == 0 && (rep & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT))) {
-                battle_cam_cursor_step(t + 1, (rep & PAD_BUTTON_LEFT) ? 1 : -1, 0);
-                b->phase = t + BATTLE_PHASE_TARGET_OWN_CAMERA;
+                battle_cam_cursor_step(flag + 1, (rep & PAD_BUTTON_LEFT) ? 1 : -1, 0);
+                b->phase = flag + BATTLE_PHASE_TARGET_OWN_CAMERA;
                 snd_play(SE_CURSOR);
                 return;
             }
             if (pressed & PAD_BUTTON_A) {
-                v = 0;
+                val = 0;
                 goto select_target;
             }
             if (pressed & PAD_BUTTON_Y) {
-                v = 1;
+                val = 1;
                 goto select_target;
             }
             if (pressed & PAD_BUTTON_X) {
-                v = 2;
+                val = 2;
             select_target:
-                if (!(b->phase_scratch & (target_bit = (1 << v) << (tside * 8)))) {
+                if (!(b->phase_scratch & (target_bit = (1 << val) << (tside * 8)))) {
                     snd_play(SE_ERROR);
                     return;
                 }
@@ -1838,9 +1838,9 @@ void battle_turn_step(s32 side, s32 mon)
             va.y = 0.0f;
             PSVECSubtract(&vb, &va, &b->look_dir);
             PSVECNormalize(&b->look_dir, &b->look_dir);
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 0);
             battle_add_exp(side, mon, 4);
             battle_add_score(side, 0x64);
@@ -1929,9 +1929,9 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             case 2:
-                v = b->acting_latch;
+                val = b->acting_latch;
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
-                b->targets = v;
+                b->targets = val;
                 return;
             case 3:
                 b->phase_mode = BATTLE_FILTER_ALIVE;
@@ -1979,9 +1979,9 @@ void battle_turn_step(s32 side, s32 mon)
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
                 filt |= 1 << (tm - 3);
-                v = battle_mask_filter(filt, 0xFFFF);
-                b->targets = v;
-                b->excluded = b->excluded & ~v;
+                val = battle_mask_filter(filt, 0xFFFF);
+                b->targets = val;
+                b->excluded = b->excluded & ~val;
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
                 return;
             }
@@ -1993,9 +1993,9 @@ void battle_turn_step(s32 side, s32 mon)
                     filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
-                v = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
-                b->targets = v;
-                b->excluded = b->excluded & ~v;
+                val = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
+                b->targets = val;
+                b->excluded = b->excluded & ~val;
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
                 return;
             }
@@ -2013,8 +2013,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2071,8 +2071,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2081,8 +2081,8 @@ void battle_turn_step(s32 side, s32 mon)
             }
             ally = bm->stance_bits.link_a;
             if (ally < 3) {
-                v = bs->monster[ally].energy - 2;
-                bs->monster[ally].energy = EFFECT_MAX0(v);
+                val = bs->monster[ally].energy - 2;
+                bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_a, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
@@ -2092,8 +2092,8 @@ void battle_turn_step(s32 side, s32 mon)
             }
             ally = bm->stance_bits.link_b;
             if (ally < 3) {
-                v = bs->monster[ally].energy - 2;
-                bs->monster[ally].energy = EFFECT_MAX0(v);
+                val = bs->monster[ally].energy - 2;
+                bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_b, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
@@ -2144,8 +2144,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2187,8 +2187,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2244,8 +2244,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2287,8 +2287,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2330,8 +2330,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2373,8 +2373,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 2;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, 0x1F4);
@@ -2525,9 +2525,9 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             case 2:
-                v = b->acting_latch;
+                val = b->acting_latch;
                 b->phase = kind + BATTLE_PHASE_SKILL;
-                b->targets = v;
+                b->targets = val;
                 return;
             case 3:
                 b->phase_mode = BATTLE_FILTER_ALIVE;
@@ -2575,9 +2575,9 @@ void battle_turn_step(s32 side, s32 mon)
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
                 filt |= 1 << (tm - 3);
-                v = battle_mask_filter(filt, 0xFFFF);
-                b->targets = v;
-                b->excluded = b->excluded & ~v;
+                val = battle_mask_filter(filt, 0xFFFF);
+                b->targets = val;
+                b->excluded = b->excluded & ~val;
                 b->phase = kind + BATTLE_PHASE_SKILL;
                 return;
             }
@@ -2589,9 +2589,9 @@ void battle_turn_step(s32 side, s32 mon)
                     filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
-                v = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
-                b->targets = v;
-                b->excluded = b->excluded & ~v;
+                val = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
+                b->targets = val;
+                b->excluded = b->excluded & ~val;
                 b->phase = kind + BATTLE_PHASE_SKILL;
                 return;
             }
@@ -2609,11 +2609,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2653,11 +2653,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2697,11 +2697,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2741,11 +2741,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2785,11 +2785,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2809,13 +2809,13 @@ void battle_turn_step(s32 side, s32 mon)
                     mask = b->targets;
                     sk = skill_def_get(st->skill[b->skill_slot].id);
                     if (sk->sub_effect == 5) {
-                        t = (mon + 1) % 3;
-                        v = (mon + 2) % 3;
-                        if (battle_mon_is_alive(side, t) != 0) {
-                            mask |= (1 << t) << (side * 8);
+                        flag = (mon + 1) % 3;
+                        val = (mon + 2) % 3;
+                        if (battle_mon_is_alive(side, flag) != 0) {
+                            mask |= (1 << flag) << (side * 8);
                         }
-                        if (battle_mon_is_alive(side, v) != 0) {
-                            mask |= (1 << v) << (side * 8);
+                        if (battle_mon_is_alive(side, val) != 0) {
+                            mask |= (1 << val) << (side * 8);
                         }
                     }
                     b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
@@ -2843,11 +2843,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
                 battle_add_score(side, 0x64);
@@ -2893,11 +2893,11 @@ void battle_turn_step(s32 side, s32 mon)
             sk = skill_def_get(st->skill[b->skill_slot].id);
             combo = -1;
             battle_cam_place(side + 1, all, 1);
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             all = b->targets;
             while (battle_mask_pop(&all, &s, &m) != 0) {
@@ -2929,11 +2929,11 @@ void battle_turn_step(s32 side, s32 mon)
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
             battle_cam_place(side + 1, all, 1);
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_COMBO_LOAD;
@@ -2951,8 +2951,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = BATTLE_PHASE_SK_COMBO_RUN;
         case BATTLE_PHASE_SK_COMBO_RUN:
                 if (battle_run_summon_targets(side, mon, b->phase_mode) != 0) {
-                    t = 1 << b->phase_mode;
-                    b->acting_latch = t << (side * 8);
+                    flag = 1 << b->phase_mode;
+                    b->acting_latch = flag << (side * 8);
                     battle_queue_reset(side, b->phase_mode);
                     b->phase = BATTLE_PHASE_SK_COMBO_SWAP;
                     return;
@@ -2991,11 +2991,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
-            v = st->skill[b->skill_slot].uses - 1;
-            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
+            val = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
             battle_add_score(side, 0x96);
             if (!bs->marshal_active) {
                 mask = b->excluded | (b->acting_latch | b->targets);
@@ -3008,9 +3008,9 @@ void battle_turn_step(s32 side, s32 mon)
             }
             battle_note_event(side, mon, sk->value + 7);
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
-            v = sk->value;
-            b->phase_scratch = v;
-            b->phase_arg = v - 0xA1 + side * 3;
+            val = sk->value;
+            b->phase_scratch = val;
+            b->phase_arg = val - 0xA1 + side * 3;
             b->phase = BATTLE_PHASE_SK_SUMMON_LOAD;
             b->timer = 0;
             b->fl.show_plates = 0;
@@ -3064,11 +3064,11 @@ void battle_turn_step(s32 side, s32 mon)
         /* Information (Y). 0x7D shows the monster tiles: left and right pick one, Y switches sides, L and R change the
            page, A opens 0x7E. 0x7E steps through the page's rows with up and down. B goes back. */
         case BATTLE_PHASE_CMD_INFO:
-            v = battle_hud_slot[mon];
+            val = battle_hud_slot[mon];
             b->phase_scratch = side;
-            b->phase_arg = v;
+            b->phase_arg = val;
             b->phase_mode = 2;
-            b->hud_rect[0] = v * 0x57 + 0x1D;
+            b->hud_rect[0] = val * 0x57 + 0x1D;
             b->hud_rect[1] = 0x15A;
             b->hud_rect[2] = 0x50;
             b->hud_rect[3] = 0x50;
@@ -3109,25 +3109,25 @@ void battle_turn_step(s32 side, s32 mon)
                 if (handled == 0) {
                     if (rep & PAD_DIR_LEFT_RIGHT) {
                         cur = b->phase_arg;
-                        v = 1;
+                        val = 1;
                         if (rep & PAD_DIR_LEFT) {
-                            v = -1;
+                            val = -1;
                         }
-                        t = cur + v;
-                        t = (t + 3) % 3;
-                        b->phase_arg = t;
+                        flag = cur + val;
+                        flag = (flag + 3) % 3;
+                        b->phase_arg = flag;
                         snd_play(SE_CURSOR);
                         return;
                     }
                     if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                         cur = b->phase_mode;
-                        v = 1;
+                        val = 1;
                         if (rep & PAD_TRIGGER_L) {
-                            v = -1;
+                            val = -1;
                         }
-                        t = cur + v;
-                        t = (t + 3) % 3;
-                        b->phase_mode = t;
+                        flag = cur + val;
+                        flag = (flag + 3) % 3;
+                        b->phase_mode = flag;
                         snd_play(SE_SCROLL);
                         return;
                     }
@@ -3158,25 +3158,25 @@ void battle_turn_step(s32 side, s32 mon)
                 if (handled == 0) {
                     if (rep & PAD_DIR_UP_DOWN) {
                         cur = b->info_row;
-                        v = 1;
+                        val = 1;
                         if (rep & PAD_DIR_UP) {
-                            v = -1;
+                            val = -1;
                         }
-                        t = cur + v;
-                        t = (t + 3) % 3;
-                        b->info_row = t;
+                        flag = cur + val;
+                        flag = (flag + 3) % 3;
+                        b->info_row = flag;
                         snd_play(SE_CURSOR);
                         return;
                     }
                     if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                         cur = b->phase_mode;
-                        v = 1;
+                        val = 1;
                         if (rep & PAD_TRIGGER_L) {
-                            v = -1;
+                            val = -1;
                         }
-                        t = cur + v;
-                        t = (t + 3) % 3;
-                        b->phase_mode = t;
+                        flag = cur + val;
+                        flag = (flag + 3) % 3;
+                        b->phase_mode = flag;
                         snd_play(SE_SCROLL);
                         return;
                     }
@@ -3219,9 +3219,9 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         /* Guard (R): 1 energy and 300 score, then the guard bit and its popup. */
         case BATTLE_PHASE_CMD_GUARD:
-            v = bm->energy;
-            v--;
-            bm->energy = EFFECT_MAX0(v);
+            val = bm->energy;
+            val--;
+            bm->energy = EFFECT_MAX0(val);
             battle_add_score(side, 0x12C);
             b->phase = BATTLE_PHASE_GUARD_WAIT;
             b->timer = 0;
@@ -3957,14 +3957,14 @@ s32 battle_marshal_regrow(s32 side)
 void battle_add_marshal_exp(s32 side, s32 add)
 {
     ArmySlot* as = army_slot_get(side, g_battle.side[side].army_slot);
-    s32 v;
+    s32 sum;
     s32 m;
 
     if (as != NULL) {
         m = 0xFFFF;
-        v = as->marshal.exp + add;
-        if (v < 0xFFFF) {
-            m = v;
+        sum = as->marshal.exp + add;
+        if (sum < 0xFFFF) {
+            m = sum;
         }
         as->marshal.exp = m;
     }
@@ -4009,9 +4009,9 @@ void battle_add_exp(s32 side, s32 mon, s32 bonus)
     ArmySlot* as = army_slot_get(side, bs->army_slot);
     BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
-    s32 d;
+    s32 diff;
     s32 d0;
-    s32 v;
+    s32 sum;
     s32 m;
 
     if (as != NULL) {
@@ -4020,18 +4020,18 @@ void battle_add_exp(s32 side, s32 mon, s32 bonus)
             d0 = EFFECT_ABS(sl->stats.aff[0] - as->marshal.aff[0]);
             d0 += EFFECT_ABS(sl->stats.aff[1] - as->marshal.aff[1]);
             d0 += EFFECT_ABS(sl->stats.aff[2] - as->marshal.aff[2]);
-            d = d0 / 3;
-            if (d < 5) {
+            diff = d0 / 3;
+            if (diff < 5) {
                 bonus += 6;
-            } else if (d < 0xB) {
+            } else if (diff < 0xB) {
                 bonus += 4;
-            } else if (d < 0x15) {
+            } else if (diff < 0x15) {
                 bonus += 2;
             }
             m = 0xFFFF;
-            v = sl->stats.exp + bonus;
-            if (v < 0xFFFF) {
-                m = v;
+            sum = sl->stats.exp + bonus;
+            if (sum < 0xFFFF) {
+                m = sum;
             }
             sl->stats.exp = m;
         }
@@ -4090,17 +4090,17 @@ void battle_add_score(s32 side, s32 v)
 void battle_score_display_update(void)
 {
     BattleSide* s = g_battle.side;
-    u32 d;
+    u32 gap;
     s32 i;
 
     for (i = 0; i < 2; i++, s++) {
         if (s->score != s->score_shown) {
             if (s->score > s->score_shown) {
-                d = s->score - s->score_shown;
-                s->score_shown += d < 10 ? d : 10;
+                gap = s->score - s->score_shown;
+                s->score_shown += gap < 10 ? gap : 10;
             } else {
-                d = s->score_shown - s->score;
-                s->score_shown -= d < 10 ? d : 10;
+                gap = s->score_shown - s->score;
+                s->score_shown -= gap < 10 ? gap : 10;
             }
         }
     }
@@ -4127,18 +4127,18 @@ void battle_hp_display_update(void)
 /* Moves *cur towards *target by `step` without passing it; returns 1 if it moved. */
 s32 battle_count_toward(s32 step, u16* target, u16* cur)
 {
-    u32 c = *cur;
-    u32 t = *target;
+    u32 cur_val = *cur;
+    u32 target_val = *target;
 
-    if (c != t) {
-        if (c < t) {
-            s32 v = c + step;
-            if (v < (s32) t) {
-                t = v;
+    if (cur_val != target_val) {
+        if (cur_val < target_val) {
+            s32 next = cur_val + step;
+            if (next < (s32) target_val) {
+                target_val = next;
             }
-            *cur = t;
+            *cur = target_val;
         } else {
-            *cur = (s32) EFFECT_MAX((f32) (s32) (c - step), (f32) t);
+            *cur = (s32) EFFECT_MAX((f32) (s32) (cur_val - step), (f32) target_val);
         }
         return 1;
     }
@@ -4188,7 +4188,7 @@ s32 battle_flee_roll(s32 side)
     BattleState* b = &g_battle;
     s32 i;
     s32 other = side ^ 1;
-    s32 t;
+    s32 chance;
     BattleMonster* m;
     BattleMonster* mb = b->side[other].monster;
 
@@ -4203,8 +4203,8 @@ s32 battle_flee_roll(s32 side)
             b->phase_scratch = b->phase_scratch - (0xFF - m->slot->stats.initiative);
         }
     }
-    t = b->phase_scratch;
-    b->phase_scratch = EFFECT_MAX0(t) < 100 ? EFFECT_MAX0(t) : 100;
+    chance = b->phase_scratch;
+    b->phase_scratch = EFFECT_MAX0(chance) < 100 ? EFFECT_MAX0(chance) : 100;
     return b->phase_scratch > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
 }
 
@@ -4382,7 +4382,7 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     s32 mask_a;
     s32 mask_b;
     s32 frames;
-    f32 d;
+    f32 dot;
 
     switch (mode) {
     case 0:
@@ -4421,10 +4421,10 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
         PSVECNormalize(&fwd, &fwd);
         PSVECSubtract(&center, &eye, &dir);
         PSVECNormalize(&dir, &dirn);
-        d = PSVECDotProduct(&fwd, &dirn);
-        if (d < 0.0f) {
-            d = d >= 0.0f ? d : -d;
-            frames = (s32) (20.0f * d) + 0x14;
+        dot = PSVECDotProduct(&fwd, &dirn);
+        if (dot < 0.0f) {
+            dot = dot >= 0.0f ? dot : -dot;
+            frames = (s32) (20.0f * dot) + 0x14;
         }
         cam_fx_cancel(0, 0);
         cam_fx_cancel(0, 1);
@@ -4633,7 +4633,7 @@ void battle_cam_push_out(s32 a, s32 c, f32 depth)
     s32 tmon;
     MtxPtr mtx;
 
-    f32 r;
+    f32 reach;
     s32 id;
     s32 i;
     s32 m;
@@ -4650,10 +4650,10 @@ void battle_cam_push_out(s32 a, s32 c, f32 depth)
             m = battle_mon_model_slot(tside, tmon);
             id = model_get_index(m);
             if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(m, &center) != 0) {
-                r = model_get_radius_bounds(m);
-                r = r - math_plane_distance(&plane, &center);
-                if (maxd < r) {
-                    maxd = r;
+                reach = model_get_radius_bounds(m);
+                reach = reach - math_plane_distance(&plane, &center);
+                if (maxd < reach) {
+                    maxd = reach;
                 }
             }
         }
@@ -4711,7 +4711,7 @@ s32 battle_queue_build(void)
     s32 min;
     s32 best;
     MonsterStats* sm;
-    s32 r;
+    s32 jitter;
     f32 f;
 
     count = 0;
@@ -4727,8 +4727,8 @@ s32 battle_queue_build(void)
             if (battle_mon_is_alive(side, mon) != 0) {
                 sm = &b->side[side].monster[mon].slot->stats;
                 f = 51.0f * ((f32) HSD_Rand() / 65536.0f);
-                r = (s32) f - 25;
-                key[side * 3 + mon] = sm->initiative + (sm->initiative * r) / 100;
+                jitter = (s32) f - 25;
+                key[side * 3 + mon] = sm->initiative + (sm->initiative * jitter) / 100;
                 count++;
             }
         }
@@ -4762,7 +4762,7 @@ s32 battle_queue_build(void)
 s32 battle_queue_next(void)
 {
     BattleState* b = &g_battle;
-    s32 v;
+    s32 entry;
     s32 id;
     s32 fresh;
     s32 side;
@@ -4781,9 +4781,9 @@ loop:
             goto done;
         }
     }
-    v = b->order[b->order_pos];
-    id = v & 0x7F;
-    fresh = ((v >> 7) & 1) ^ 1;
+    entry = b->order[b->order_pos];
+    id = entry & 0x7F;
+    fresh = ((entry >> 7) & 1) ^ 1;
     if (id < 6) {
         side = id / 3;
         mon = id % 3;
@@ -4840,13 +4840,13 @@ void battle_queue_reset(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
     s32 i;
-    s32 v = mon + side * 3;
+    s32 entry = mon + side * 3;
 
     b->order_pos = 0;
     for (i = 0; i < 6; i++) {
         b->order[i] = 6;
     }
-    b->order[b->order_pos] = v | 0x80;
+    b->order[b->order_pos] = entry | 0x80;
 }
 
 /* Clears a monster's guard at the start of its turn. */
@@ -4991,7 +4991,7 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
    were set. */
 s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
 {
-    s32 r = 0;
+    s32 applied = 0;
     s32 i;
 
     if (m == NULL || m->slot == NULL) {
@@ -4999,61 +4999,61 @@ s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
     }
     if (which < 0 || which >= BATTLE_STATUS_COUNT) {
         for (i = 0; i < BATTLE_STATUS_COUNT; i++) {
-            r += battle_apply_status(m, i, value);
+            applied += battle_apply_status(m, i, value);
         }
-        return r;
+        return applied;
     }
     switch (which) {
     case BATTLE_STATUS_REGEN:
         m->sa.timer0 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
-        r = 1;
+        applied = 1;
         break;
     case BATTLE_STATUS_WEAKEN:
-        r = 1;
+        applied = 1;
         m->sa.s1 = value != 0;
         break;
     case BATTLE_STATUS_COUNTER:
-        r = 1;
+        applied = 1;
         m->sa.s2 = value != 0;
         break;
     case BATTLE_STATUS_HALF_DAMAGE:
-        r = 1;
+        applied = 1;
         m->sa.s3 = value != 0;
         break;
     case BATTLE_STATUS_POISON:
         if (!m->protect_bits.immune) {
             m->sb.timer4 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
-            r = 1;
+            applied = 1;
         }
         break;
     case BATTLE_STATUS_PARALYZE:
         if (!m->protect_bits.immune) {
-            r = 1;
+            applied = 1;
             m->sb.s5 = value != 0;
         }
         break;
     case BATTLE_STATUS_CONFUSION:
         if (!m->protect_bits.immune) {
-            r = 1;
+            applied = 1;
             m->sb.s6 = value != 0;
         }
         break;
     case BATTLE_STATUS_BLIND:
         if (!m->protect_bits.immune) {
-            r = 1;
+            applied = 1;
             m->sb.s7 = value != 0;
         }
         break;
     }
     m->status_word[which] = 0;
-    return r;
+    return applied;
 }
 
 /* Returns the monster's statuses as a mask (bit n for status n); 0 for an empty slot or a dead monster. */
 s32 battle_mon_status_mask(s32 side, s32 mon)
 {
     BattleMonster* am;
-    s32 r = 0;
+    s32 bits = 0;
 
     am = &g_battle.side[side].monster[mon];
     if (am->slot == NULL) {
@@ -5063,30 +5063,30 @@ s32 battle_mon_status_mask(s32 side, s32 mon)
         return 0;
     }
     if (am->sa.timer0) {
-        r |= 1 << BATTLE_STATUS_REGEN;
+        bits |= 1 << BATTLE_STATUS_REGEN;
     }
     if (am->sa.s1) {
-        r |= 1 << BATTLE_STATUS_WEAKEN;
+        bits |= 1 << BATTLE_STATUS_WEAKEN;
     }
     if (am->sa.s2) {
-        r |= 1 << BATTLE_STATUS_COUNTER;
+        bits |= 1 << BATTLE_STATUS_COUNTER;
     }
     if (am->sa.s3) {
-        r |= 1 << BATTLE_STATUS_HALF_DAMAGE;
+        bits |= 1 << BATTLE_STATUS_HALF_DAMAGE;
     }
     if (am->sb.timer4) {
-        r |= 1 << BATTLE_STATUS_POISON;
+        bits |= 1 << BATTLE_STATUS_POISON;
     }
     if (am->sb.s5) {
-        r |= 1 << BATTLE_STATUS_PARALYZE;
+        bits |= 1 << BATTLE_STATUS_PARALYZE;
     }
     if (am->sb.s6) {
-        r |= 1 << BATTLE_STATUS_CONFUSION;
+        bits |= 1 << BATTLE_STATUS_CONFUSION;
     }
     if (am->sb.s7) {
-        r |= 1 << BATTLE_STATUS_BLIND;
+        bits |= 1 << BATTLE_STATUS_BLIND;
     }
-    return r;
+    return bits;
 }
 
 /* Returns 1 if the monster lives and has at least 1 energy. */
@@ -5501,7 +5501,7 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     s32 found;
     s32 slot;
     s32 busy;
-    s32 r;
+    s32 result;
 
     found = 0;
     if (battle_mask_pop(&mask_a, &tside, &tmon) != 0) {
@@ -5512,8 +5512,8 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     }
     if (effect_slot_status(b->fx_slot) != 0) {
         if (found != 0) {
-            r = effect_slot_result(b->fx_slot);
-            battle_mon_anim(tside, tmon, r);
+            result = effect_slot_result(b->fx_slot);
+            battle_mon_anim(tside, tmon, result);
         }
         battle_mon_cues(1, side, mon);
     } else {
@@ -5554,9 +5554,9 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* tm;
     s32 power;
     s32 cls;
-    s32 v;
+    s32 packed;
     s32 lo;
-    s32 r;
+    s32 val;
     s32 hit_status;
     ArmySlotMonster* as;
     s32 drain;
@@ -5658,11 +5658,11 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     /* Statuses from the passive and the cards, each rolled like a hit. */
     if (hit_status != 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
-        v = pas->value;
-        hi = v >> 8;
-        lo = v & 0xFF;
-        r = battle_apply_status(tm, hi, lo);
-        if (lo != 0 && r > 0) {
+        packed = pas->value;
+        hi = packed >> 8;
+        lo = packed & 0xFF;
+        val = battle_apply_status(tm, hi, lo);
+        if (lo != 0 && val > 0) {
             if (side != tside) {
                 battle_add_score(side, 0xFA);
             }
@@ -5674,11 +5674,11 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     for (i = 0; i < 3; i++) {
         sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && sk->category == 0 && sk->sub_effect == 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
-            v = sk->value2;
-            hi = v >> 8;
-            lo = v & 0xFF;
-            r = battle_apply_status(tm, hi, lo);
-            if (lo != 0 && r > 0) {
+            packed = sk->value2;
+            hi = packed >> 8;
+            lo = packed & 0xFF;
+            val = battle_apply_status(tm, hi, lo);
+            if (lo != 0 && val > 0) {
                 if (side != tside) {
                     battle_add_score(side, 0xFA);
                 }
@@ -5690,20 +5690,20 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     /* Passive kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
     if (boost_unk4 != 0) {
-        r = ts->stats.initiative + pas->value;
-        ts->stats.initiative = EFFECT_MIN(r, 0xFF);
+        val = ts->stats.initiative + pas->value;
+        ts->stats.initiative = EFFECT_MIN(val, 0xFF);
     }
     if (drain != 0 && st->luck > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
-        r = tm->energy - 1;
-        tm->energy = EFFECT_MAX0(r);
+        val = tm->energy - 1;
+        tm->energy = EFFECT_MAX0(val);
     }
     /* The target's guard, statuses 1-3 and reduced-damage trait. */
     if (tm->stance_bits.guard) {
         dmg = dmg / 2;
     }
     if (tm->sa.s1) {
-        r = st->atk - 100;
-        st->atk = EFFECT_MAX0(r);
+        val = st->atk - 100;
+        st->atk = EFFECT_MAX0(val);
     }
     if (tm->sa.s2) {
         battle_fx_counter(tside, tmon, side, mon);
@@ -5723,8 +5723,8 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     /* Apply the damage; a kill rewards the attacking side with experience and score. */
     battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
-    r = ts->stats.hp - dmg;
-    ts->stats.hp = EFFECT_MAX0(r);
+    val = ts->stats.hp - dmg;
+    ts->stats.hp = EFFECT_MAX0(val);
     battle_add_score(side, dmg);
     if (ts->stats.hp == 0) {
         rating = ts->stats.rating;
@@ -5774,7 +5774,7 @@ void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b;
     ArmySlotMonster* as;
     s32 dmg;
-    s32 v;
+    s32 hp_left;
     s32 alive;
     BattleMonster* tm;
     s32 base;
@@ -5796,8 +5796,8 @@ void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
         dmg = (dmg * 80) / 100;
     }
     battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
-    v = ts->stats.hp - dmg;
-    ts->stats.hp = EFFECT_MAX0(v);
+    hp_left = ts->stats.hp - dmg;
+    ts->stats.hp = EFFECT_MAX0(hp_left);
     battle_add_score(side, dmg);
     if (ts->stats.hp == 0) {
         rating = ts->stats.rating;
@@ -5863,14 +5863,14 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     s32 tmon;
     s32 mask2;
     s32 mask_copy;
-    s32 r;
+    s32 result;
     s32 slot;
     s32 busy;
 
     if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
+        result = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
-            battle_mon_anim(tside, tmon, r);
+            battle_mon_anim(tside, tmon, result);
         }
         battle_mon_cues(3, side, mon);
     } else {
@@ -5918,7 +5918,7 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 dmg;
     s32 i;
     s32 share;
-    s32 d;
+    s32 hit;
 
     b = &g_battle;
     as = b->side[side].monster[mon].slot;
@@ -5945,16 +5945,16 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
         helper = 0;
     }
     power = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
-    d = power + (dmg - helper) / 10;
-    if (d < 0) {
-        d = 0;
+    hit = power + (dmg - helper) / 10;
+    if (hit < 0) {
+        hit = 0;
     }
     if (fx->eff_up == 1) {
         helper = ts->atk - fx->eff_val2;
         ts->atk = EFFECT_MAX0(helper);
     }
     if (tm->stance_bits.guard) {
-        d = d / 2;
+        hit = hit / 2;
     }
     if (tm->sa.s1) {
         helper = as->stats.atk - 100;
@@ -5964,22 +5964,22 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
         battle_fx_counter(tside, tmon, side, mon);
     }
     if (tm->sa.s3) {
-        d = d / 2;
+        hit = hit / 2;
     }
     if (tm->protect_bits.reduced) {
-        d = (d * 80) / 100;
+        hit = (hit * 80) / 100;
     }
     if (tm->stance_bits.guard) {
         battle_add_exp(tside, tmon, 2);
-        if (d <= 0) {
+        if (hit <= 0) {
             battle_add_exp(tside, tmon, 2);
         }
         battle_add_score(tside, 0x32);
     }
-    battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), d, 0x14, 0xA, 0xA, 0xA);
-    helper = ts->hp - d;
+    battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), hit, 0x14, 0xA, 0xA, 0xA);
+    helper = ts->hp - hit;
     ts->hp = EFFECT_MAX0(helper);
-    battle_add_score(side, d);
+    battle_add_score(side, hit);
     if (ts->hp == 0) {
         rating = ts->rating;
         alive = 0;
@@ -6018,14 +6018,14 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
     BattleState* b = &g_battle;
     s32 tside;
     s32 tmon;
-    s32 r;
+    s32 result;
     s32 slot;
     s32 busy;
 
     if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
+        result = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
-            battle_mon_anim(tside, tmon, r);
+            battle_mon_anim(tside, tmon, result);
         }
         battle_mon_cues(3, side, mon);
     } else {
@@ -6254,13 +6254,13 @@ void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 value;
     s32 value2;
     s32 k;
-    s32 r;
+    s32 applied;
 
     def = b->side[side].monster[mon].slot->def;
     value = def->fx.eff_val;
     value2 = def->fx.eff_val2;
-    r = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
-    if (value2 != 0 && r > 0) {
+    applied = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
+    if (value2 != 0 && applied > 0) {
         if (side != tside) {
             battle_add_score(side, 0xFA);
         }
@@ -6353,7 +6353,7 @@ void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &g_battle;
     MonsterStats* ts;
     const struct MonsterDefFx* fx;
-    s32 v;
+    s32 atk_left;
 
     fx = &b->side[side].monster[mon].slot->def->fx;
     ts = &b->side[tside].monster[tmon].slot->stats;
@@ -6362,8 +6362,8 @@ void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
         ts->atk = EFFECT_MIN(ts->atk + fx->eff_val, 9999);
         return;
     }
-    v = ts->atk - fx->eff_val;
-    ts->atk = EFFECT_MAX0(v);
+    atk_left = ts->atk - fx->eff_val;
+    ts->atk = EFFECT_MAX0(atk_left);
 }
 
 /* RUN step of special kind 6: when the effect is over, changes every target's initiative; the excluded monsters show a
@@ -6434,14 +6434,14 @@ void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &g_battle;
     const MonsterDef* def = b->side[side].monster[mon].slot->def;
     BattleMonster* tm = &b->side[tside].monster[tmon];
-    s32 v;
+    s32 energy_left;
 
     if (def->fx.eff_up != 0) {
         tm->energy = EFFECT_MIN(tm->energy + def->fx.eff_val, 12);
         return;
     }
-    v = tm->energy - def->fx.eff_val;
-    tm->energy = EFFECT_MAX0(v);
+    energy_left = tm->energy - def->fx.eff_val;
+    tm->energy = EFFECT_MAX0(energy_left);
 }
 
 /* RUN step of card effect 0: the card's sound cues while the effect runs, then heals every target; the excluded
@@ -6561,14 +6561,14 @@ s32 battle_run_damage(s32 side, s32 mon, s32 mask)
     s32 mask2;
     s32 tside;
     s32 tmon;
-    s32 r;
+    s32 result;
 
     mask_copy = mask;
     mask2 = b->excluded;
     if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
+        result = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask_copy, &tside, &tmon) != 0) {
-            battle_mon_anim(tside, tmon, r);
+            battle_mon_anim(tside, tmon, result);
         }
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
@@ -6598,10 +6598,10 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 mask;
     s32 hi;
     s32 lo;
-    s32 v;
+    s32 val;
     u16 rating;
     s32 alive;
-    s32 r;
+    s32 applied;
     s32 share;
     s32 k;
 
@@ -6624,11 +6624,11 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     switch (sk->sub_effect) {
     case 0:
-        v = sk->value2;
-        hi = v >> 8;
-        lo = v & 0xFF;
-        r = battle_apply_status(tm, hi, lo);
-        if (lo != 0 && r > 0) {
+        val = sk->value2;
+        hi = val >> 8;
+        lo = val & 0xFF;
+        applied = battle_apply_status(tm, hi, lo);
+        if (lo != 0 && applied > 0) {
             if (side != tside) {
                 battle_add_score(side, 0xFA);
             }
@@ -6638,16 +6638,16 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
         }
         break;
     case 6:
-        v = tm->energy - sk->value2;
-        tm->energy = EFFECT_MAX0(v);
+        val = tm->energy - sk->value2;
+        tm->energy = EFFECT_MAX0(val);
         break;
     }
     if ((tm->stance >> 3) & 1) {
         dmg = dmg / 2;
     }
     battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
-    v = ts->hp - dmg;
-    ts->hp = EFFECT_MAX0(v);
+    val = ts->hp - dmg;
+    ts->hp = EFFECT_MAX0(val);
     battle_add_score(side, dmg);
     if (ts->hp == 0) {
         rating = ts->rating;
@@ -6716,13 +6716,13 @@ void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 value;
     s32 value2;
     s32 k;
-    s32 r;
+    s32 applied;
 
     sk = skill_def_get(b->side[side].monster[mon].slot->stats.skill[b->skill_slot].id);
     value = sk->value;
     value2 = sk->value2;
-    r = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
-    if (value2 != 0 && r > 0) {
+    applied = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
+    if (value2 != 0 && applied > 0) {
         if (side != tside) {
             battle_add_score(side, 0xFA);
         }
@@ -6789,13 +6789,13 @@ void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     switch (sk->sub_effect) {
     case 0: {
-        s32 v = sk->value2;
-        s32 hi = v >> 8;
-        s32 lo = v & 0xFF;
+        s32 val = sk->value2;
+        s32 hi = val >> 8;
+        s32 lo = val & 0xFF;
 
-        s32 r = battle_apply_status(tm, hi, lo);
+        s32 applied = battle_apply_status(tm, hi, lo);
 
-        if (lo != 0 && r > 0) {
+        if (lo != 0 && applied > 0) {
             if (side != tside) {
                 battle_add_score(side, 0xFA);
             }
@@ -6812,12 +6812,12 @@ void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
             if (battle_mon_is_alive(side, x) != 0) {
                 MonsterStats* o = &sd->monster[x].slot->stats;
                 s32 amount = (o->hp * sk->value2) / 100;
-                s32 v;
+                s32 val;
 
                 power += amount / 2;
                 battle_popup_spawn(4, battle_mon_model_slot(side, x), amount, 0x14, 0xA, 0xA, 0xA);
-                v = o->hp - amount;
-                o->hp = v & ((-v & ~v) >> 31);
+                val = o->hp - amount;
+                o->hp = val & ((-val & ~val) >> 31);
             }
         }
         break;
@@ -6863,7 +6863,7 @@ void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* am = &b->side[side].monster[mon];
     ArmySlotMonster* ts;
     const SkillDef* sk;
-    s32 v;
+    s32 val;
     BattleMonster* tm;
     s32 power;
 
@@ -6874,10 +6874,10 @@ void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
     if (sk->category >= 5 && sk->category <= 9) {
         power += am->power;
     }
-    v = ts->stats.atk - power;
-    ts->stats.atk = v & ((-v & ~v) >> 31);
-    v = tm->energy - sk->value2;
-    tm->energy = v & ((-v & ~v) >> 31);
+    val = ts->stats.atk - power;
+    ts->stats.atk = val & ((-val & ~val) >> 31);
+    val = tm->energy - sk->value2;
+    tm->energy = val & ((-val & ~val) >> 31);
 }
 
 /* RUN step of a combination card used by `arg`: the card's cues while the effect runs. When the effect signals (result
@@ -6885,12 +6885,12 @@ void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
 s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
 {
     BattleState* b = &g_battle;
-    s32 r;
+    s32 result;
 
     if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
+        result = effect_slot_result(b->fx_slot);
         battle_skill_cues(side, arg, b->skill_slot);
-        if (r == 1) {
+        if (result == 1) {
             battle_fx_summon_targets(side, mon);
             effect_slot_set_pause(b->fx_slot, 1);
             return 1;
@@ -6918,7 +6918,7 @@ void battle_fx_summon_targets(int side, s32 mon)
     s32 id;
     s32 n;
     u32 sum;
-    s32 a;
+    s32 alpha;
 
     as = army_slot_get(side, sd->army_slot);
     id = b->phase_arg;
@@ -6933,8 +6933,8 @@ void battle_fx_summon_targets(int side, s32 mon)
             sum += b->side[side2].monster[mon2].slot->stats.exp;
         }
         battle_mon_init(&b->side[side2].monster[mon2], NULL);
-        a = (mon2 == mon) ? 0x80 : 0;
-        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) a);
+        alpha = (mon2 == mon) ? 0x80 : 0;
+        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) alpha);
     }
     if (n != 0) {
         sum = sum / (u32) n;
@@ -6959,12 +6959,12 @@ void battle_fx_summon_targets(int side, s32 mon)
 s32 battle_run_summon(s32 side, s32 arg, s32 mon)
 {
     BattleState* b = &g_battle;
-    s32 r;
+    s32 result;
 
     if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
+        result = effect_slot_result(b->fx_slot);
         battle_skill_cues(side, arg, b->skill_slot);
-        if (r == 1) {
+        if (result == 1) {
             battle_fx_summon(side, mon);
             return 1;
         }
@@ -6990,7 +6990,7 @@ void battle_fx_summon(int side, s32 mon)
     s32 id;
     s32 n;
     u32 sum;
-    s32 a;
+    s32 alpha;
 
     as = army_slot_get(side, sd->army_slot);
     mask = 0xFF << (side * 8);
@@ -7005,8 +7005,8 @@ void battle_fx_summon(int side, s32 mon)
             sum += b->side[side2].monster[mon2].slot->stats.exp;
         }
         battle_mon_init(&b->side[side2].monster[mon2], NULL);
-        a = (mon2 == mon) ? 0x80 : 0;
-        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) a);
+        alpha = (mon2 == mon) ? 0x80 : 0;
+        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) alpha);
     }
     if (n != 0) {
         b->arena = (side == 0) ? ARENA_GOD_PLAYER : ARENA_GOD_ENEMY;
@@ -7047,7 +7047,7 @@ void battle_mon_anim(s32 side, s32 mon, s32 mode)
     s32 set;
     s32 dir;
     f32 frame;
-    s32 r;
+    s32 react;
 
     model = battle_mon_model_slot(side, mon);
     state = model_get_set0(model);
@@ -7058,13 +7058,13 @@ void battle_mon_anim(s32 side, s32 mon, s32 mode)
         if (state == 2) {
             if (mode == 3) {
                 if (dir == 1 && frame >= 11.0f) {
-                    r = 0;
+                    react = 0;
                     if (frame >= 16.0f) {
-                        r = 1;
+                        react = 1;
                     } else if ((s32) (5.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
-                        r = 1;
+                        react = 1;
                     }
-                    if (r != 0) {
+                    if (react != 0) {
                         model_set_frame0(model, frame - 2.0f);
                     }
                 }
@@ -7102,11 +7102,11 @@ void battle_mon_turn(s32 side, s32 mon, f32 t)
     {
         Vec dir;
         Vec rot;
-        Vec v = { 0.0f, 0.0f, 0.0f };
+        Vec facing = { 0.0f, 0.0f, 0.0f };
         f32 s;
 
-        v.z = (side == 0) ? -1.0f : 1.0f;
-        dir = v;
+        facing.z = (side == 0) ? -1.0f : 1.0f;
+        dir = facing;
         if ((id >= 0xA1 && id <= 0xA3) || (id >= 0xB4 && id <= 0xB6)) {
             return;
         }
@@ -7134,12 +7134,12 @@ void battle_mon_lunge(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
         frame = (s32) model_get_frame0(model);
         for (i = 0; i < 2; i++) {
             if (def->anim_win[i][0] <= frame && def->anim_win[i][1] >= frame) {
-                f32 t = (f32) (frame - def->anim_win[i][0]) / (f32) (def->anim_win[i][1] - def->anim_win[i][0]);
+                f32 frac = (f32) (frame - def->anim_win[i][0]) / (f32) (def->anim_win[i][1] - def->anim_win[i][0]);
 
                 if (i != 0) {
-                    t = 1.0f - t;
+                    frac = 1.0f - frac;
                 }
-                battle_mon_move_toward(side_a, mon_a, side_b, mon_b, t);
+                battle_mon_move_toward(side_a, mon_a, side_b, mon_b, frac);
                 return;
             }
         }
@@ -7154,7 +7154,7 @@ void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
     Vec pos_a;
     Vec pos_b;
     Vec rot;
-    Vec v;
+    Vec offset;
 
     math_dir_to_euler(&b->look_dir, &rot);
     rot.y += 3.1415927f;
@@ -7162,12 +7162,12 @@ void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
         && battle_mon_edge_point(side_b, mon_b, &rot, &pos_b) != 0) {
         pos_b.y = 0.0f;
         pos_a.y = 0.0f;
-        PSVECSubtract(&pos_b, &pos_a, &v);
-        PSVECNormalize(&v, &v);
-        PSVECScale(&v, &v, PSVECDistance(&pos_b, &pos_a) - 40.0f);
-        pos.x += v.x * t;
-        pos.y += v.y * t;
-        pos.z += v.z * t;
+        PSVECSubtract(&pos_b, &pos_a, &offset);
+        PSVECNormalize(&offset, &offset);
+        PSVECScale(&offset, &offset, PSVECDistance(&pos_b, &pos_a) - 40.0f);
+        pos.x += offset.x * t;
+        pos.y += offset.y * t;
+        pos.z += offset.z * t;
         model_set_pos(battle_mon_model_slot(side_a, mon_a), &pos);
     }
 }
@@ -7227,26 +7227,26 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
     };
     BattleState* b = &g_battle;
     BattleMonster* m = &b->side[side].monster[mon];
-    GXColor c;
-    const BattleStatusTint* t;
+    GXColor color;
+    const BattleStatusTint* tint_def;
     const u8* rgb;
     s32 model;
     s32 alpha;
     s32 ret;
     s32 tint;
-    s32 a;
-    s32 v;
+    s32 faded;
+    s32 done;
     u8 sa;
     u8 sb;
 
     model = battle_mon_model_slot(side, mon);
     alpha = model_get_alpha(model);
-    v = 0;
+    done = 0;
     if (alpha > 0 && alpha < 0x80) {
-        v = 1;
+        done = 1;
     }
     tint = -1;
-    ret = v != 0;
+    ret = done != 0;
     if (fade_is_active(0) != 0) {
         fade = 0;
     }
@@ -7261,8 +7261,8 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
     } else {
         if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha > 0) {
-                a = alpha - 8;
-                model_set_alpha(model, (u8) (a & ((-a & ~a) >> 31)));
+                faded = alpha - 8;
+                model_set_alpha(model, (u8) (faded & ((-faded & ~faded) >> 31)));
                 ret = 1;
             } else {
                 model_set_dir(model, 0);
@@ -7291,12 +7291,12 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
         tint = 7;
     }
     if (tint >= 0) {
-        t = &battle_status_tint[tint];
-        rgb = t->rgb;
-        c.r = (rgb[0] * b->hud_dim) / 128;
-        c.g = (rgb[1] * b->hud_dim) / 128;
-        c.b = (rgb[2] * b->hud_dim) / 128;
-        model_set_color_b(model, t->blend, &c);
+        tint_def = &battle_status_tint[tint];
+        rgb = tint_def->rgb;
+        color.r = (rgb[0] * b->hud_dim) / 128;
+        color.g = (rgb[1] * b->hud_dim) / 128;
+        color.b = (rgb[2] * b->hud_dim) / 128;
+        model_set_color_b(model, tint_def->blend, &color);
     } else {
         model_set_color_b(model, 4, NULL);
     }
@@ -7421,13 +7421,13 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
 
             mask |= 1;
             if (!(fl & (1 << BATTLE_STATUS_CONFUSION))) {
-                s32 a = battle_special_ready(side, mon, NULL);
-                s32 c = battle_usable_skills(side, mon, NULL);
+                s32 special_ok = battle_special_ready(side, mon, NULL);
+                s32 skill_count = battle_usable_skills(side, mon, NULL);
 
-                if (a != 0) {
+                if (special_ok != 0) {
                     mask |= 2;
                 }
-                if (c != 0) {
+                if (skill_count != 0) {
                     mask |= 4;
                 }
                 mask |= 0x70;
@@ -7526,10 +7526,10 @@ s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
     prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx(&prim.hdr, 2);
     {
-        GXColor c = { 0x80, 0x80, 0x80, 0 };
+        GXColor tinted = { 0x80, 0x80, 0x80, 0 };
 
-        c.a = alpha;
-        prim.color = c;
+        tinted.a = alpha;
+        prim.color = tinted;
     }
     prim.uv0.u = (f32) (frame << 6) / (f32) img->width;
     prim.uv0.v = 0.0f;
@@ -7558,7 +7558,7 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         ArmySlotMonster* slot = m->slot;
         f32 ratio = (f32) m->hp_shown / (f32) slot->stats.hp_max;
         GXColor c2;
-        GXColor c = { 0, 0x80, 0, 0 };
+        GXColor tinted = { 0, 0x80, 0, 0 };
         f32 bar;
         s32 mask;
         s32 count;
@@ -7567,8 +7567,8 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         s32 cx;
         s32 i;
 
-        c.a = alpha;
-        c2 = c;
+        tinted.a = alpha;
+        c2 = tinted;
         mask = battle_mon_status_mask(side, mon);
         count = 0;
         y2 = y + (BATTLE_VIEW_SIDE(side) == 0 ? -0x1C : 0x50); /* the icons above a bottom plate, below a top one */
@@ -7812,10 +7812,10 @@ void battle_draw_summary(s32 x, s32 y, u8 alpha)
         sx = 24.0f;
         spacing = 0.0f;
         if (battle_draw_marshal_portrait(i, x + 0x10 + BATTLE_VIEW_SIDE(i) * 0xA0, y + 0x10, 0x80, 0x60, alpha) == 0) {
-            GXColor c = { 0x80, 0x80, 0, 0 };
+            GXColor tinted = { 0x80, 0x80, 0, 0 };
 
-            c.a = alpha;
-            c2 = c;
+            tinted.a = alpha;
+            c2 = tinted;
             ui_draw_frame(2, &c2, (f32) (x + 0x10 + BATTLE_VIEW_SIDE(i) * 0xA0), (f32) (y + 0x10), 128.0f, 96.0f);
             for (j = 0; j < BATTLE_MONSTERS; j++) {
                 if (battle_draw_mon_portrait(i, j, x + 0x20 + BATTLE_VIEW_SIDE(i) * 0xA0, y + 0x10, 0x60, 0x60, &c2) != 0) {
@@ -7844,22 +7844,22 @@ s32 battle_draw_marshal_portrait(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
     ArmySlot* as;
     Formation* f;
     GXColor c2;
-    s32 r;
+    s32 res;
 
     as = army_slot_get(side, b->side[side].army_slot);
     f = formation_get(side, as->id & 0xF);
     {
-        GXColor c = { 0x80, 0x80, 0x80, 0 };
-        c.a = alpha;
-        c2 = c;
+        GXColor tinted = { 0x80, 0x80, 0x80, 0 };
+        tinted.a = alpha;
+        c2 = tinted;
     }
     if (f == NULL || f->marshal >= MARSHAL_COUNT) {
         return 0;
     }
-    r = battle_draw_image_u8(5, f->marshal, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    res = battle_draw_image_u8(5, f->marshal, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
     c2.b = 0;
     ui_draw_frame(2, &c2, (f32) x, (f32) y, (f32) w, (f32) h);
-    return r;
+    return res;
 }
 
 /* Draws a monster's card portrait in a frame at (x, y, w, h) with `alpha`; returns 0 for an empty slot or a missing
@@ -7868,15 +7868,15 @@ s32 battle_draw_mon_portrait_alpha(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h
 {
     BattleState* b = &g_battle;
     ArmySlotMonster* m;
-    s32 r;
+    s32 res;
 
     m = b->side[side].monster[mon].slot;
     if (m == NULL) {
         return 0;
     }
-    r = battle_draw_image_u8(1, m->id, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    res = battle_draw_image_u8(1, m->id, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
     ui_draw_frame_alpha(2, (f32) x, (f32) y, (f32) w, (f32) h, alpha);
-    return r;
+    return res;
 }
 
 /* Draws a monster's card portrait in a frame of colour `color` at (x, y, w, h); returns 0 for an empty slot or a
@@ -7885,7 +7885,7 @@ s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXCo
 {
     BattleMonster* bm = &g_battle.side[side].monster[mon];
     ArmySlotMonster* m;
-    s32 r;
+    s32 res;
 
     if (color == NULL) {
         return 0;
@@ -7894,9 +7894,9 @@ s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXCo
     if (m == NULL) {
         return 0;
     }
-    r = battle_draw_image_u8(1, m->id, 0, color->a, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    res = battle_draw_image_u8(1, m->id, 0, color->a, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
     ui_draw_frame(2, color, (f32) x, (f32) y, (f32) w, (f32) h);
-    return r;
+    return res;
 }
 
 /* Draws a bar of width w * scale at (x, y) in `color` (0xRRGGBBAA), bright in the middle and dark at the edges. `dim`
@@ -7906,20 +7906,20 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
     BattleState* b = &g_battle;
     BarPrim prim;
     GXColor col;
-    GXColor c = { 0, 0, 0, 0 };
+    GXColor rgba = { 0, 0, 0, 0 };
     GXColor bright;
     GXColor dark;
     f32 x1;
 
     x1 = (f32) w * scale;
-    c.r = (color >> 24) & 0xFF;
-    c.g = (color >> 16) & 0xFF;
-    c.b = (color >> 8) & 0xFF;
-    c.a = color & 0xFF;
+    rgba.r = (color >> 24) & 0xFF;
+    rgba.g = (color >> 16) & 0xFF;
+    rgba.b = (color >> 8) & 0xFF;
+    rgba.a = color & 0xFF;
     prim.hdr.flags = 0x86;
     prim.hdr.count_m1 = 3;
     prim.hdr.tag = 0x58;
-    col = c;
+    col = rgba;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
 #ifdef TARGET_PC
@@ -7987,12 +7987,12 @@ void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     prim_set_blend_mode(&prim.hdr, mode);
     prim_set_mtx(&prim.hdr, 2);
     {
-        GXColor c = { 0, 0, 0, 0 };
-        c.r = color >> 24;
-        c.g = color >> 16;
-        c.b = color >> 8;
-        c.a = color;
-        prim.color = c;
+        GXColor rgba = { 0, 0, 0, 0 };
+        rgba.r = color >> 24;
+        rgba.g = color >> 16;
+        rgba.b = color >> 8;
+        rgba.a = color;
+        prim.color = rgba;
     }
     if (dim != 0) {
         prim.color.r = (prim.color.r * b->hud_dim) / 128;
@@ -8099,10 +8099,10 @@ s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f
     prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx(&prim.hdr, 2);
     {
-        GXColor c = { 0x80, 0x80, 0x80, 0 };
+        GXColor tinted = { 0x80, 0x80, 0x80, 0 };
 
-        c.a = alpha;
-        prim.color = c;
+        tinted.a = alpha;
+        prim.color = tinted;
     }
     prim.uv0.u = ox / img->width;
     prim.uv0.v = oy / img->height;
@@ -8131,7 +8131,7 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;
     FeatherPrim prim;
-    GXColor c = { 0x80, 0x80, 0x80, 0 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0 };
     f32 k = 0.15f;
     f32 iy0;
     f32 ix1;
@@ -8140,7 +8140,7 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     f32 x1;
     f32 y1;
 
-    c.a = alpha;
+    tinted.a = alpha;
     if (desc == NULL) {
         return 0;
     }
@@ -8187,7 +8187,7 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     iy1 = y1 - h * k;
 
     /* centre: the inner rectangle, opaque */
-    prim.v[0].color = prim.v[1].color = prim.v[2].color = prim.v[3].color = c;
+    prim.v[0].color = prim.v[1].color = prim.v[2].color = prim.v[3].color = tinted;
     prim.v[0].uv.u = k + ox / img->width;
     prim.v[0].uv.v = k + oy / img->height;
     prim.v[1].uv.u = ex / img->width - k;
@@ -8211,8 +8211,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     gfx_draw_prim(&prim.hdr);
 
     /* right edge fades out */
-    prim.v[1].color = prim.v[2].color = c;
-    prim.v[0].color = prim.v[3].color = c;
+    prim.v[1].color = prim.v[2].color = tinted;
+    prim.v[0].color = prim.v[3].color = tinted;
     prim.v[1].color.a = prim.v[2].color.a = 0;
     prim.v[0].uv.u = ex / img->width - k;
     prim.v[0].uv.v = k + oy / img->height;
@@ -8237,8 +8237,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     gfx_draw_prim(&prim.hdr);
 
     /* bottom edge fades out */
-    prim.v[2].color = prim.v[3].color = c;
-    prim.v[0].color = prim.v[1].color = c;
+    prim.v[2].color = prim.v[3].color = tinted;
+    prim.v[0].color = prim.v[1].color = tinted;
     prim.v[2].color.a = prim.v[3].color.a = 0;
     prim.v[0].uv.u = k + ox / img->width;
     prim.v[0].uv.v = ey / img->height - k;
@@ -8263,8 +8263,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     gfx_draw_prim(&prim.hdr);
 
     /* left edge fades out */
-    prim.v[0].color = prim.v[3].color = c;
-    prim.v[1].color = prim.v[2].color = c;
+    prim.v[0].color = prim.v[3].color = tinted;
+    prim.v[1].color = prim.v[2].color = tinted;
     prim.v[0].color.a = prim.v[3].color.a = 0;
     prim.v[0].uv.u = ox / img->width;
     prim.v[0].uv.v = oy / img->height;
@@ -8289,8 +8289,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     gfx_draw_prim(&prim.hdr);
 
     /* top edge fades out */
-    prim.v[0].color = prim.v[1].color = c;
-    prim.v[2].color = prim.v[3].color = c;
+    prim.v[0].color = prim.v[1].color = tinted;
+    prim.v[2].color = prim.v[3].color = tinted;
     prim.v[0].color.a = prim.v[1].color.a = 0;
     prim.v[0].uv.u = ox / img->width;
     prim.v[0].uv.v = oy / img->height;
@@ -8325,7 +8325,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     s32 row;
     ArmySlot* slot;
     BattleMonster* mon;
-    ArmySlot tmp;
+    ArmySlot army;
     s32 px;
     s32 py;
     s32 i;
@@ -8338,33 +8338,33 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     slot = army_slot_get(b->phase_scratch, b->side[b->phase_scratch].army_slot);
     px = -1;
     py = -1;
-    tmp.marshal_def = slot->marshal_def;
-    tmp.marshal_rec = slot->marshal_rec;
-    tmp.marshal = slot->marshal;
-    tmp.id = slot->id;
+    army.marshal_def = slot->marshal_def;
+    army.marshal_rec = slot->marshal_rec;
+    army.marshal = slot->marshal;
+    army.id = slot->id;
     for (i = 0; i < BATTLE_MONSTERS; i++, mon++) {
         if (mon->slot != NULL) {
-            tmp.monster[i] = *mon->slot;
+            army.monster[i] = *mon->slot;
         } else {
-            tmp.monster[i].def = NULL;
-            tmp.monster[i].roster = NULL;
-            game_memset(&tmp.monster[i].stats, 0, sizeof(MonsterStats));
-            tmp.monster[i].id = MONSTER_NONE;
+            army.monster[i].def = NULL;
+            army.monster[i].roster = NULL;
+            game_memset(&army.monster[i].stats, 0, sizeof(MonsterStats));
+            army.monster[i].id = MONSTER_NONE;
         }
     }
 #ifdef TARGET_PC
     if (shown)
 #endif
-    hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->phase_mode, alpha);
-    cmenu_monster_msgs(&tmp.monster[row], b->phase_mode, b->info_row, &px, &py);
+    hud_draw_unit_panel(&army, 0x10, 0x10, row, b->phase_mode, alpha);
+    cmenu_monster_msgs(&army.monster[row], b->phase_mode, b->info_row, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_INFO_DETAIL) {
-        s32 v = b->marker_fade + 0x10;
+        s32 stepped = b->marker_fade + 0x10;
 
-        b->marker_fade = v < 0x80 ? v : 0x80;
+        b->marker_fade = stepped < 0x80 ? stepped : 0x80;
     } else {
-        s32 v = b->marker_fade - 0x10;
+        s32 stepped = b->marker_fade - 0x10;
 
-        b->marker_fade = v > 0 ? v : 0;
+        b->marker_fade = stepped > 0 ? stepped : 0;
     }
     fade_alpha = (b->marker_fade * fade_alpha) / 128;
 #ifdef TARGET_PC
@@ -8903,15 +8903,15 @@ s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, 
     }
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind == BATTLE_POPUP_FREE) {
-            s32 d;
+            s32 steps;
 
             p->shown = 0;
             p->target = target;
-            d = 1;
+            steps = 1;
             if (duration > 1) {
-                d = duration;
+                steps = duration;
             }
-            p->step = (d - 1 + target) / d;
+            p->step = (steps - 1 + target) / steps;
             p->age = 0;
             p->age_max = age_max > 1 ? age_max : 1;
             p->hold = p->hold_initial = hold > 1 ? hold : 1;
@@ -9041,7 +9041,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     s32 sx;
     s32 y;
     s32 left;
-    u8 a;
+    u8 fade;
     s32 len;
 
     GXColor col = { 0x80, 0x80, 0x80, 0x80 };
@@ -9119,18 +9119,18 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         n = (s32) (624.0f - (f32) len);
     }
     y = EFFECT_MIN(EFFECT_MAX(y, 16), 0x1B8);
-    a = GAME_DIV((p->age << 7), p->age_max);
-    if (a >= 0x80) {
-        a = GAME_DIV((p->hold << 7), p->hold_initial);
+    fade = GAME_DIV((p->age << 7), p->age_max);
+    if (fade >= 0x80) {
+        fade = GAME_DIV((p->hold << 7), p->hold_initial);
     }
-    col.a = a;
+    col.a = fade;
     switch (p->kind) {
     case 1:
-        ui_draw_icon_alpha(0x37, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        ui_draw_icon_alpha(0x37, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, fade);
         col.r = col.g = 0x60;
         break;
     case 2:
-        ui_draw_icon_alpha(0x3C, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        ui_draw_icon_alpha(0x3C, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, fade);
         break;
     case 5: {
         s32 x2;
@@ -9158,7 +9158,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x30;
         }
-        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, fade);
         col.g = 0;
         break;
     }
@@ -9168,7 +9168,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x31;
         }
-        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, fade);
         col.b = 0;
         break;
     }
@@ -9178,7 +9178,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x32;
         }
-        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, fade);
         col.r = col.b = 0x60;
         break;
     }
@@ -9188,7 +9188,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x33;
         }
-        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, fade);
         col.r = col.g = col.b = 0x20;
         break;
     }
@@ -9336,14 +9336,14 @@ f32 effect_dead_neg_one(f32 x)
 /* Writes the front point of the first monster of `mask`, facing back along look_dir, to *out. */
 s32 battle_model_front_point(s32 mask, Vec* out)
 {
-    Vec v;
+    Vec rot;
     s32 side;
     s32 mon;
 
-    math_dir_to_euler(&g_battle.look_dir, &v);
-    v.y += 3.1415927f;
+    math_dir_to_euler(&g_battle.look_dir, &rot);
+    rot.y += 3.1415927f;
     if (battle_mask_pop(&mask, &side, &mon) != 0) {
-        return battle_mon_edge_point(side, mon, &v, out);
+        return battle_mon_edge_point(side, mon, &rot, out);
     }
     return 1;
 }
@@ -9363,7 +9363,7 @@ s32 battle_model_center(s32 mask, Vec* out)
 /* Writes the average model centre of the monsters of `mask` to *out; returns 0 if none has one. */
 s32 battle_mask_center(s32 mask, Vec* out)
 {
-    Vec v;
+    Vec center;
     s32 side;
     s32 mon;
     s32 n = 0;
@@ -9373,11 +9373,11 @@ s32 battle_mask_center(s32 mask, Vec* out)
     }
     out->x = out->y = out->z = 0.0f;
     while (battle_mask_pop(&mask, &side, &mon) != 0) {
-        if (model_get_center(battle_mon_model_slot(side, mon), &v) != 0) {
+        if (model_get_center(battle_mon_model_slot(side, mon), &center) != 0) {
             n++;
-            out->x += v.x;
-            out->y += v.y;
-            out->z += v.z;
+            out->x += center.x;
+            out->y += center.y;
+            out->z += center.z;
         }
     }
     if (n == 0) {
