@@ -60,9 +60,9 @@ void title_enter(int arg)
             u8* src = game_get_backup_block(&size);
             mem_copy_words(src, title_game_backup, size >> 2);
         }
-        s->alpha[0xF] = 0x80;
+        s->alpha[TITLE_ALPHA_BLACK] = 0x80;
         s->models_on = 0;
-        s->alpha[0x10] = 0;
+        s->alpha[TITLE_ALPHA_WHITE] = 0;
         s->camera_on = 0;
         snd_play(BGM_TITLE);
     }
@@ -169,14 +169,14 @@ void title_update(void)
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
         movie_update();
         if (s->movie_stopping) {
-            u8 fade_level = s->alpha[0xF];
+            u8 fade_level = s->alpha[TITLE_ALPHA_BLACK];
             int done = 1;
 
             if (fade_level < 0x80) {
                 int stepped = fade_level + 0x10;
                 int level = stepped < 0x80 ? stepped : 0x80;
 
-                s->alpha[0xF] = level;
+                s->alpha[TITLE_ALPHA_BLACK] = level;
                 movie_set_volume(0, 127.0f * (1.0f - (f32) (u8) level / 128.0f));
                 done = 0;
             }
@@ -191,7 +191,7 @@ void title_update(void)
         } else if (s->movie_fullscreen) {
             if (movie_get_cur_frame() >= 0xF0 && (trig & PAD_BUTTON_START)) {
                 snd_play(BGM_TITLE);
-                s->timer = 0xE6;
+                s->timer = TITLE_LOGO_SKIP_TIME;
                 if (s->state < TITLE_LOGO) {
                     s->state = TITLE_LOGO;
                 }
@@ -201,9 +201,9 @@ void title_update(void)
         }
     }
     /* START during the logo jumps to the end of the logo animation. */
-    if (s->state >= TITLE_FADE_IN && s->state <= TITLE_LOGO && (trig & PAD_BUTTON_START) && s->timer < 0xE6) {
+    if (s->state >= TITLE_FADE_IN && s->state <= TITLE_LOGO && (trig & PAD_BUTTON_START) && s->timer < TITLE_LOGO_SKIP_TIME) {
         snd_play(BGM_TITLE);
-        s->timer = 0xE6;
+        s->timer = TITLE_LOGO_SKIP_TIME;
         s->state = TITLE_LOGO;
     }
     if (s->state >= TITLE_FADE_IN) {
@@ -228,13 +228,13 @@ void title_update(void)
         break;
     case TITLE_FADE_IN: {
         /* Fade the models in. */
-        u8 level = s->alpha[0xF];
+        u8 level = s->alpha[TITLE_ALPHA_BLACK];
         int done = 1;
 
         if (level != 0) {
             int stepped = level - 0x10;
 
-            s->alpha[0xF] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_BLACK] = stepped > 0 ? stepped : 0;
             done = 0;
         }
         if (!done) {
@@ -246,10 +246,10 @@ void title_update(void)
     case TITLE_LOGO: {
         /* The logo animation. */
         static const TitleKey keys[15] = {
-            { 0x00, 0x1E, 0x00, 0x80, 2 }, { 0x1E, 0x64, 0x80, 0x00, 2 }, { 0x14, 0x3C, 0x00, 0x80, 0 }, { 0x64, 0x82, 0x00, 0x80, 3 },
-            { 0x78, 0x96, 0x00, 0x80, 4 }, { 0x82, 0x92, 0x00, 0x80, 5 }, { 0x93, 0x94, 0x78, 0x80, 5 }, { 0x92, 0xA6, 0x00, 0x80, 6 },
+            { 0x00, 0x1E, 0x00, 0x80, 2 }, { 0x1E, 0x64, 0x80, 0x00, 2 }, { 0x14, 0x3C, 0x00, 0x80, TITLE_ALPHA_FADE_IN }, { 0x64, 0x82, 0x00, 0x80, 3 },
+            { 0x78, 0x96, 0x00, 0x80, 4 }, { 0x82, 0x92, 0x00, 0x80, TITLE_ALPHA_ZOOM }, { 0x93, 0x94, 0x78, 0x80, TITLE_ALPHA_ZOOM }, { 0x92, 0xA6, 0x00, 0x80, 6 },
             { 0x8C, 0x9E, 0x00, 0x80, 7 }, { 0xB2, 0xC8, 0x80, 0x00, 7 }, { 0xC8, 0xE6, 0x00, 0x80, 8 }, { 0xE6, 0x104, 0x00, 0x80, 9 },
-            { 0xE6, 0x104, 0x00, 0x80, 10 }, { 0x122, 0x140, 0x80, 0x20, 10 }, { 0x140, 0x15E, 0x20, 0x80, 10 },
+            { 0xE6, 0x104, 0x00, 0x80, TITLE_ALPHA_PRESS_START }, { 0x122, 0x140, 0x80, 0x20, TITLE_ALPHA_PRESS_START }, { 0x140, 0x15E, 0x20, 0x80, TITLE_ALPHA_PRESS_START },
         };
         int i;
         u8 level;
@@ -261,11 +261,11 @@ void title_update(void)
                 s->alpha[keys[i].index] = keys[i].to;
             }
         }
-        level = s->alpha[0xF];
+        level = s->alpha[TITLE_ALPHA_BLACK];
         if (level != 0) {
             int stepped = level - 0x10;
 
-            s->alpha[0xF] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_BLACK] = stepped > 0 ? stepped : 0;
             break;
         }
         if (s->alpha[8] >= 0x80) {
@@ -281,16 +281,16 @@ void title_update(void)
             }
         }
         s->timer = s->timer + 1;
-        if (s->timer >= 0x15E) {
+        if (s->timer >= TITLE_LOGO_END_TIME) {
             s->loops = s->loops + 1;
-            if (s->loops >= 0xF) {
+            if (s->loops >= TITLE_ATTRACT_LOOPS) {
                 snd_play(BGM_FADE_TRACK_ATTRACT);
                 s->state = TITLE_DEMO;
                 break;
             }
-            s->timer = 0x122;
+            s->timer = TITLE_LOGO_LOOP_TIME;
         }
-        if (s->timer >= 0x104 && (trig & PAD_BUTTON_START)) {
+        if (s->timer >= TITLE_MENU_TIME && (trig & PAD_BUTTON_START)) {
             s->state = TITLE_MENU;
             snd_play(SE_SET);
         }
@@ -310,29 +310,29 @@ void title_update(void)
                 s->alpha[i] = stepped > 0 ? stepped : 0;
             }
         }
-        if (s->alpha[0] < 0x80) {
-            int stepped = s->alpha[0] + 8;
+        if (s->alpha[TITLE_ALPHA_FADE_IN] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_FADE_IN] + 8;
 
-            s->alpha[0] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_FADE_IN] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xB] < 0x80) {
-            int stepped = s->alpha[0xB] + 8;
+        if (s->alpha[TITLE_ALPHA_MENU] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_MENU] + 8;
 
-            s->alpha[0xB] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_MENU] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xC] != 0) {
-            int stepped = s->alpha[0xC] - 8;
+        if (s->alpha[TITLE_ALPHA_SUBMENU] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_SUBMENU] - 8;
 
             done = 0;
-            s->alpha[0xC] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_SUBMENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xD] != 0) {
-            int stepped = s->alpha[0xD] - 8;
+        if (s->alpha[TITLE_ALPHA_PICK] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_PICK] - 8;
 
             done = 0;
-            s->alpha[0xD] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_PICK] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_A) {
@@ -367,29 +367,29 @@ void title_update(void)
         /* Second level of NEW GAME. */
         int done = 1;
 
-        if (s->alpha[0xB] != 0) {
-            int stepped = s->alpha[0xB] - 8;
+        if (s->alpha[TITLE_ALPHA_MENU] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_MENU] - 8;
 
             done = 0;
-            s->alpha[0xB] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_MENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xC] < 0x80) {
-            int stepped = s->alpha[0xC] + 8;
+        if (s->alpha[TITLE_ALPHA_SUBMENU] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_SUBMENU] + 8;
 
-            s->alpha[0xC] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_SUBMENU] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xD] != 0) {
-            int stepped = s->alpha[0xD] - 8;
+        if (s->alpha[TITLE_ALPHA_PICK] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_PICK] - 8;
 
             done = 0;
-            s->alpha[0xD] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_PICK] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xE] != 0) {
-            int stepped = s->alpha[0xE] - 8;
+        if (s->alpha[TITLE_ALPHA_LIST] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_LIST] - 8;
 
             done = 0;
-            s->alpha[0xE] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_LIST] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -446,29 +446,29 @@ void title_update(void)
         /* Second level of CONTINUE. */
         int done = 1;
 
-        if (s->alpha[0xB] != 0) {
-            int stepped = s->alpha[0xB] - 8;
+        if (s->alpha[TITLE_ALPHA_MENU] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_MENU] - 8;
 
             done = 0;
-            s->alpha[0xB] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_MENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xC] < 0x80) {
-            int stepped = s->alpha[0xC] + 8;
+        if (s->alpha[TITLE_ALPHA_SUBMENU] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_SUBMENU] + 8;
 
-            s->alpha[0xC] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_SUBMENU] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xD] != 0) {
-            int stepped = s->alpha[0xD] - 8;
+        if (s->alpha[TITLE_ALPHA_PICK] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_PICK] - 8;
 
             done = 0;
-            s->alpha[0xD] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_PICK] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xE] != 0) {
-            int stepped = s->alpha[0xE] - 8;
+        if (s->alpha[TITLE_ALPHA_LIST] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_LIST] - 8;
 
             done = 0;
-            s->alpha[0xE] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_LIST] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -529,22 +529,22 @@ void title_update(void)
         /* Story and difficulty list. */
         int done = 1;
 
-        if (s->alpha[0xC] != 0) {
-            int stepped = s->alpha[0xC] - 8;
+        if (s->alpha[TITLE_ALPHA_SUBMENU] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_SUBMENU] - 8;
 
             done = 0;
-            s->alpha[0xC] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_SUBMENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xD] != 0) {
-            int stepped = s->alpha[0xD] - 8;
+        if (s->alpha[TITLE_ALPHA_PICK] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_PICK] - 8;
 
             done = 0;
-            s->alpha[0xD] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_PICK] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xE] < 0x80) {
-            int stepped = s->alpha[0xE] + 8;
+        if (s->alpha[TITLE_ALPHA_LIST] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_LIST] + 8;
 
-            s->alpha[0xE] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_LIST] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (done) {
@@ -572,30 +572,30 @@ void title_update(void)
         int stepped;
         int done = 1;
 
-        if (s->alpha[0xF] != 0) {
-            stepped = s->alpha[0xF] - 0x10;
+        if (s->alpha[TITLE_ALPHA_BLACK] != 0) {
+            stepped = s->alpha[TITLE_ALPHA_BLACK] - 0x10;
             done = 0;
-            s->alpha[0xF] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_BLACK] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xB] != 0) {
-            stepped = s->alpha[0xB] - 8;
+        if (s->alpha[TITLE_ALPHA_MENU] != 0) {
+            stepped = s->alpha[TITLE_ALPHA_MENU] - 8;
             done = 0;
-            s->alpha[0xB] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_MENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xC] != 0) {
-            stepped = s->alpha[0xC] - 8;
+        if (s->alpha[TITLE_ALPHA_SUBMENU] != 0) {
+            stepped = s->alpha[TITLE_ALPHA_SUBMENU] - 8;
             done = 0;
-            s->alpha[0xC] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_SUBMENU] = stepped > 0 ? stepped : 0;
         }
-        if (s->alpha[0xD] < 0x80) {
-            stepped = s->alpha[0xD] + 8;
-            s->alpha[0xD] = stepped < 0x80 ? stepped : 0x80;
+        if (s->alpha[TITLE_ALPHA_PICK] < 0x80) {
+            stepped = s->alpha[TITLE_ALPHA_PICK] + 8;
+            s->alpha[TITLE_ALPHA_PICK] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xE] != 0) {
-            stepped = s->alpha[0xE] - 8;
+        if (s->alpha[TITLE_ALPHA_LIST] != 0) {
+            stepped = s->alpha[TITLE_ALPHA_LIST] - 8;
             done = 0;
-            s->alpha[0xE] = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_LIST] = stepped > 0 ? stepped : 0;
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
@@ -652,21 +652,21 @@ void title_update(void)
         /* Picked: fade out the screen and the models not picked. */
         int done = 1;
 
-        if (s->alpha[1] < 0x80) {
-            int stepped = s->alpha[1] + 8;
+        if (s->alpha[TITLE_ALPHA_BACKDROP] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_BACKDROP] + 8;
 
-            s->alpha[1] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_BACKDROP] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
-        if (s->alpha[0xD] != 0) {
-            int stepped = s->alpha[0xD] - 8;
+        if (s->alpha[TITLE_ALPHA_PICK] != 0) {
+            int stepped = s->alpha[TITLE_ALPHA_PICK] - 8;
             u8 level;
             GXColor color;
             f32 off;
             int j;
 
             color.a = 0x80;
-            s->alpha[0xD] = level = stepped > 0 ? stepped : 0;
+            s->alpha[TITLE_ALPHA_PICK] = level = stepped > 0 ? stepped : 0;
             color.b = level;
             color.g = level;
             color.r = level;
@@ -730,10 +730,10 @@ void title_update(void)
     case TITLE_GO_FADE: {
         int done = 1;
 
-        if (s->alpha[0x10] < 0xFF) {
-            int stepped = s->alpha[0x10] + 0x10;
+        if (s->alpha[TITLE_ALPHA_WHITE] < 0xFF) {
+            int stepped = s->alpha[TITLE_ALPHA_WHITE] + 0x10;
 
-            s->alpha[0x10] = stepped < 0xFF ? stepped : 0xFF;
+            s->alpha[TITLE_ALPHA_WHITE] = stepped < 0xFF ? stepped : 0xFF;
             done = 0;
         }
         if (done) {
@@ -796,10 +796,10 @@ void title_update(void)
         /* Attract mode: fade out, then start a random CPU against CPU demo battle, or come back from it. */
         int done = 1;
 
-        if (s->alpha[0xF] < 0x80) {
-            int stepped = s->alpha[0xF] + 8;
+        if (s->alpha[TITLE_ALPHA_BLACK] < 0x80) {
+            int stepped = s->alpha[TITLE_ALPHA_BLACK] + 8;
 
-            s->alpha[0xF] = stepped < 0x80 ? stepped : 0x80;
+            s->alpha[TITLE_ALPHA_BLACK] = stepped < 0x80 ? stepped : 0x80;
             done = 0;
         }
         if (done) {
@@ -893,8 +893,8 @@ void title_draw_hud(void)
 
     s = &title_state;
     /* Fade from black. */
-    if (s->alpha[0] < 0x80) {
-        u8 alpha = 0x80 - s->alpha[0];
+    if (s->alpha[TITLE_ALPHA_FADE_IN] < 0x80) {
+        u8 alpha = 0x80 - s->alpha[TITLE_ALPHA_FADE_IN];
         title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
     }
     /* The attract movie. */
@@ -943,7 +943,7 @@ void title_draw_hud(void)
                 s->movie_playing = 0;
             }
         }
-        alpha = s->alpha[0xF];
+        alpha = s->alpha[TITLE_ALPHA_BLACK];
         if (alpha != 0) {
             title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
         }
@@ -953,8 +953,8 @@ void title_draw_hud(void)
     }
     /* Background and logo layers. */
     {
-        if (s->alpha[1] < 0x80) {
-            u8 shade = 0x80 - s->alpha[1];
+        if (s->alpha[TITLE_ALPHA_BACKDROP] < 0x80) {
+            u8 shade = 0x80 - s->alpha[TITLE_ALPHA_BACKDROP];
             GameBlend blend = { 1, 2, 5, 0 };
 
             title_draw_image(0, blend, (shade << 24) | (shade << 16) | (shade << 8) | shade, 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
@@ -990,7 +990,7 @@ void title_draw_hud(void)
         }
     }
     {
-        u8 alpha = s->alpha[5];
+        u8 alpha = s->alpha[TITLE_ALPHA_ZOOM];
 
         if (alpha != 0) {
             f32 val = (f32) alpha;
@@ -1035,12 +1035,12 @@ void title_draw_hud(void)
         }
     }
     /* The press-start message. */
-    if (s->alpha[0xA] != 0) {
-        title_draw_msg_shadow(0x15, s->alpha[0xA] | 0x80606000, 320.0f, 380.0f);
+    if (s->alpha[TITLE_ALPHA_PRESS_START] != 0) {
+        title_draw_msg_shadow(0x15, s->alpha[TITLE_ALPHA_PRESS_START] | 0x80606000, 320.0f, 380.0f);
     }
     /* Main menu. */
     {
-        u8 alpha = s->alpha[0xB];
+        u8 alpha = s->alpha[TITLE_ALPHA_MENU];
 
         if (alpha != 0) {
             f32 sn = 1.0f - math_sin((alpha << 14) / 128);
@@ -1062,7 +1062,7 @@ void title_draw_hud(void)
     }
     /* Model selection screen. */
     {
-        u8 alpha = s->alpha[0xD];
+        u8 alpha = s->alpha[TITLE_ALPHA_PICK];
 
         if (alpha != 0) {
             int msg = (s->sel[1] == 0) + 0x1A;
@@ -1110,7 +1110,7 @@ void title_draw_hud(void)
     }
     /* Second-level menu. */
     {
-        u8 alpha = s->alpha[0xC];
+        u8 alpha = s->alpha[TITLE_ALPHA_SUBMENU];
 
         if (alpha != 0) {
             f32 sn = 1.0f - math_sin((alpha << 14) / 128);
@@ -1131,7 +1131,7 @@ void title_draw_hud(void)
     }
     /* Story and difficulty list. */
     {
-        u8 alpha = s->alpha[0xE];
+        u8 alpha = s->alpha[TITLE_ALPHA_LIST];
 
         if (alpha != 0) {
             f32 sn = 1.0f - math_sin((alpha << 14) / 128);
@@ -1155,14 +1155,14 @@ void title_draw_hud(void)
     }
     /* Black and white full-screen fades. */
     {
-        u8 alpha = s->alpha[0xF];
+        u8 alpha = s->alpha[TITLE_ALPHA_BLACK];
 
         if (alpha != 0) {
             title_fill_rect(game_blend_get(0), alpha, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
     {
-        u8 alpha = s->alpha[0x10];
+        u8 alpha = s->alpha[TITLE_ALPHA_WHITE];
 
         if (alpha != 0) {
             title_fill_rect(game_blend_get(1), alpha | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);

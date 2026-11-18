@@ -65,6 +65,24 @@ typedef struct TitleKey {
 
 /* Number of alpha levels in TitleState.alpha. */
 #define TITLE_ALPHA_COUNT 0x11
+/* TitleState.alpha[] entries with one job (2-4 and 6-9 are the logo layers the keyframes drive). */
+#define TITLE_ALPHA_FADE_IN 0     /* fade from black: 0 black, 0x80 fully in */
+#define TITLE_ALPHA_BACKDROP 1    /* the backdrop shows darkened by 0x80 - level */
+#define TITLE_ALPHA_ZOOM 5        /* the zooming logo layers */
+#define TITLE_ALPHA_PRESS_START 0xA
+#define TITLE_ALPHA_MENU 0xB      /* main menu, slides in from the sides */
+#define TITLE_ALPHA_SUBMENU 0xC   /* second-level menu */
+#define TITLE_ALPHA_PICK 0xD      /* hero select with the three models */
+#define TITLE_ALPHA_LIST 0xE      /* story / difficulty list */
+#define TITLE_ALPHA_BLACK 0xF     /* black overlay (movie and scene fades) */
+#define TITLE_ALPHA_WHITE 0x10    /* white overlay */
+
+/* Frames of the logo animation (TitleState.timer). */
+#define TITLE_LOGO_SKIP_TIME 0xE6 /* START during the logo jumps here (the last layers start fading in) */
+#define TITLE_MENU_TIME 0x104     /* from here START opens the main menu */
+#define TITLE_LOGO_LOOP_TIME 0x122 /* the animation loops back to this frame */
+#define TITLE_LOGO_END_TIME 0x15E
+#define TITLE_ATTRACT_LOOPS 15    /* logo loops before the attract mode */
 
 /*
  * The state of the title menu, 0x2C bytes (0x801D108C). alpha[] is the fade level
