@@ -131,6 +131,9 @@ typedef struct GfxPrim {
 #define GFX_PRIM_TRI_FAN 5
 #define GFX_PRIM_QUADS 6
 #define GFX_PRIM_RECT 7          /* axis-aligned rectangle given by two corners */
+#define GFX_PRIM_GROUP 0xA       /* group header (gfx_group_begin_at) */
+#define GFX_PRIM_EMPTY 0xF       /* empty or invalid prim */
+#define GFX_PRIM_TYPE_MASK 0xF
 #define GFX_PRIM_VTX_COLOR 0x80  /* one colour per vertex (otherwise one colour for the prim) */
 #define GFX_PRIM_TEXTURED 0x800  /* texture coordinates and a GfxPrimTex block */
 #define GFX_PRIM_BLEND 0x1000    /* a blend mode is set (prim_set_blend) */

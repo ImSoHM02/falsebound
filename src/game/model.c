@@ -3477,14 +3477,14 @@ void model_pobj_save_cull(s32 index, HSD_PObj* pobj)
         return;
     }
     if (pobj->flags & 1) {
-        pobj->flags |= 0x4000;
+        pobj->flags |= POBJ_CULLFRONT;
     } else {
-        pobj->flags &= ~0x4000;
+        pobj->flags &= ~POBJ_CULLFRONT;
     }
     if (pobj->flags & 2) {
-        pobj->flags |= 0x8000;
+        pobj->flags |= POBJ_CULLBACK;
     } else {
-        pobj->flags &= ~0x8000;
+        pobj->flags &= ~POBJ_CULLBACK;
     }
 }
 

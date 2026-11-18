@@ -347,13 +347,13 @@ s32 prim_set_layers(GfxPrim* prim, s32 n)
 {
     u32 flags = prim->flags;
 
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
-    if (!(flags & 0x800)) {
+    if (!(flags & GFX_PRIM_TEXTURED)) {
         return 0;
     }
-    if (!(flags & 0x8000)) {
+    if (!(flags & GFX_PRIM_TEX_LAYERS)) {
         return 0;
     }
     if (n < 0 || n >= 3) {
@@ -372,9 +372,9 @@ s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, 
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
     u8* q;
-    tm = flags & 0x800;
+    tm = flags & GFX_PRIM_TEXTURED;
     q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 2;
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
     if (!tm) {
@@ -394,8 +394,8 @@ s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, 
     *(GameTexBuf**)(q + 2) = tex;
 #endif
     prim->flags &= ~0x2700;
-    prim->flags |= (mode << 8) | 0x2000;
-    if (flags & 0x8000) {
+    prim->flags |= (mode << 8) | GFX_PRIM_TEX_BOUND;
+    if (flags & GFX_PRIM_TEX_LAYERS) {
         prim->tex_layers = 0;
     }
     return 1;
@@ -410,9 +410,9 @@ s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
     u8* q;
-    tm = flags & 0x800;
+    tm = flags & GFX_PRIM_TEXTURED;
     q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 4;
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
     if (!tm) {
@@ -429,7 +429,7 @@ s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
 #endif
     prim->flags &= ~0x2700;
     prim->flags |= mode << 8;
-    if (flags & 0x8000) {
+    if (flags & GFX_PRIM_TEX_LAYERS) {
         prim->tex_layers = 0;
     }
     return 1;
@@ -450,10 +450,10 @@ s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
     size = (hc ? count : 1) * 4 + count * 12;
     if (count < 1 || count > 4) GX_DPRINT(("prim_set_blend: bad vertex count %d\n", count));
     off = size + tex_count * 8;
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
-    prim->flags |= 0x1000;
+    prim->flags |= GFX_PRIM_BLEND;
     *(GameBlend*)(data + off) = *blend;
     return 1;
 }
@@ -462,7 +462,7 @@ s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
 s32 prim_set_blend_mode(GfxPrim* prim, s32 mode)
 {
     if (mode == 4) {
-        prim->flags &= ~0x1000;
+        prim->flags &= ~GFX_PRIM_BLEND;
         return 1;
     } else {
         GameBlend blend = game_blend_get(mode);
@@ -475,7 +475,7 @@ s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
 {
     u32 flags = prim->flags;
 
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
     if (mtx < 0 || mtx >= 8) {
@@ -489,7 +489,7 @@ s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
 /* Sets flag bits of a prim; a negative value clears the bits 0xF7000. */
 s32 prim_set_flag_bits(GfxPrim* prim, s32 bits)
 {
-    if ((prim->flags & 0xF) == 0xF) {
+    if ((prim->flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return 0;
     }
     if (bits < 0) {
@@ -946,7 +946,7 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         *(GfxPrim**)((u8*)ot->buckets + off) = prim;
 #endif
     }
-    empty->flags = 0xF;
+    empty->flags = GFX_PRIM_EMPTY;
     empty->tag = 0;
     empty->count_m1 = 0;
     empty->tex_layers = 0;
@@ -973,7 +973,7 @@ u8* gfx_group_begin_at(u8* cursor)
     if (cursor + 0x20 > game_arena_base + 0xC0000) {
         return cursor;
     }
-    p->flags = 0xF;
+    p->flags = GFX_PRIM_EMPTY;
     p->tag = 0;
     p->count_m1 = 0;
     p->tex_layers = 0;
@@ -983,7 +983,7 @@ u8* gfx_group_begin_at(u8* cursor)
 #else
     p->next = NULL;
 #endif
-    p->flags = 0xA;
+    p->flags = GFX_PRIM_GROUP;
     return GFX_PRIM_DATA(p);
 }
 
@@ -1010,7 +1010,7 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         size = sizeof(GfxCmd);
     }
 #endif
-    if ((flags & 0xF) == 0xF) {
+    if ((flags & GFX_PRIM_TYPE_MASK) == GFX_PRIM_EMPTY) {
         return cursor;
     }
     if (cursor + size > game_arena_base + 0xC0000) {
@@ -1026,7 +1026,7 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         s32 n = 1 << ot->shift;
         u32 off;
 
-        if (flags & 0x20000) {
+        if (flags & GFX_PRIM_OVERLAY) {
             if (prio == 0xFFFFFFFF) {
                 prio = n - 1;
             } else {
@@ -1093,7 +1093,7 @@ void gfx_draw_prim(GfxPrim* prim)
     u32 flags;
 
     flags = prim->flags;
-    type = flags & 0xF;
+    type = flags & GFX_PRIM_TYPE_MASK;
     count = prim->count_m1 + 1;
     hc = (flags >> 7) & 1;
     tm = (flags >> 11) & 1;
@@ -1103,7 +1103,7 @@ void gfx_draw_prim(GfxPrim* prim)
     col = NULL;
     uv = NULL;
     if (type != 0xF) {
-        if (flags & 0x4000) {
+        if (flags & GFX_PRIM_EFB_COPY) {
             tex_slot_capture(3, 0, 1);
         }
         if (hc) {
@@ -1113,7 +1113,7 @@ void gfx_draw_prim(GfxPrim* prim)
             gxcache_chan_mat_color((GXColor*)data);
         }
         gxcache_current_mtx((flags >> 4) & 7);
-        gxcache_z_mode(((flags & 0x40000) ? 2 : 0) | ((flags >> 16) & 1));
+        gxcache_z_mode(((flags & GFX_PRIM_Z_ALWAYS) ? 2 : 0) | ((flags >> 16) & 1));
         if (tm) {
             int tidx;
             int i;
@@ -1138,7 +1138,7 @@ void gfx_draw_prim(GfxPrim* prim)
             tex = *(GameTexBuf**)p;
             img = tex->image;
 #endif
-            if (!(flags & 0x2000)) {
+            if (!(flags & GFX_PRIM_TEX_BOUND)) {
                 nib = NULL;
             }
             if (img->format & 0x10) {
@@ -1186,7 +1186,7 @@ void gfx_draw_prim(GfxPrim* prim)
             gxcache_tev_stage(0, (GameTevIn*)&s_tev_stage_inputs[4]);
             gxcache_tev_order(0, 0xFF, 0xFF);
         }
-        if (flags & 0x1000) {
+        if (flags & GFX_PRIM_BLEND) {
             u32 cb = tm ? count : 0;
             u32 ca = hc ? count : 1;
 
@@ -1450,11 +1450,11 @@ void gfx_replay_node(GfxPrim* node)
     GfxState* st = &g_gfx_state;
     GfxCmd* cmd;
 
-    switch (node->flags & 0xF) {
-    case 0xA: {
+    switch (node->flags & GFX_PRIM_TYPE_MASK) {
+    case GFX_PRIM_GROUP: {
         GfxPrim* p = (GfxPrim*)GFX_PRIM_DATA(node);
 
-        while (p->flags != 0xF) {
+        while (p->flags != GFX_PRIM_EMPTY) {
             gfx_replay_node(p);
             p = (GfxPrim*)((u8*)p + p->tag);
         }
@@ -1534,7 +1534,7 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
     entry = (u8*)table + ((n - 1) << 3);
     while (--n != 0) {
         p = (GfxPrim*)entry;
-        p->flags = 0xF;
+        p->flags = GFX_PRIM_EMPTY;
         p->tag = 0;
         p->count_m1 = 0;
         p->tex_layers = 0;
@@ -1547,7 +1547,7 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
         entry -= 8;
     }
     p = (GfxPrim*)entry;
-    p->flags = 0xF;
+    p->flags = GFX_PRIM_EMPTY;
     p->tag = 0;
     p->count_m1 = 0;
     p->tex_layers = 0;
