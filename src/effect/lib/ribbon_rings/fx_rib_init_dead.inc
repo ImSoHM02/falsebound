@@ -1,4 +1,4 @@
-/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_rib_init_dead). */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/effect-notes.md section 10, fx_rib_init_dead). */
 static void fx_rib_init_dead(f32* k)
 {
     k[0] = 24.0f;

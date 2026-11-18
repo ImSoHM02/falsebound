@@ -1,4 +1,4 @@
-/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_gr45_init_dead). */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/effect-notes.md section 10, fx_gr45_init_dead). */
 static void fx_gr45_init_dead(f32* k)
 {
     k[0] = 20.0f;

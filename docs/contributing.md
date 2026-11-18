@@ -13,7 +13,7 @@ to it.
 
 ## Matching rules
 
-- Read `docs/matching-notes.md` (a short digest) before matching work. The full per-unit lessons are in `docs/matching-log.md`.
+- Read `docs/matching-notes.md` before matching work (`docs/effect-notes.md` too for the effect modules).
 - Matched code requires objdiff 100% plus correct relocations: calls point at the right function by name and address. The objdiff
   percentage alone is not trusted.
 - No inline asm and no `#pragma` hacks to force a match of compiled C. Exception: functions that were hand-written assembly in the original
@@ -39,7 +39,7 @@ to it.
 - `docs/game-engine.md` is the one place that explains how the game works (engine layers, systems, data, file formats, the sound driver,
   the original's own quirks and bugs, compiler facts that shape the code). Anything new about the game goes there in the same change.
 - Comments: source comments describe the game and the code. How a function was matched (lane ids, tools, compiler, register and instruction
-  commentary, dates, confidence ratings) goes to `docs/hard-functions.md` or `docs/matching-log.md`. How a unit is built (sections and
+  commentary, dates, confidence ratings) goes to `docs/hard-functions.md` or `docs/matching-notes.md`. How a unit is built (sections and
   the literal pool, inline modes, why the source is in descending address order, float-first views) goes to `docs/matching-notes.md`
   section 10; the source keeps at most a one-line pointer such as "The functions are defined in descending address order
   (docs/matching-notes.md, "game/hub.c")." Placeholders for stripped functions say only what remains of them. No progress talk

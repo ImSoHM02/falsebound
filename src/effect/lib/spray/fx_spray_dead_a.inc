@@ -1,4 +1,4 @@
-/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_spray_dead_a). */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/effect-notes.md section 10, fx_spray_dead_a). */
 static void fx_spray_dead_a(f32* k)
 {
     k[0] = 8.0f;
