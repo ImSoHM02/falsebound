@@ -725,7 +725,7 @@ void battle_cam_fit_positions(void)
    for some enemy marshals and in challenge mode. The title demo plays none. */
 void battle_start_music(void)
 {
-    static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
+    static const u16 battle_bgm[3][2] = { { BGM_BATTLE_YUGI_A, BGM_BATTLE_YUGI_B }, { BGM_BATTLE_SETO_A, BGM_BATTLE_SETO_B }, { BGM_BATTLE_JOEY_A, BGM_BATTLE_JOEY_B } };
     BattleState* b = &g_battle;
     ArmySlot* as = army_slot_get(1, b->side[1].army_slot);
     Formation* f = formation_get(1, as->id & 0xF);
@@ -741,14 +741,14 @@ void battle_start_music(void)
                     switch (f->marshal) {
                     case 0x30:
                     case 0x1C:
-                        cue = 0x1032;
+                        cue = BGM_BATTLE_BOSS_2;
                         break;
                     case 0x1D:
-                        cue = 0x1033;
+                        cue = BGM_BATTLE_BOSS_3;
                         break;
                     }
                 } else {
-                    cue = 0x103F;
+                    cue = BGM_BATTLE_CHALLENGE;
                 }
             } else {
                 switch (f->marshal) {
@@ -756,24 +756,24 @@ void battle_start_music(void)
                 case 0x14:
                 case 0x1B:
                 case 0x2F:
-                    cue = 0x1031;
+                    cue = BGM_BATTLE_BOSS_1;
                     break;
                 case 0x1C:
-                    cue = 0x1032;
+                    cue = BGM_BATTLE_BOSS_2;
                     break;
                 case 0x1D:
                 case 0x30:
-                    cue = 0x1033;
+                    cue = BGM_BATTLE_BOSS_3;
                     break;
                 default:
                     if (f->marshal >= 0x38) {
-                        cue = 0x1018;
+                        cue = BGM_BATTLE_NO_MARSHAL;
                     }
                     break;
                 }
             }
         }
-        snd_play(0x1009);
+        snd_play(BGM_MAP_PAUSE);
         snd_play(cue);
     }
 }
@@ -1526,7 +1526,7 @@ void battle_update(void)
                 }
             }
         }
-        snd_play(0x1039);
+        snd_play(BGM_FADE_TRACK_4S);
         b->phase = BATTLE_PHASE_RESULT_POPUPS;
         return;
     /* 0x81: when the popups are done, the jingle for a win, a loss or a result by score. */
@@ -1541,17 +1541,17 @@ void battle_update(void)
             }
 #endif
             if (b->phase_scratch != 0) {
-                snd_play(0x8700);
-                snd_play(0x8701);
-                snd_play(0x103A);
+                snd_play(BGM_RESULT_A);
+                snd_play(BGM_RESULT_B);
+                snd_play(BGM_MAP_RESUME_10S);
             } else if (b->winner == 0) {
-                snd_play(0x8704);
-                snd_play(0x8705);
-                snd_play(0x1041);
+                snd_play(BGM_WIN_A);
+                snd_play(BGM_WIN_B);
+                snd_play(BGM_MAP_RESUME_14S);
             } else {
-                snd_play(0x8702);
-                snd_play(0x8703);
-                snd_play(0x103A);
+                snd_play(BGM_LOSS_A);
+                snd_play(BGM_LOSS_B);
+                snd_play(BGM_MAP_RESUME_10S);
             }
             b->phase = BATTLE_PHASE_RESULT_EXP;
     /* 0x82: fade in side 0's experience windows, then count the experience up and apply the level-ups. */

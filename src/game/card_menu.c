@@ -999,8 +999,8 @@ void cmenu_update(void)
                         challenge_roster_init(cmenu_challenge_levels[dbg_var_get(2)] | 0x80);
                     }
                     if (m->rounds_played >= lim && m->side == battle_get_winner()) {
-                        snd_play(0x8704);
-                        snd_play(0x8705);
+                        snd_play(BGM_WIN_A);
+                        snd_play(BGM_WIN_B);
                         m->hint_view = 1;
                     }
                     cmenu_preselect_units();

@@ -1250,11 +1250,11 @@ void map_update(void)
     ctx = hub_get_script();
     if (map_get_script()->header.day_cues != 0) {
         if (g->hour == 6 && g->minute == 15 && TestBit(g->flags, MAPBIT_NIGHT)) {
-            snd_play(0x100C);
+            snd_play(BGM_MAP_TO_DAY);
             g->flags &= ~MAPFLAG_NIGHT;
         }
         if (g->hour == 18 && g->minute == 45 && !TestBit(g->flags, MAPBIT_NIGHT)) {
-            snd_play(0x100D);
+            snd_play(BGM_MAP_TO_NIGHT);
             g->flags |= MAPFLAG_NIGHT;
         }
     }
@@ -1282,7 +1282,7 @@ void map_update(void)
             ctx->flag[i] = 0;
         }
         g->flags &= ~MAPFLAG_END_MISSION;
-        snd_play(0x1037);
+        snd_play(BGM_FADE_MAP);
         scene_request_pop();
         return;
     }
@@ -1950,12 +1950,12 @@ void map_script_step(void)
                 int i;
                 u16 spent;
 
-                snd_play(0x1037);
+                snd_play(BGM_FADE_MAP);
                 if (!(g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                     && !(g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1U || g->mission == 0xF || g->mission == 0x14))
                     && !(g->story == 2 && g->mission == 9)) {
-                    snd_play(0x8704);
-                    snd_play(0x8705);
+                    snd_play(BGM_WIN_A);
+                    snd_play(BGM_WIN_B);
                 }
                 g->flags |= MAPFLAG_CLEARED;
                 g->popup[0].flags |= 1;
@@ -2805,11 +2805,11 @@ void map_input(void)
         case MAPMODE_PLAY:
             if (g->phase == MAP_PHASE_TOP && hud_konami_step(&g->konami_state) != 0) {
                 if (g->story == 0) {
-                    snd_play(0x9021);
+                    snd_play(SE_VOICE_33);
                 } else if (g->story == 1) {
-                    snd_play(0x902B);
+                    snd_play(SE_VOICE_43);
                 } else if (g->story == 2) {
-                    snd_play(0x903A);
+                    snd_play(SE_VOICE_58);
                 }
                 g->konami_state = 0;
                 g->gold += 0x23D;
@@ -3779,8 +3779,8 @@ void map_input(void)
                     if (!((g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                           || (g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1 || g->mission == 0xF || g->mission == 0x14))
                           || (g->story == 2 && g->mission == 9))) {
-                        snd_fade(0x8704, 0x12C, 0, 0x8000);
-                        snd_fade(0x8705, 0x12C, 0, 0x8000);
+                        snd_fade(BGM_WIN_A, 300, 0, SND_FADE_STOP);
+                        snd_fade(BGM_WIN_B, 300, 0, SND_FADE_STOP);
                     }
                     g->flags |= MAPFLAG_END_MISSION;
                 } else {

@@ -50,7 +50,7 @@ void title_enter(int arg)
             s->state = TITLE_START;
         } else {
             s->state = TITLE_FADE_IN;
-            snd_play(0x1001);
+            snd_play(BGM_TITLE);
         }
         s->scroll_a = -1.0f;
         s->scroll_b = -1.0f;
@@ -64,7 +64,7 @@ void title_enter(int arg)
         s->models_on = 0;
         s->alpha[0x10] = 0;
         s->camera_on = 0;
-        snd_play(0x1001);
+        snd_play(BGM_TITLE);
     }
     if (arg < 2) {
         int movie = 0;
@@ -190,7 +190,7 @@ void title_update(void)
             return;
         } else if (s->movie_fullscreen) {
             if (movie_get_cur_frame() >= 0xF0 && (trig & PAD_BUTTON_START)) {
-                snd_play(0x1001);
+                snd_play(BGM_TITLE);
                 s->timer = 0xE6;
                 if (s->state < TITLE_LOGO) {
                     s->state = TITLE_LOGO;
@@ -202,7 +202,7 @@ void title_update(void)
     }
     /* START during the logo jumps to the end of the logo animation. */
     if (s->state >= TITLE_FADE_IN && s->state <= TITLE_LOGO && (trig & PAD_BUTTON_START) && s->timer < 0xE6) {
-        snd_play(0x1001);
+        snd_play(BGM_TITLE);
         s->timer = 0xE6;
         s->state = TITLE_LOGO;
     }
@@ -212,11 +212,11 @@ void title_update(void)
     switch (s->state) {
     case TITLE_START:
         /* Start the jingle and wait for it. */
-        snd_play(0x103D);
+        snd_play(BGM_TITLE_INTRO);
         s->state = TITLE_WAIT_JINGLE;
         /* fallthrough */
     case TITLE_WAIT_JINGLE:
-        if (snd_is_done(0x103D) != 0) {
+        if (snd_is_done(BGM_TITLE_INTRO) != 0) {
             if (title_movie_ready != 0 && movie_open(0, 0) != 0) {
                 title_demo_running = 0;
                 s->movie_fullscreen = 1;
@@ -284,7 +284,7 @@ void title_update(void)
         if (s->timer >= 0x15E) {
             s->loops = s->loops + 1;
             if (s->loops >= 0xF) {
-                snd_play(0x103E);
+                snd_play(BGM_FADE_TRACK_ATTRACT);
                 s->state = TITLE_DEMO;
                 break;
             }
@@ -757,13 +757,13 @@ void title_update(void)
         }
         start_unit_give(0);
         scene_request_replace(5, 0);
-        snd_play(0x1036);
+        snd_play(BGM_FADE_TRACK);
         break;
     case TITLE_NO_SAVE:
         /* Continue a loaded game at the hub, or go back to the pick when it cannot be set up. */
         if (mission_setup_player() != 0) {
             scene_request_replace(5, 0);
-            snd_play(0x1036);
+            snd_play(BGM_FADE_TRACK);
         } else {
             s->sel[1] = 0;
             s->sel[2] = game_get_story();
@@ -926,7 +926,7 @@ void title_draw_hud(void)
                     dbg_overlay_set(lvl - 1);
                 }
                 if (val >= 0x2E5) {
-                    snd_play(0x1001);
+                    snd_play(BGM_TITLE);
                 }
                 if (val >= 0x2FD) {
                     s->movie_fullscreen = 0;
@@ -937,7 +937,7 @@ void title_draw_hud(void)
                 }
             }
             if (val >= total) {
-                snd_play(0x1001);
+                snd_play(BGM_TITLE);
                 movie_stop();
                 s->movie_fullscreen = 0;
                 s->movie_playing = 0;

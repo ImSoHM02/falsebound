@@ -97,7 +97,7 @@ void hub_enter(s32 arg)
         h->fade.alpha = 0x80;
         h->fade.step = 0x10;
     } else {
-        snd_play(0x1003);
+        snd_play(BGM_HUB);
         h->fade.alpha = 0;
     }
     p = &g_hub;
@@ -362,7 +362,7 @@ void hub_update(void)
         return;
     }
     if (TestBit(h->flags, 0)) {
-        snd_play(0x1036);
+        snd_play(BGM_FADE_TRACK);
         dbg_var_set(6, h->stage);
         mission_setup_player();
         mission_setup_enemy();

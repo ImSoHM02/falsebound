@@ -514,13 +514,13 @@ done:
         break;
     case 13:
         if (pressed & PAD_BUTTON_Y) {
-            snd_set_group_bank(0, 0xBC, 1);
+            snd_set_group_bank(SND_GROUP_COMMON, SND_BANK_COMMON, 1);
         }
         if (pressed & PAD_BUTTON_A) {
             snd_play((u16)s->debug_var[id]);
         }
         if (pressed & PAD_BUTTON_B) {
-            snd_play(0x1000);
+            snd_play(BGM_STOP_ALL);
         }
         break;
     case 14:
@@ -1735,13 +1735,13 @@ void scene_exit_sound(int scene, int unused)
     switch (scene) {
     case -2:
     case -1:
-        snd_play(0x1000);
+        snd_play(BGM_STOP_ALL);
         break;
     case 2:
-        snd_play(0x1003);
+        snd_play(BGM_HUB);
         break;
     case 6:
-        snd_play(0x1036);
+        snd_play(BGM_FADE_TRACK);
         break;
     case 10:
         break;

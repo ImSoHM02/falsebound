@@ -49,6 +49,52 @@
 #define SE_UI_1E 0x901E
 #define SE_UI_1F 0x901F
 #define SE_UI_20 0x9020
+/* Voice clips of the common bank (Japanese speech), the map scene's button-code reward in Yugi's, Seto's and Joey's
+   story; the speaker is not confirmed. */
+#define SE_VOICE_33 0x9021
+#define SE_VOICE_43 0x902B
+#define SE_VOICE_58 0x903A
+
+/* Sound event scripts (0x10nn, sd_event_scripts): music tracks streamed from str.pac and the fades and ramps of the
+   music voices. A "track" is a stereo pair on stream voices 4-5, the map themes run voices 0-3. */
+#define BGM_STOP_ALL 0x1000       /* every stream fades out over 0.5 s and stops */
+#define BGM_TITLE 0x1001          /* title jingle */
+#define BGM_HUB 0x1003            /* mission hub track */
+#define BGM_MAP_PAUSE 0x1009      /* map voices fade out over 1 s and pause (a battle starts) */
+#define BGM_MAP_TO_DAY 0x100C     /* map theme cross-fades to its day pair (6:15) */
+#define BGM_MAP_TO_NIGHT 0x100D   /* map theme cross-fades to its night pair (18:45) */
+#define BGM_BATTLE_YUGI_A 0x1016  /* battle themes by story; _B when the enemy is its army's slot 0 */
+#define BGM_BATTLE_YUGI_B 0x1019
+#define BGM_BATTLE_SETO_A 0x1020
+#define BGM_BATTLE_SETO_B 0x1022
+#define BGM_BATTLE_JOEY_A 0x1029
+#define BGM_BATTLE_JOEY_B 0x102B
+#define BGM_BATTLE_NO_MARSHAL 0x1018 /* enemy unit without a marshal */
+#define BGM_BATTLE_BOSS_1 0x1031  /* boss marshals' themes */
+#define BGM_BATTLE_BOSS_2 0x1032
+#define BGM_BATTLE_BOSS_3 0x1033
+#define BGM_BATTLE_CHALLENGE 0x103F /* challenge mode below level 5 */
+#define BGM_FADE_TRACK 0x1036     /* track voices fade out over 2 s and stop */
+#define BGM_FADE_MAP 0x1037       /* map voices fade out over 2 s and stop */
+#define BGM_FADE_TRACK_4S 0x1039  /* track voices fade out over 4 s and stop (battle over) */
+#define BGM_MAP_RESUME_10S 0x103A /* map voices resume and ramp back to full over 10 s */
+#define BGM_TITLE_INTRO 0x103D    /* title track restarted with the opening movie */
+#define BGM_FADE_TRACK_ATTRACT 0x103E /* the same fade as BGM_FADE_TRACK, before the attract mode */
+#define BGM_MAP_RESUME_14S 0x1041 /* map voices resume and ramp back to full over 14 s */
+
+/* Music layers of group 7 (bank 0), volume B: the battle result and mission jingles, two layers each. */
+#define BGM_RESULT_A 0x8700       /* battle decided by score or with no monster left */
+#define BGM_RESULT_B 0x8701
+#define BGM_LOSS_A 0x8702         /* side 0 wiped out */
+#define BGM_LOSS_B 0x8703
+#define BGM_WIN_A 0x8704          /* side 0 wiped the enemy out; a won mission, a cleared challenge */
+#define BGM_WIN_B 0x8705
+
+/* Groups and banks: group 0 holds the common bank, group 7 the music layers (bank 0). */
+#define SND_GROUP_COMMON 0
+#define SND_GROUP_MUSIC 7
+#define SND_BANK_COMMON 0xBC
+#define SND_BANK_MUSIC 0
 
 /* Kinds accepted by snd_get_cues and snd_load_cues. */
 #define SND_KIND_MONSTER 0
@@ -119,6 +165,7 @@ int snd_set_stereo(int stereo);
 /* 0x800CA6C4: fade a sound started by an 0x8nbb / 0x9nbb id to `volume` over `time`, `flags` 0x8000 stops it at the end
    (sd_sound_fade). */
 int snd_fade(int id, int time, int volume, int flags);
+#define SND_FADE_STOP 0x8000 /* snd_fade flags: stop the sound when the fade ends */
 
 /* 0x800CA764: 1 when sound `id` is finished (or the driver is not ready), else 0. */
 /* 0x800CA714: plays sound or music id (dispatched by id & 0xF000, see sound_if.c); 1 if queued, 0 if the driver isn't
