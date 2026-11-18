@@ -75,15 +75,15 @@ s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
     f32 num = -plane->d - (plane->normal.x * a->x + plane->normal.y * a->y + plane->normal.z * a->z);
     f32 dx = b->x - a->x;
     f32 denom = plane->normal.x * dx + plane->normal.y * (b->y - a->y) + plane->normal.z * (b->z - a->z);
-    f32 t;
+    f32 frac;
 
     if (((denom >= 0.0f) ? denom : -denom) < 0.000001f) {
         return 0;
     }
-    t = num / denom;
-    out->x = t * dx + a->x;
-    out->y = t * (b->y - a->y) + a->y;
-    out->z = t * (b->z - a->z) + a->z;
+    frac = num / denom;
+    out->x = frac * dx + a->x;
+    out->y = frac * (b->y - a->y) + a->y;
+    out->z = frac * (b->z - a->z) + a->z;
     return 1;
 }
 
@@ -115,17 +115,17 @@ s32 math_segment_intersect_2d(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
     f32 dpy = p1->y - p0->y;
     f32 dqx = q1->x - q0->x;
     f32 cross = dqx * dpy - dpx * (q1->y - q0->y);
-    f32 t;
+    f32 frac_p;
     f32 s;
 
     if (((cross >= 0.0f) ? cross : -cross) < 0.000001f) {
         return 0;
     }
-    t = (dpx * (q0->y - p0->y) - dpy * (q0->x - p0->x)) / cross;
-    if (t < 0.0f || t > 1.0f) {
+    frac_p = (dpx * (q0->y - p0->y) - dpy * (q0->x - p0->x)) / cross;
+    if (frac_p < 0.0f || frac_p > 1.0f) {
         return 0;
     }
-    s = ((t * dqx + q0->x) - p0->x) / dpx;
+    s = ((frac_p * dqx + q0->x) - p0->x) / dpx;
     if (s < 0.0f || s > 1.0f) {
         return 0;
     }
@@ -200,7 +200,7 @@ s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f3
     u64 prog = prim->vtx_prog;
     f32 sum;
     s32 count = prim->count_m1 + 1;
-    f32 d;
+    f32 view_depth;
 
     sum = 0.0f;
     if (view == NULL) {
@@ -246,11 +246,11 @@ s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f3
         }
         prog >>= 4;
     }
-    d = -(sum / (f32) count);
+    view_depth = -(sum / (f32) count);
     if (depth != NULL) {
-        *depth = d;
+        *depth = view_depth;
     }
-    if (d < 0.1f) {
+    if (view_depth < 0.1f) {
         return 0;
     }
     return 1;
@@ -259,17 +259,17 @@ s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f3
 /* Transforms pos through view; *depth gets -z. Returns 1 when the depth is at least 0.1. */
 s32 math_world_to_view(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
 {
-    f32 d;
+    f32 view_depth;
 
     if (view == NULL) {
         view = cam_get_view_mtx_ptr();
     }
     PSMTXMultVec(view, pos, view_pos);
-    d = -view_pos->z;
+    view_depth = -view_pos->z;
     if (depth != NULL) {
-        *depth = d;
+        *depth = view_depth;
     }
-    if (d < 0.1f) {
+    if (view_depth < 0.1f) {
         return 0;
     }
     return 1;
@@ -381,11 +381,11 @@ f32 math_atan2(f32 y, f32 x)
 s32 math_dead_angle(f32 a)
 {
     f64 zero = 0.0;
-    f32 r = a / 3.1415927f;
+    f32 val = a / 3.1415927f;
 
-    r = r * 32768.0f;
-    if (r < zero) {
+    val = val * 32768.0f;
+    if (val < zero) {
         return 0;
     }
-    return (s32) r;
+    return (s32) val;
 }

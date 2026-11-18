@@ -322,7 +322,7 @@ int marshal_grow(u16 exp, const MarshalDef* def, MarshalRec* rec)
     int level;
     int top;
     const u8* grow;
-    int v;
+    int stat;
 
     if (def == NULL || rec == NULL) {
         return 0;
@@ -333,16 +333,16 @@ int marshal_grow(u16 exp, const MarshalDef* def, MarshalRec* rec)
     while (level < top) {
         grow = marshal_growth[def->growth_class];
         if (grow[0] != 0 && (level + 1) % grow[0] == 0) {
-            v = MIN(rec->stat_a + 1, 10);
-            rec->stat_a = v;
+            stat = MIN(rec->stat_a + 1, 10);
+            rec->stat_a = stat;
         }
         if (grow[1] != 0 && (level + 1) % grow[1] == 0) {
-            v = MIN(rec->stat_b + 1, 10);
-            rec->stat_b = v;
+            stat = MIN(rec->stat_b + 1, 10);
+            rec->stat_b = stat;
         }
         if (grow[2] != 0 && (level + 1) % grow[2] == 0) {
-            v = MIN(rec->stat_c + 1, 10);
-            rec->stat_c = v;
+            stat = MIN(rec->stat_c + 1, 10);
+            rec->stat_c = stat;
         }
         ret = 1;
         level++;
@@ -390,7 +390,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
 {
     int level;
     int terrain;
-    const MonsterDef* t;
+    const MonsterDef* trait_src;
     int energy;
     int move_kind;
     int speed;
@@ -420,7 +420,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
         return 0;
     }
     level = exp_to_level(roster->exp);
-    t = def;
+    trait_src = def;
     luck = def->luck;
     energy = roster->energy;
     initiative = roster->initiative;
@@ -429,9 +429,9 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     speed = def->speed;
     atk = roster->atk;
     df = roster->def;
-    for (i = 0; i < 3; i++, t = (const MonsterDef*) ((const u8*) t + 4)) {
-        if (t->trait[0].req_level != 0 && t->trait[0].req_level <= level) {
-            switch (t->trait[0].kind) {
+    for (i = 0; i < 3; i++, trait_src = (const MonsterDef*) ((const u8*) trait_src + 4)) {
+        if (trait_src->trait[0].req_level != 0 && trait_src->trait[0].req_level <= level) {
+            switch (trait_src->trait[0].kind) {
             case 0:
                 speed--;
                 break;
@@ -461,7 +461,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
             case 11:
             case 12:
             case 13:
-                trait_terrain = t->trait[0].kind - 7;
+                trait_terrain = trait_src->trait[0].kind - 7;
                 if (terrain != 7 && terrain == trait_terrain) {
                     initiative -= 10;
                     atk += 500;
@@ -882,15 +882,15 @@ int game_get_story_clear(void)
     return g_game.story_clear;
 }
 
-int game_set_unk25B(u8 v)
+int game_set_swap_off(u8 v)
 {
-    g_game.unk25B = v;
+    g_game.swap_off = v;
     return 1;
 }
 
-u8 fn_800A6D40(void)
+u8 game_get_swap_off(void)
 {
-    return g_game.unk25B;
+    return g_game.swap_off;
 }
 
 int game_set_sound_a(u8 v)
@@ -1128,7 +1128,7 @@ int marshal_set_army_slot(int side, int slot, int army_slot)
 {
     GameData* g = &g_game;
     int story = game_get_story();
-    MarshalRec* r;
+    MarshalRec* rec;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1140,11 +1140,11 @@ int marshal_set_army_slot(int side, int slot, int army_slot)
         army_slot = MARSHAL_UNDEPLOYED;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.marshals[story][slot];
+        rec = &g->player.marshals[story][slot];
     } else {
-        r = &g->opponent.marshals[slot];
+        rec = &g->opponent.marshals[slot];
     }
-    r->army_slot = army_slot;
+    rec->army_slot = army_slot;
     return 1;
 }
 
@@ -1152,7 +1152,7 @@ int marshal_get_army_slot(int side, int slot)
 {
     GameData* g = &g_game;
     int story = game_get_story();
-    MarshalRec* r;
+    MarshalRec* rec;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return -1;
@@ -1161,17 +1161,17 @@ int marshal_get_army_slot(int side, int slot)
         return -1;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.marshals[story][slot];
+        rec = &g->player.marshals[story][slot];
     } else {
-        r = &g->opponent.marshals[slot];
+        rec = &g->opponent.marshals[slot];
     }
-    return r->army_slot;
+    return rec->army_slot;
 }
 
 int roster_set_formation(int side, int id, int formation)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1184,18 +1184,18 @@ int roster_set_formation(int side, int id, int formation)
         formation = ROSTER_UNASSIGNED;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    r->formation = formation;
+    roster->formation = formation;
     return 1;
 }
 
 int roster_get_formation(int side, int id)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return -1;
@@ -1205,17 +1205,17 @@ int roster_get_formation(int side, int id)
         return -1;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    return r->formation;
+    return roster->formation;
 }
 
 int monster_set_seen(int side, int id, int on)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1225,18 +1225,18 @@ int monster_set_seen(int side, int id, int on)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    r->seen = on ? 1 : 0;
+    roster->seen = on ? 1 : 0;
     return 1;
 }
 
 int monster_is_seen(int side, int id)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1246,18 +1246,18 @@ int monster_is_seen(int side, int id)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    return r->seen != 0;
+    return roster->seen != 0;
 }
 
 int marshal_set_unlocked(int side, int slot, int on)
 {
     GameData* g = &g_game;
     int story = game_get_story();
-    MarshalRec* r;
+    MarshalRec* rec;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1266,13 +1266,13 @@ int marshal_set_unlocked(int side, int slot, int on)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.marshals[story][slot];
+        rec = &g->player.marshals[story][slot];
     } else {
-        r = &g->opponent.marshals[slot];
+        rec = &g->opponent.marshals[slot];
     }
-    r->unlocked = on != 0;
+    rec->unlocked = on != 0;
     if (on) {
-        r->seen = 1;
+        rec->seen = 1;
     }
     return 1;
 }
@@ -1281,7 +1281,7 @@ int marshal_is_unlocked(int side, int slot)
 {
     GameData* g = &g_game;
     int story = game_get_story();
-    MarshalRec* r;
+    MarshalRec* rec;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1290,17 +1290,17 @@ int marshal_is_unlocked(int side, int slot)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.marshals[story][slot];
+        rec = &g->player.marshals[story][slot];
     } else {
-        r = &g->opponent.marshals[slot];
+        rec = &g->opponent.marshals[slot];
     }
-    return r->unlocked != 0;
+    return rec->unlocked != 0;
 }
 
 int monster_set_owned(int side, int id, int on)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1310,13 +1310,13 @@ int monster_set_owned(int side, int id, int on)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    r->owned = on != 0;
+    roster->owned = on != 0;
     if (on) {
-        r->seen = 1;
+        roster->seen = 1;
     }
     return 1;
 }
@@ -1324,7 +1324,7 @@ int monster_set_owned(int side, int id, int on)
 int monster_is_owned(int side, int id)
 {
     GameData* g = &g_game;
-    MonsterRoster* r;
+    MonsterRoster* roster;
 
     if (side < 0 || side >= SIDE_COUNT) {
         return 0;
@@ -1334,18 +1334,18 @@ int monster_is_owned(int side, int id)
         return 0;
     }
     if (side == SIDE_PLAYER) {
-        r = &g->player.roster[id];
+        roster = &g->player.roster[id];
     } else {
-        r = &g->opponent.roster[id];
+        roster = &g->opponent.roster[id];
     }
-    return r->owned != 0;
+    return roster->owned != 0;
 }
 
 int debug_duel_setup(int set, int index)
 {
     int k;
     int j;
-    const BattleSetup* b;
+    const BattleSetup* setup;
     const SkillDef* sk;
     const UnitSetup* u;
     MonsterRoster* roster;
@@ -1372,8 +1372,8 @@ int debug_duel_setup(int set, int index)
         marshal_set_unlocked(1, j, 0);
         formation_set(1, j, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
     }
-    b = &debug_duels[set][index];
-    u = &b->foe;
+    setup = &debug_duels[set][index];
+    u = &setup->foe;
     marshal_init_level(u->marshal_exp, marshal_def_get(u->marshal), marshal_rec_get(1, 0));
     if (u->marshal >= MARSHAL_COUNT) {
         return 0;
@@ -1401,8 +1401,8 @@ int debug_duel_setup(int set, int index)
         monster_set_owned(1, u->monster[k].id, 1);
         roster_set_formation(1, u->monster[k].id, 0);
     }
-    dbg_var_set(3, b->scene_arg);
-    game_set_time_of_day(b->variant);
+    dbg_var_set(3, setup->scene_arg);
+    game_set_time_of_day(setup->variant);
     army_slot_refresh(1, 0, 0, 1);
     battle_side_set_army_slot(0, 0);
     battle_side_set_army_slot(1, 0);

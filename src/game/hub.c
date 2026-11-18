@@ -92,7 +92,7 @@ void hub_enter(s32 arg)
     hub_panel[0].flags |= 1;
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         h->fade.flags = FADE_ACTIVE;
-        h->fade.unk4 = 0;
+        h->fade.draw_count = 0;
         h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
         h->fade.alpha = 0x80;
         h->fade.step = 0x10;
@@ -126,7 +126,7 @@ void hub_enter(s32 arg)
     h->bg.w = 640.0f;
     h->bg.h = 480.0f;
     p->info_flags = 0;
-    p->unkC8 = 0;
+    p->info_draw_count = 0;
     p->info_alpha = 0;
     p->info_x = 0x6E;
     p->info_y = 0x6E;
@@ -374,7 +374,7 @@ void hub_update(void)
     if (h->mode == 2) {
         hub_update_menu();
     } else if (h->mode == 1) {
-        int r;
+        int card_res;
         if (TestBit(h->flags, 0x12)) {
             card_screen_start(3);
             h->flags &= ~HUBFLAG_SAVE_A;
@@ -383,8 +383,8 @@ void hub_update(void)
             card_screen_start(4);
             h->flags &= ~HUBFLAG_SAVE_B;
         }
-        r = card_screen_step();
-        if (r >= 4 || r < 2) {
+        card_res = card_screen_step();
+        if (card_res >= 4 || card_res < 2) {
             return;
         }
         if (TestBit(h->flags, 0x1F)) {
@@ -491,9 +491,9 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     case SCRIPT_OP_CUTSCENE: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
-        HubCmd* c = g_hub_script.cmd;
+        HubCmd* cmd = g_hub_script.cmd;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
-            evt_start_id(c->arg.w[1] + c->arg.w[0] * 0x2710);
+            evt_start_id(cmd->arg.w[1] + cmd->arg.w[0] * 0x2710);
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
         if (evt_is_running() == 0) {
@@ -505,18 +505,18 @@ void hub_script_step(void)
         break;
     }
     case SCRIPT_OP_FADE_BLACK: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
-        HubCmd* c = g_hub_script.cmd;
+        HubCmd* cmd = g_hub_script.cmd;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
-            h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
-            if (c->arg.b[0] == 0) {
+            h->fade.step = GAME_DIV(0x80, cmd->arg.b[1]);
+            if (cmd->arg.b[0] == 0) {
                 h->fade.flags |= FADE_ACTIVE;
                 h->fade.flags |= FADE_OUT;
             } else {
                 h->fade.flags |= FADE_IN;
             }
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
-        } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
+        } else if ((cmd->arg.b[0] == 0 && h->fade.alpha == 0x80) || (cmd->arg.b[0] == 1 && h->fade.alpha == 0)) {
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             g_hub_script.pc++;
         }
@@ -524,18 +524,18 @@ void hub_script_step(void)
         break;
     }
     case SCRIPT_OP_FADE_WHITE: { /* the same fade to white */
-        HubCmd* c = g_hub_script.cmd;
+        HubCmd* cmd = g_hub_script.cmd;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
-            h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
-            if (c->arg.b[0] == 0) {
+            h->fade.step = GAME_DIV(0x80, cmd->arg.b[1]);
+            if (cmd->arg.b[0] == 0) {
                 h->fade.flags |= FADE_ACTIVE;
                 h->fade.flags |= FADE_OUT;
             } else {
                 h->fade.flags |= FADE_IN;
             }
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
-        } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
+        } else if ((cmd->arg.b[0] == 0 && h->fade.alpha == 0x80) || (cmd->arg.b[0] == 1 && h->fade.alpha == 0)) {
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             g_hub_script.pc++;
         }
@@ -544,18 +544,18 @@ void hub_script_step(void)
     }
     case SCRIPT_OP_DIALOGUE: { /* dialogue: window b[2], message w[0] (0xFFFF none), portrait group b[3] (0 marshal, 1
                                   monster), portrait w[2]; waits */
-        HubCmd* c = g_hub_script.cmd;
-        int v;
+        HubCmd* cmd = g_hub_script.cmd;
+        int kind;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
-            if (c->arg.b[3] == 0) {
-                v = 5;
-            } else if (c->arg.b[3] == 1) {
-                v = 1;
+            if (cmd->arg.b[3] == 0) {
+                kind = 5;
+            } else if (cmd->arg.b[3] == 1) {
+                kind = 1;
             }
-            evt_talk(c->arg.b[2], c->arg.w[0], v, c->arg.w[2], 1);
+            evt_talk(cmd->arg.b[2], cmd->arg.w[0], kind, cmd->arg.w[2], 1);
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
-        if ((c->arg.w[0] == 0xFFFF && evt_window_busy(-1) == 0) || (c->arg.w[0] != 0xFFFF && evt_portrait_selected() == 0)) {
+        if ((cmd->arg.w[0] == 0xFFFF && evt_window_busy(-1) == 0) || (cmd->arg.w[0] != 0xFFFF && evt_portrait_selected() == 0)) {
             g_hub_script.pc++;
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         } else {
@@ -564,15 +564,15 @@ void hub_script_step(void)
         break;
     }
     case SCRIPT_OP_WAIT: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
-        HubCmd* c = g_hub_script.cmd;
-        if (c->arg.w[0] == 0) {
+        HubCmd* cmd = g_hub_script.cmd;
+        if (cmd->arg.w[0] == 0) {
             if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
                 g_hub_script.pc++;
             }
         } else {
             if (!(game_get_flags() & GAME_FLAG_WAITING)) {
                 game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
-                g_hub_script.wait = c->arg.w[0];
+                g_hub_script.wait = cmd->arg.w[0];
             }
             if (g_hub_script.wait != 0) {
                 g_hub_script.wait--;
@@ -603,41 +603,41 @@ void hub_script_step(void)
         break;
     case SCRIPT_OP_GIVE: { /* b[2] 0: monster w[0] at level b[3] (owned and seen; no popup here), 1: skill card w[0],
                               else: the story's start unit w[0] */
-        HubCmd* c = g_hub_script.cmd;
-        if (c->arg.b[2] == 0) {
-            roster_init_from_def(c->arg.b[3], monster_def_get(c->arg.w[0]), roster_get(0, c->arg.w[0]));
-            monster_set_owned(0, c->arg.w[0], 1);
-        } else if (c->arg.b[2] == 1) {
-            skill_card_add(c->arg.w[0]);
+        HubCmd* cmd = g_hub_script.cmd;
+        if (cmd->arg.b[2] == 0) {
+            roster_init_from_def(cmd->arg.b[3], monster_def_get(cmd->arg.w[0]), roster_get(0, cmd->arg.w[0]));
+            monster_set_owned(0, cmd->arg.w[0], 1);
+        } else if (cmd->arg.b[2] == 1) {
+            skill_card_add(cmd->arg.w[0]);
         } else {
-            start_unit_give(c->arg.w[0]);
+            start_unit_give(cmd->arg.w[0]);
         }
         g_hub_script.pc++;
         break;
     }
     case SCRIPT_OP_REMOVE: { /* b[0] 0: take marshal b[1] out of the army and lock it; else take monster b[1] out of
                                 every formation and clear its owned flag */
-        HubCmd* c = g_hub_script.cmd;
+        HubCmd* cmd = g_hub_script.cmd;
         int i;
         Formation* f;
-        if (c->arg.b[0] == 0) {
-            marshal_set_army_slot(0, c->arg.b[1], 8);
-            marshal_set_unlocked(0, c->arg.b[1], 0);
+        if (cmd->arg.b[0] == 0) {
+            marshal_set_army_slot(0, cmd->arg.b[1], 8);
+            marshal_set_unlocked(0, cmd->arg.b[1], 0);
         } else {
             for (i = 0; i < 10; i++) {
                 f = formation_get(0, i);
-                if (f->monster[0] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
+                if (f->monster[0] == MON_SCRIPT_ID(cmd, 3, cmd->arg.b[1])) {
                     f->monster[0] = MONSTER_NONE;
                 }
-                if (f->monster[1] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
+                if (f->monster[1] == MON_SCRIPT_ID(cmd, 3, cmd->arg.b[1])) {
                     f->monster[1] = MONSTER_NONE;
                 }
-                if (f->monster[2] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
+                if (f->monster[2] == MON_SCRIPT_ID(cmd, 3, cmd->arg.b[1])) {
                     f->monster[2] = MONSTER_NONE;
                 }
             }
-            roster_set_formation(0, MON_SCRIPT_ID(c, 3, c->arg.b[1]), 10);
-            monster_set_owned(0, MON_SCRIPT_ID(c, 3, c->arg.b[1]), 0);
+            roster_set_formation(0, MON_SCRIPT_ID(cmd, 3, cmd->arg.b[1]), 10);
+            monster_set_owned(0, MON_SCRIPT_ID(cmd, 3, cmd->arg.b[1]), 0);
         }
         g_hub_script.pc++;
         break;
@@ -660,11 +660,11 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     case SCRIPT_OP_LOAD_PICTURE: { /* b[2] 0: load marshal portrait w[0], else the card picture of monster w[0] */
-        HubCmd* c = g_hub_script.cmd;
-        if (c->arg.b[2] == 0) {
-            asset_load(5, c->arg.w[0], c->arg.w[0]);
+        HubCmd* cmd = g_hub_script.cmd;
+        if (cmd->arg.b[2] == 0) {
+            asset_load(5, cmd->arg.w[0], cmd->arg.w[0]);
         } else {
-            asset_load(1, c->arg.w[0], monster_card_number(c->arg.w[0]));
+            asset_load(1, cmd->arg.w[0], monster_card_number(cmd->arg.w[0]));
         }
         g_hub_script.pc++;
         break;
@@ -720,15 +720,15 @@ void hub_script_step(void)
 static inline int hub_army_ready(void)
 {
     int i;
-    ArmySlot* a;
+    ArmySlot* slot;
     Formation* f;
 
     for (i = 0; i < 8; i++) {
-        a = army_slot_get(0, i);
-        if (a != NULL) {
-            f = formation_get(a->id >> 4, a->id & 0xF);
-            if (f != NULL && f->marshal < MARSHAL_COUNT && a->monster[0].id == MONSTER_NONE
-                && a->monster[1].id == MONSTER_NONE && a->monster[2].id == MONSTER_NONE) {
+        slot = army_slot_get(0, i);
+        if (slot != NULL) {
+            f = formation_get(slot->id >> 4, slot->id & 0xF);
+            if (f != NULL && f->marshal < MARSHAL_COUNT && slot->monster[0].id == MONSTER_NONE
+                && slot->monster[1].id == MONSTER_NONE && slot->monster[2].id == MONSTER_NONE) {
                 return 0;
             }
         }
@@ -797,7 +797,7 @@ void hub_update_menu(void)
             }
         }
         if (game_pad_query(0, PAD_Q_REPEAT, PAD_BUTTON_LEFT)) {
-            int v;
+            int vol;
             snd_play(SE_CURSOR);
             if (h->opt_row == 0) {
                 h->opt_stereo--;
@@ -806,25 +806,25 @@ void hub_update_menu(void)
                 }
                 snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
-                h->opt_sub--;
-                if (h->opt_sub == 0xFF) {
-                    h->opt_sub = 1;
+                h->opt_swap_off--;
+                if (h->opt_swap_off == 0xFF) {
+                    h->opt_swap_off = 1;
                 }
-                game_set_unk25B(h->opt_sub);
+                game_set_swap_off(h->opt_swap_off);
             } else if (h->opt_row == 1) {
-                v = snd_get_vol_b();
-                if (v != 0) {
-                    snd_set_vol_b(v - 1);
+                vol = snd_get_vol_b();
+                if (vol != 0) {
+                    snd_set_vol_b(vol - 1);
                 }
             } else {
-                v = snd_get_vol_a();
-                if (v != 0) {
-                    snd_set_vol_a(v - 1);
+                vol = snd_get_vol_a();
+                if (vol != 0) {
+                    snd_set_vol_a(vol - 1);
                 }
             }
         }
         if (game_pad_query(0, PAD_Q_REPEAT, PAD_BUTTON_RIGHT)) {
-            int v;
+            int vol;
             snd_play(SE_CURSOR);
             if (h->opt_row == 0) {
                 h->opt_stereo++;
@@ -833,20 +833,20 @@ void hub_update_menu(void)
                 }
                 snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
-                h->opt_sub++;
-                if (h->opt_sub == 2) {
-                    h->opt_sub = 0;
+                h->opt_swap_off++;
+                if (h->opt_swap_off == 2) {
+                    h->opt_swap_off = 0;
                 }
-                game_set_unk25B(h->opt_sub);
+                game_set_swap_off(h->opt_swap_off);
             } else if (h->opt_row == 1) {
-                v = snd_get_vol_b();
-                if (v < 0x7F) {
-                    snd_set_vol_b(v + 1);
+                vol = snd_get_vol_b();
+                if (vol < 0x7F) {
+                    snd_set_vol_b(vol + 1);
                 }
             } else {
-                v = snd_get_vol_a();
-                if (v < 0x7F) {
-                    snd_set_vol_a(v + 1);
+                vol = snd_get_vol_a();
+                if (vol < 0x7F) {
+                    snd_set_vol_a(vol + 1);
                 }
             }
         }
@@ -875,7 +875,7 @@ void hub_init_options(void)
     int i;
 
     h->opt_flags = 0;
-    h->unkE4 = 0;
+    h->opt_draw_count = 0;
     h->opt_row = 0;
     h->opt_stereo = 0;
     h->opt_alpha = 0;
@@ -883,7 +883,7 @@ void hub_init_options(void)
     h->opt_w = 0x12C;
     h->opt_y = 0x4E;
     h->opt_h = 0x145;
-    h->opt_sub = 0;
+    h->opt_swap_off = 0;
     for (i = 0; i < 2; i++) {
         h->bar[i].flags = 0x180000;
         h->bar[i].draw_count = 0;
@@ -916,7 +916,7 @@ void hub_init_options(void)
     }
 }
 
-/* Draws the options window: stereo or mono, the two volume bars, the option byte read by fn_800A6D40 (two choices) and
+/* Draws the options window: stereo or mono, the two volume bars, SWAP MODE (ON or OFF, GameData.swap_off) and
  * the row cursor. Saves the settings when it opens and puts them back when B cancels. */
 void hub_draw_options(void)
 {
@@ -930,7 +930,7 @@ void hub_draw_options(void)
     f32 w1;
     f32 w2;
     f32 w3;
-    f32 t;
+    f32 bar_w;
 
     if (TestBit(h->opt_flags, 14) && !step_up_u8(&h->opt_alpha, 0x80, 0x10)) {
         h->opt_flags &= ~0x4000;
@@ -944,7 +944,7 @@ void hub_draw_options(void)
         h->saved_bgm_vol = snd_get_vol_b();
         h->saved_stereo = snd_get_stereo();
         h->opt_stereo = 1 - h->saved_stereo;
-        h->opt_sub = h->saved_sub = fn_800A6D40();
+        h->opt_swap_off = h->saved_swap_off = game_get_swap_off();
         h->opt_flags &= ~2;
     }
     if (TestBit(h->opt_flags, 2)) {
@@ -952,7 +952,7 @@ void hub_draw_options(void)
         snd_set_vol_b(h->saved_bgm_vol);
         snd_set_stereo(h->saved_stereo);
         h->opt_stereo = 1 - h->saved_stereo;
-        game_set_unk25B(h->saved_sub);
+        game_set_swap_off(h->saved_swap_off);
         h->opt_flags &= ~4;
     }
     vol_b = snd_get_vol_b();
@@ -975,36 +975,36 @@ void hub_draw_options(void)
     color.b = 0x80;
     w1 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0x5F, 0xC, 0x16, &color, 0xB2);
 
-    t = 242.0f * ((f32)vol_b / 127.0f);
+    bar_w = 242.0f * ((f32)vol_b / 127.0f);
     h->bar[0].c[0][3] = h->opt_alpha;
     h->bar[0].c[1][3] = h->opt_alpha;
     h->bar[0].c[2][3] = h->opt_alpha;
     h->bar[0].c[3][3] = h->opt_alpha;
-    h->bar[0].v[1].x = h->bar[0].v[2].x = h->bar[0].v[0].x + t;
-    if (t > 0.0f) {
+    h->bar[0].v[1].x = h->bar[0].v[2].x = h->bar[0].v[0].x + bar_w;
+    if (bar_w > 0.0f) {
         hud_draw_bar(&h->bar[0], NULL);
     }
     ui_draw_frame_alpha(2, (f32)(h->opt_x + 0x19), (f32)(h->opt_y + 0x7B), 250.0f, 28.0f, h->opt_alpha);
     w2 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0xAA, 0xC, 0x16, &color, 0xB3);
 
-    t = 242.0f * ((f32)vol_a / 127.0f);
+    bar_w = 242.0f * ((f32)vol_a / 127.0f);
     h->bar[1].c[0][3] = h->opt_alpha;
     h->bar[1].c[1][3] = h->opt_alpha;
     h->bar[1].c[2][3] = h->opt_alpha;
     h->bar[1].c[3][3] = h->opt_alpha;
-    h->bar[1].v[1].x = h->bar[1].v[2].x = h->bar[1].v[0].x + t;
-    if (t > 0.0f) {
+    h->bar[1].v[1].x = h->bar[1].v[2].x = h->bar[1].v[0].x + bar_w;
+    if (bar_w > 0.0f) {
         hud_draw_bar(&h->bar[1], NULL);
     }
     ui_draw_frame_alpha(2, (f32)(h->opt_x + 0x19), (f32)(h->opt_y + 0xC6), 250.0f, 28.0f, h->opt_alpha);
     w3 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0xF5, 0xC, 0x16, &color, 0xB4);
-    if (h->opt_sub == 0) {
+    if (h->opt_swap_off == 0) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
     hud_draw_msg_centered(h->opt_x + h->opt_w / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB5);
-    if (h->opt_sub == 1) {
+    if (h->opt_swap_off == 1) {
         color.b = 0x10;
     } else {
         color.b = 0x80;

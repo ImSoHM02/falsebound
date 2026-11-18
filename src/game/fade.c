@@ -82,34 +82,34 @@ void fade_draw_rect(int blend, GXColor* color, u32 priority)
 {
     const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the
                                                  original does */
-    DrawRect r;
+    DrawRect quad;
     f32 depth = cam_hud_depth(priority);
 
-    r.flags = GFX_PRIM_RECT;
-    r.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    prim_set_blend_mode((GfxPrim*) &r, blend);
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color = *color;
-    r.x0 = rect[0];
-    r.y0 = rect[1];
-    r.z0 = depth;
-    r.x1 = rect[2];
-    r.y1 = rect[3];
-    r.z1 = depth;
-    gfx_draw_prim((GfxPrim*) &r);
+    quad.flags = GFX_PRIM_RECT;
+    quad.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
+    quad.layers = 1;
+    quad.extra = 0;
+    quad.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
+    quad.vtx_prog_hi = 0;
+    quad.next = 0;
+    prim_set_blend_mode((GfxPrim*) &quad, blend);
+    prim_set_mtx((GfxPrim*) &quad, 2);
+    quad.color = *color;
+    quad.x0 = rect[0];
+    quad.y0 = rect[1];
+    quad.z0 = depth;
+    quad.x1 = rect[2];
+    quad.y1 = rect[3];
+    quad.z1 = depth;
+    gfx_draw_prim((GfxPrim*) &quad);
 }
 
 /* Draws one slot and advances it by one tick. Returns 0 for an idle or invalid slot. */
 int fade_update_slot(int slot)
 {
     FadeSlot* f;
-    GXColor c;
-    u8 t;
+    GXColor color;
+    u8 level;
 
     if (slot < 0 || slot >= FADE_SLOT_COUNT) {
         return 0;
@@ -118,15 +118,15 @@ int fade_update_slot(int slot)
     if (f->idle) {
         return 0;
     }
-    t = f->cur;
+    level = f->cur;
     if (f->mode == 0) {
-        t = f->max - t;
+        level = f->max - level;
     }
-    c.r = f->color.r;
-    c.g = f->color.g;
-    c.b = f->color.b;
-    c.a = GAME_DIV((f->color.a * t), f->max);
-    fade_draw_rect(0, &c, 0);
+    color.r = f->color.r;
+    color.g = f->color.g;
+    color.b = f->color.b;
+    color.a = GAME_DIV((f->color.a * level), f->max);
+    fade_draw_rect(0, &color, 0);
     if (f->cur >= f->max) {
         if (f->auto_idle) {
             f->idle = 1;

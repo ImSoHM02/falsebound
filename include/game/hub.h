@@ -56,7 +56,7 @@
 /* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
     /* 0x00 */ u32 flags; /* FADE_* */
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x08 */ u8 rgb[3]; /* colour */
     /* 0x0B */ u8 alpha;  /* current alpha 0..0x80 */
     /* 0x0C */ u8 step;   /* alpha change per frame */
@@ -82,7 +82,7 @@ typedef struct HubBar {
  */
 typedef struct HudPanel {
     /* 0x00 */ u32 flags; /* bit 0 draw, bits 20..24 row i fully slid in, bit 31 restart the slide */
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x08 */ s32 x;
     /* 0x0C */ s32 y;
     /* 0x10 */ u32 unk10;
@@ -213,7 +213,7 @@ typedef struct HubScene {
     /* 0x084 */ Sprite2D icon;  /* the sprite drawn once for every shown location icon */
     /* 0x0C0 */ u8 padC0[4];
     /* 0x0C4 */ u32 info_flags; /* info window (message 0x583) */
-    /* 0x0C8 */ u32 unkC8;
+    /* 0x0C8 */ u32 info_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x0CC */ s32 info_x;
     /* 0x0D0 */ s32 info_y;
     /* 0x0D4 */ s32 info_w;
@@ -222,7 +222,7 @@ typedef struct HubScene {
     /* 0x0DD */ u8 info_alpha;
     /* 0x0DE */ u16 info_msg;
     /* 0x0E0 */ u32 opt_flags;  /* sound options window, HUBWIN_* */
-    /* 0x0E4 */ u32 unkE4;
+    /* 0x0E4 */ u32 opt_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x0E8 */ s32 opt_x;
     /* 0x0EC */ s32 opt_y;
     /* 0x0F0 */ s32 opt_w;
@@ -233,8 +233,8 @@ typedef struct HubScene {
     /* 0x104 */ u8 opt_row;     /* selected row 0..3: stereo/mono, BGM volume, SE volume, subtitles */
     /* 0x105 */ u8 opt_stereo;  /* 1 - GameData stereo setting */
     /* 0x106 */ u8 opt_alpha;
-    /* 0x107 */ u8 opt_sub;
-    /* 0x108 */ u8 saved_sub;
+    /* 0x107 */ u8 opt_swap_off;
+    /* 0x108 */ u8 saved_swap_off;
     /* 0x109 */ u8 pad109[3];
     /* 0x10C */ HubBar bar[2];  /* the two volume bars */
     /* 0x1A4 */ u32 flags2;

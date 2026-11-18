@@ -109,10 +109,10 @@ typedef struct ArmySlot {
     /* 0x00 */ const MarshalDef* marshal_def;
     /* 0x04 */ MarshalRec* marshal_rec;
     /* 0x08 */ MarshalStats marshal;
-    /* 0x0E */ u8 unkE[2];
+    /* 0x0E */ u8 padE[2];
     /* 0x10 */ ArmySlotMonster monster[ARMY_MONSTERS];
     /* 0x7C */ u8 id;                   /* (side << 4) | formation index; formation >= 10 = empty slot */
-    /* 0x7D */ u8 unk7D[3];
+    /* 0x7D */ u8 pad7D[3];
 } ArmySlot;                             /* size 0x80 */
 GAME_STATIC_ASSERT(assert_sizeof_ArmySlot, sizeof(ArmySlot) == 0x80);
 GAME_STATIC_ASSERT(assert_ArmySlot_monster, GAME_OFFSETOF(ArmySlot, monster) == 0x10);

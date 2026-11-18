@@ -125,41 +125,41 @@ void gxstate_bss_order(void)
 /* TEV stage inputs of preset `mode` (0..4, else 4); `a` and `b` replace colour input 10 and alpha input 5 by 0. */
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b)
 {
-    GameTevIn t;
+    GameTevIn inputs;
 
     if (mode < 0 || mode >= 5) {
         mode = 4;
     }
-    t = s_tev_stage_inputs[mode];
+    inputs = s_tev_stage_inputs[mode];
     if (a != 0) {
-        if (t.c_a == 10) {
-            t.c_a = 0;
+        if (inputs.c_a == 10) {
+            inputs.c_a = 0;
         }
-        if (t.c_b == 10) {
-            t.c_b = 0;
+        if (inputs.c_b == 10) {
+            inputs.c_b = 0;
         }
-        if (t.c_c == 10) {
-            t.c_c = 0;
+        if (inputs.c_c == 10) {
+            inputs.c_c = 0;
         }
-        if (t.c_d == 10) {
-            t.c_d = 0;
+        if (inputs.c_d == 10) {
+            inputs.c_d = 0;
         }
     }
     if (b != 0) {
-        if (t.a_a == 5) {
-            t.a_a = 0;
+        if (inputs.a_a == 5) {
+            inputs.a_a = 0;
         }
-        if (t.a_b == 5) {
-            t.a_b = 0;
+        if (inputs.a_b == 5) {
+            inputs.a_b = 0;
         }
-        if (t.a_c == 5) {
-            t.a_c = 0;
+        if (inputs.a_c == 5) {
+            inputs.a_c = 0;
         }
-        if (t.a_d == 5) {
-            t.a_d = 0;
+        if (inputs.a_d == 5) {
+            inputs.a_d = 0;
         }
     }
-    return t;
+    return inputs;
 }
 
 /* Blend preset `mode` (0..4, anything else 4). */
@@ -1055,12 +1055,12 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 /* Copies n halfwords. Returns the end of dst. */
 u8* mem_copy_halfwords(u8* dst, u8* src, u32 n)
 {
-    u16* d = (u16*)dst;
-    u16* s = (u16*)src;
+    u16* dst16 = (u16*)dst;
+    u16* src16 = (u16*)src;
     while (n--) {
-        *d++ = *s++;
+        *dst16++ = *src16++;
     }
-    return (u8*)d;
+    return (u8*)dst16;
 }
 
 /* Copies a prim into the command buffer and links it into the ordering table. */
@@ -1071,8 +1071,7 @@ void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio)
 
 /*
  * Draw one prim. The compiler emits the out-of-line copies of the SDK's GXColor4u8,
- * GXEnd, GXTexCoord2f32 and GXPosition3f32 (fn_800A120C, fn_800A1224, fn_800A1228,
- * fn_800A1238) right after it.
+ * GXEnd, GXTexCoord2f32 and GXPosition3f32 right after it.
  */
 void gfx_draw_prim(GfxPrim* prim)
 {
@@ -1201,14 +1200,14 @@ void gfx_draw_prim(GfxPrim* prim)
             if (tm) {
                 /* The extra texture layers of a rectangle: one (u, v) per corner and layer. The last corner walks
                  * `base` itself. */
-                GfxQuadPrim* r = (GfxQuadPrim*)prim;
+                GfxQuadPrim* rect = (GfxQuadPrim*)prim;
                 GfxRectLayer* base;
                 GfxRectLayer* l;
 
                 base = (extra != NULL) ? (GfxRectLayer*)extra : NULL;
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(r->p0.x, r->p0.y, r->p0.z);
-                GXTexCoord2f32(r->uv0.u, r->uv0.v);
+                GXPosition3f32(rect->p0.x, rect->p0.y, rect->p0.z);
+                GXTexCoord2f32(rect->uv0.u, rect->uv0.v);
                 {
                     int k;
 
@@ -1217,8 +1216,8 @@ void gfx_draw_prim(GfxPrim* prim)
                         GXTexCoord2f32(l->uv0.u, l->uv0.v);
                     }
                 }
-                GXPosition3f32(r->p1.x, r->p0.y, r->p1.z);
-                GXTexCoord2f32(r->uv1.u, r->uv0.v);
+                GXPosition3f32(rect->p1.x, rect->p0.y, rect->p1.z);
+                GXTexCoord2f32(rect->uv1.u, rect->uv0.v);
                 {
                     int k;
 
@@ -1227,8 +1226,8 @@ void gfx_draw_prim(GfxPrim* prim)
                         GXTexCoord2f32(l->uv1.u, l->uv0.v);
                     }
                 }
-                GXPosition3f32(r->p1.x, r->p1.y, r->p1.z);
-                GXTexCoord2f32(r->uv1.u, r->uv1.v);
+                GXPosition3f32(rect->p1.x, rect->p1.y, rect->p1.z);
+                GXTexCoord2f32(rect->uv1.u, rect->uv1.v);
                 {
                     int k;
 
@@ -1237,8 +1236,8 @@ void gfx_draw_prim(GfxPrim* prim)
                         GXTexCoord2f32(l->uv1.u, l->uv1.v);
                     }
                 }
-                GXPosition3f32(r->p0.x, r->p1.y, r->p1.z);
-                GXTexCoord2f32(r->uv0.u, r->uv1.v);
+                GXPosition3f32(rect->p0.x, rect->p1.y, rect->p1.z);
+                GXTexCoord2f32(rect->uv0.u, rect->uv1.v);
                 {
                     int k;
 
@@ -1248,13 +1247,13 @@ void gfx_draw_prim(GfxPrim* prim)
                 }
                 GXEnd();
             } else {
-                GfxRectPrim* r = (GfxRectPrim*)prim;
+                GfxRectPrim* rect = (GfxRectPrim*)prim;
 
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(r->p0.x, r->p0.y, r->p0.z);
-                GXPosition3f32(r->p1.x, r->p0.y, r->p1.z);
-                GXPosition3f32(r->p1.x, r->p1.y, r->p1.z);
-                GXPosition3f32(r->p0.x, r->p1.y, r->p1.z);
+                GXPosition3f32(rect->p0.x, rect->p0.y, rect->p0.z);
+                GXPosition3f32(rect->p1.x, rect->p0.y, rect->p1.z);
+                GXPosition3f32(rect->p1.x, rect->p1.y, rect->p1.z);
+                GXPosition3f32(rect->p0.x, rect->p1.y, rect->p1.z);
                 GXEnd();
             }
             return;
@@ -1275,12 +1274,12 @@ void gfx_draw_prim(GfxPrim* prim)
                         GXTexCoord2f32(((GfxUV*)uv)->u, ((GfxUV*)uv)->v);
                         if (extra != NULL) {
                             int i;
-                            u8* t = extra + 8 + off;
+                            u8* layer_uv = extra + 8 + off;
 
                             off += 8;
                             for (i = 0; i < layers; i++) {
-                                GXTexCoord2f32(((GfxUV*)t)->u, ((GfxUV*)t)->v);
-                                t += stride;
+                                GXTexCoord2f32(((GfxUV*)layer_uv)->u, ((GfxUV*)layer_uv)->v);
+                                layer_uv += stride;
                             }
                         }
                     }
@@ -1527,27 +1526,27 @@ GfxOT* gfx_get_ot(void)
 void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
 {
     s32 n = 1 << shift;
-    u8* b;
+    u8* entry;
     GfxPrim* p;
 
     ot->shift = shift;
     ot->buckets = table;
-    b = (u8*)table + ((n - 1) << 3);
+    entry = (u8*)table + ((n - 1) << 3);
     while (--n != 0) {
-        p = (GfxPrim*)b;
+        p = (GfxPrim*)entry;
         p->flags = 0xF;
         p->tag = 0;
         p->count_m1 = 0;
         p->tex_layers = 0;
 #ifdef TARGET_PC
         /* PC build: 32-bit handle */
-        p->next = gfx_link_encode((GfxPrim*)(b - 8));
+        p->next = gfx_link_encode((GfxPrim*)(entry - 8));
 #else
-        p->next = (GfxPrim*)(b - 8);
+        p->next = (GfxPrim*)(entry - 8);
 #endif
-        b -= 8;
+        entry -= 8;
     }
-    p = (GfxPrim*)b;
+    p = (GfxPrim*)entry;
     p->flags = 0xF;
     p->tag = 0;
     p->count_m1 = 0;
@@ -1646,13 +1645,13 @@ s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load)
 /* Copies 32-bit words. Returns the end of dst. */
 u8* mem_copy_words(u8* dst, u8* src, u32 words)
 {
-    u32* d = (u32*)dst;
-    u32* s = (u32*)src;
+    u32* dst32 = (u32*)dst;
+    u32* src32 = (u32*)src;
 
     while (words-- != 0) {
-        *d++ = *s++;
+        *dst32++ = *src32++;
     }
-    return (u8*)d;
+    return (u8*)dst32;
 }
 
 f32 (*gfx_get_pos_mtx(s32 i))[4]

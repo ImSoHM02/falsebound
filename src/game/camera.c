@@ -37,9 +37,9 @@ static const Vec cam_up_c = { 0.0f, 1.0f, 0.0f };
    (16384). */
 f32 cam_hud_depth(u32 priority)
 {
-    f64 t = (f64) priority / 4294967295.0;
+    f64 frac = (f64) priority / 4294967295.0;
 
-    return 0.1f + (f32) (16383.899f * MIND(MAXD(t, 0.0), 1.0));
+    return 0.1f + (f32) (16383.899f * MIND(MAXD(frac, 0.0), 1.0));
 }
 
 /*
@@ -345,43 +345,43 @@ int cam_fx_update(s32 slot, s32 tag)
             if (e->elapsed < e->duration) {
                 s32 next = e->elapsed + sys_frame_retraces_get();
                 s32 value = e->duration;
-                f32 t;
+                f32 ease;
 
                 if (next < value) {
                     value = next;
                 }
                 e->elapsed = value;
-                t = math_sin((s32) (16384.0f * ((f32) e->elapsed / (f32) e->duration)));
+                ease = math_sin((s32) (16384.0f * ((f32) e->elapsed / (f32) e->duration)));
                 switch (e->mode) {
                 case CAM_FX_EYE:
                 case CAM_FX_INTEREST: {
-                    Vec v;
+                    Vec point;
                     Vec* s = &e->start;
                     Vec* en = &e->end;
 
-                    v.x = s->x + t * (en->x - s->x);
-                    v.y = s->y + t * (en->y - s->y);
-                    v.z = s->z + t * (en->z - s->z);
+                    point.x = s->x + ease * (en->x - s->x);
+                    point.y = s->y + ease * (en->y - s->y);
+                    point.z = s->z + ease * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE) {
-                        cam_set_eye(0, &v);
+                        cam_set_eye(0, &point);
                     } else {
-                        cam_set_interest(0, &v);
+                        cam_set_interest(0, &point);
                     }
                     break;
                 }
                 case CAM_FX_EYE_REL:
                 case CAM_FX_INTEREST_REL: {
-                    Vec v;
+                    Vec point;
                     Vec* s = &e->start;
                     Vec* en = &e->end;
 
-                    v.x = s->x + t * (en->x - s->x);
-                    v.y = s->y + t * (en->y - s->y);
-                    v.z = s->z + t * (en->z - s->z);
+                    point.x = s->x + ease * (en->x - s->x);
+                    point.y = s->y + ease * (en->y - s->y);
+                    point.z = s->z + ease * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE_REL) {
-                        cam_set_eye_rel(0, &v);
+                        cam_set_eye_rel(0, &point);
                     } else {
-                        cam_set_interest_rel(0, &v);
+                        cam_set_interest_rel(0, &point);
                     }
                     break;
                 }
@@ -401,14 +401,14 @@ int cam_fx_update(s32 slot, s32 tag)
  */
 f32 cam_dead_consts(f32 a)
 {
-    f32 r = a * 10.0f;
+    f32 val = a * 10.0f;
 
-    r = r + 2.0f;
-    r = r * 3.0f;
-    r = r + 72.0f;
-    r = r - 59.0f;
-    r = r / 179.0f;
-    return r * 0.017453292f;
+    val = val + 2.0f;
+    val = val * 3.0f;
+    val = val + 72.0f;
+    val = val - 59.0f;
+    val = val / 179.0f;
+    return val * 0.017453292f;
 }
 
 /* First free timed camera move; NULL when all eight run. */
@@ -800,13 +800,13 @@ int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     cam->eye_wobj_desc = *eye;
     cam->interest_wobj_desc = *interest;
     {
-        f32 a = 0.037914693f;
-        f32 b = 0.050552927f;
+        f32 half_h = 0.037914693f;
+        f32 half_w = 0.050552927f;
         HSD_CameraDescFrustum desc = cam_desc_3d;
-        desc.top = a;
-        desc.bottom = -a;
-        desc.left = -b;
-        desc.right = b;
+        desc.top = half_h;
+        desc.bottom = -half_h;
+        desc.left = -half_w;
+        desc.right = half_w;
         desc.eyepos = &cam->eye_wobj_desc;
         desc.interest = &cam->interest_wobj_desc;
         cam->cobj_desc.frustum = desc;

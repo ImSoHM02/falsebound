@@ -130,7 +130,7 @@ typedef struct BattleMonster {
 #endif
         } protect_bits;
     };
-    /* 0x2D */ u8 unk2D[3];
+    /* 0x2D */ u8 pad2D[3];
 } BattleMonster;                      /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleMonster, sizeof(BattleMonster) == 0x30);
 GAME_STATIC_ASSERT(assert_BattleMonster_power, GAME_OFFSETOF(BattleMonster, power) == 0x24);
@@ -152,7 +152,7 @@ typedef struct BattleSide {
                                          from battle_fx_summon); battle_exp_catch_up evens their experience */
     /* 0x0D6 */ u8 merged_into;       /* index of the monster slot that holds the summon (battle_fx_summon); if it is
                                          defeated every merged monster drops to 0 hp */
-    /* 0x0D7 */ u8 unkD7;
+    /* 0x0D7 */ u8 padD7;
     /* 0x0D8 */ ArmySlotMonster summon;  /* the monster battle_fx_summon builds for a summon/transform: definition,
                                             roster record and stats (stats_compute output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by battle_draw_marshal_result */
@@ -167,13 +167,13 @@ typedef struct BattleSide {
                                         it as given up) */
     /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (battle_marshal_ability) */
     /* 0x110 */ u8 cpu : 1;        /* bit 0: battle_side_is_cpu reads it, battle_side_set_cpu sets it (arg == 1) */
-    /* 0x111 */ u8 unk111[3];
+    /* 0x111 */ u8 pad111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
 GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
 GAME_STATIC_ASSERT(assert_BattleSide_summon, GAME_OFFSETOF(BattleSide, summon) == 0xD8);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
-GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) == 0x111);
+GAME_STATIC_ASSERT(assert_BattleSide_pad111, GAME_OFFSETOF(BattleSide, pad111) == 0x111);
 
 /*
  * Floating number popup (damage / healing counting up above a model), 0xE bytes,
@@ -359,7 +359,7 @@ typedef struct BattleState {
                                          battle_cam_setup sets it from ArenaDef.cam_pos_a to cam_center,
                                          battle_cam_push_out clamps it, battle_cam_place mode 0 uses it */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (battle_queue_next) */
-    /* 0x3B2 */ u8 unk3B2[2];
+    /* 0x3B2 */ u8 pad3B2[2];
     /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (battle_cam_push_out) */
     /* 0x3B8 */ Vec cam_center;       /* centre of the region the camera has to stay in (battle_cam_frame; the radius is
                                          ArenaDef.cam_max) */
@@ -401,20 +401,20 @@ typedef struct BattleState {
     /* 0x404 */ u8 next_phase;        /* the phase to enter next (set before the HUD fade; battle_turn_step) */
     /* 0x405 */ u8 after_phase;       /* where B in a target choice goes (MENU_CAMERA or ITEM_CAMERA) */
     /* 0x406 */ u8 hud_hold;          /* hold timer of the HUD fade */
-    /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position,
-                                         battle_draw_command_banner) */
-    /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
-    /* 0x409 */ s8 hud_408_step;      /* +-0x10 added to hud_408 every frame (the shoulder buttons pick the direction;
-                                         -0x10 at init) */
-    /* 0x40A */ u8 hud_40A;           /* fade level 0..0x80 of the result window (marshal and three monster panels,
+    /* 0x407 */ u8 plate_fade;        /* fade level 0..0x80 of the HP plates (battle_draw_status_plate); also scales
+                                         the command banner position (battle_draw_command_banner) */
+    /* 0x408 */ u8 top_plate_slide;   /* 0..0x80: how far the top row (side 1) of HP plates is slid off the screen */
+    /* 0x409 */ s8 top_plate_slide_step; /* +-0x10 added to top_plate_slide every frame (C-stick up or down picks the
+                                            direction; -0x10 at init) */
+    /* 0x40A */ u8 result_fade;       /* fade level 0..0x80 of the result window (marshal and three monster panels,
                                          battle_draw_hud) */
-    /* 0x40B */ u8 hud_40B;           /* fade level of the two-sided summary panel (battle_draw_summary) */
-    /* 0x40C */ u8 hud_40C;           /* fade level of command menu row 0 (battle_menu_row_build group 0) */
-    /* 0x40D */ u8 hud_40D;           /* fade level of command menu row 1 (skills) */
-    /* 0x40E */ u8 hud_40E;           /* fade level of the action HUD (battle_draw_action_hud alpha) and of command menu
-                                         row 2 when 0x40F is 0 */
-    /* 0x40F */ u8 hud_40F;           /* second fade level of the action HUD; while non-zero row 3 is shown and row 2
-                                         fades out */
+    /* 0x40B */ u8 summary_fade;      /* fade level of the two-sided summary panel (battle_draw_summary; START held) */
+    /* 0x40C */ u8 command_fade;      /* fade level of the command menu (row 0; the turn phases) */
+    /* 0x40D */ u8 card_list_fade;    /* fade level of the equipped card list (row 1; BATTLE_PHASE_ITEM_LIST) */
+    /* 0x40E */ u8 info_fade;         /* fade level of the information window (battle_draw_action_hud alpha) and of
+                                         menu row 2 while info_detail_fade is 0 (BATTLE_PHASE_INFO) */
+    /* 0x40F */ u8 info_detail_fade;  /* fade level of the information window's detail page; while non-zero row 3 is
+                                         shown and row 2 fades out (BATTLE_PHASE_INFO_DETAIL) */
     /* 0x410 */ u8 marker_fade;            /* marker fade level 0..0x80 (battle_draw_action_hud) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (battle_draw_command_banner) */
     /* 0x412 */ u8 banner_fade;       /* fade level 0..0x80 of the command banner (its alpha in
@@ -430,20 +430,20 @@ typedef struct BattleState {
                                         advances it, battle_draw_intro draws it) */
     /* 0x41B */ u8 dbg_overlay_saved; /* dbg_overlay_get() at battle init, given back to dbg_overlay_set later */
     /* 0x41C */ union {
-        u8 flags;                      /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads
+        u8 flags;                      /* bit 7 slow-motion request, bit 6 saved step flag, bit 4 HP plates shown, bit 1 waiting for loads
                                           (battle_update) */
         struct {
             u8 slow : 1;               /* bit 7 */
-            u8 hud6 : 1;
+            u8 step_saved : 1;         /* bit 6: SYSFLAG_STEP saved at battle init, restored at exit */
             u8 go_done : 1;            /* bit 5: the start sequence was kicked off (battle_draw_3d) */
-            u8 hud4 : 1;
+            u8 show_plates : 1;        /* bit 4: fade the HP plates in (else out) */
             u8 init_done : 1;          /* bit 3: set by the first battle_draw_3d */
             u8 go_pending : 1;         /* bit 2: cleared with init_done, set elsewhere to start the sequence */
             u8 wait_load : 1;          /* bit 1: waiting for loads */
             u8 b0 : 1;
         } fl;
     };
-    /* 0x41D */ u8 unk41D[3];
+    /* 0x41D */ u8 pad41D[3];
 } BattleState;                        /* size 0x420 */
 GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
 GAME_STATIC_ASSERT(assert_BattleState_acting, GAME_OFFSETOF(BattleState, acting) == 0x3D0);

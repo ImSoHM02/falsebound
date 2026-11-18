@@ -19,29 +19,29 @@ f32 math_sin(s32 angle)
 {
     s16 x = angle;
     f32 sign = 1.0f;
-    s32 a = x;
+    s32 ang = x;
     s32 frac, idx;
-    f32 t0, t1, r;
+    f32 t0, t1, val;
 
     if (x < 0) {
         sign = -1.0f;
-        a = -x;
+        ang = -x;
     }
-    if (a > 0x4000) {
-        a = 0x8000 - a;
+    if (ang > 0x4000) {
+        ang = 0x8000 - ang;
     }
-    if ((a & 0x3FFF) == 0) {
-        if (a == 0x4000) {
+    if ((ang & 0x3FFF) == 0) {
+        if (ang == 0x4000) {
             return sign;
         }
         return 0.0f;
     }
-    idx = a >> 4;
-    frac = a & 0xF;
+    idx = ang >> 4;
+    frac = ang & 0xF;
     t0 = math_sin_table[idx];
     t1 = math_sin_table[idx + 1];
-    r = t0 * (f32) (16 - frac) + t1 * (f32) frac;
-    return sign * r / 16.0f;
+    val = t0 * (f32) (16 - frac) + t1 * (f32) frac;
+    return sign * val / 16.0f;
 }
 
 /*

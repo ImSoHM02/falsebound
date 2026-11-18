@@ -33,12 +33,12 @@ extern "C" {
 // Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like sd_play_a).
 static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u16 pan)
 {
-    int v;
+    int group_vol;
 
     // the group's volume: the master volume through fade curve 0, then through fade curve 1
-    v = sd_volume_curve(g_sd->group[group].fade[1].cur) *
+    group_vol = sd_volume_curve(g_sd->group[group].fade[1].cur) *
         ((g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(g_sd->group[group].fade[0].cur) / 1024) / 1024;
-    return sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, key, id, v, vol, pan);
+    return sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, key, id, group_vol, vol, pan);
 }
 
 // Run the entries of a sequence: `p` points at the probability of the first entry. Each entry whose probability hits
@@ -47,24 +47,24 @@ static inline int snd_seq_run(u16* p, int key)
 {
     u16 prob;
     u16 w0;
-    u16 a;
-    u16 b;
-    u16 c;
-    u16 d;
+    u16 vol_min;
+    u16 vol_max;
+    u16 pan_min;
+    u16 pan_max;
 
     prob = *p;
     p += 1;
     while (prob != 0xFFFF) {
         if (sd_rand() < prob) {
             w0 = p[0];
-            a = p[1];
-            b = p[2];
-            c = p[3];
-            d = p[4];
+            vol_min = p[1];
+            vol_max = p[2];
+            pan_min = p[3];
+            pan_max = p[4];
             p += 5;
             switch (w0 & 0xF000) {
             case 0x9000:
-                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(a, b), sd_rand_range(c, d)) == 0) {
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(vol_min, vol_max), sd_rand_range(pan_min, pan_max)) == 0) {
                     return 0;
                 }
                 break;
@@ -93,10 +93,10 @@ static inline int snd_seq_begin(SndSeqSlot* slot, int cmd)
     int hit;
     u16 prob;
     u16 w0;
-    u16 a;
-    u16 b;
-    u16 c;
-    u16 d;
+    u16 vol_min;
+    u16 vol_max;
+    u16 pan_min;
+    u16 pan_max;
 
     p = sd_seq_by_cmd[cmd & 0xFFF];
     key = p[0];
@@ -105,10 +105,10 @@ static inline int snd_seq_begin(SndSeqSlot* slot, int cmd)
         en = OSDisableInterrupts();
         hit = 0;
         for (i = 0; i < 4; i++) {
-            SndSeqView* t = SND_VIEW(SndSeqView, i, 8);
-            if (t->seq.key == key) {
-                t->seq.id = 0;
-                t->seq.key = 0;
+            SndSeqView* view = SND_VIEW(SndSeqView, i, 8);
+            if (view->seq.key == key) {
+                view->seq.id = 0;
+                view->seq.key = 0;
                 hit = 1;
             }
         }
@@ -129,14 +129,14 @@ static inline int snd_seq_begin(SndSeqSlot* slot, int cmd)
     while (prob != 0xFFFF) {
         if (sd_rand() < prob) {
             w0 = p[0];
-            a = p[1];
-            b = p[2];
-            c = p[3];
-            d = p[4];
+            vol_min = p[1];
+            vol_max = p[2];
+            pan_min = p[3];
+            pan_max = p[4];
             p += 5;
             switch (w0 & 0xF000) {
             case 0x9000:
-                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(a, b), sd_rand_range(c, d)) == 0) {
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(vol_min, vol_max), sd_rand_range(pan_min, pan_max)) == 0) {
                     return 0;
                 }
                 break;
@@ -203,17 +203,17 @@ int sd_seq_step(void)
 // Set up the reverb (command 0x2nnn selects preset nnn) and register it as the AUX A callback
 int sd_reverb_setup(int cmd)
 {
-    SndReverbPreset* r;
+    SndReverbPreset* preset;
 
     switch (cmd & 0xF000) {
     case 0x2000:
-        r = &sd_reverb_presets[cmd & 0xFFF];
-        g_sd->reverb.tempDisableFX = r->disable;
-        g_sd->reverb.time = r->time;
-        g_sd->reverb.preDelay = r->pre_delay;
-        g_sd->reverb.damping = r->damping;
-        g_sd->reverb.coloration = r->coloration;
-        g_sd->reverb.mix = r->mix;
+        preset = &sd_reverb_presets[cmd & 0xFFF];
+        g_sd->reverb.tempDisableFX = preset->disable;
+        g_sd->reverb.time = preset->time;
+        g_sd->reverb.preDelay = preset->pre_delay;
+        g_sd->reverb.damping = preset->damping;
+        g_sd->reverb.coloration = preset->coloration;
+        g_sd->reverb.mix = preset->mix;
         AXFXReverbStdInit(&g_sd->reverb);
         AXRegisterAuxACallback((void (*)(void*, void*))AXFXReverbStdCallback, &g_sd->reverb);
         break;

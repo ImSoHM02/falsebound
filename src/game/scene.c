@@ -717,34 +717,34 @@ u32 vi_wait_frame(u32 start)
 int disc_status_map(void)
 {
     int status;
-    int r;
+    int code;
 
     status = dvd_drive_status();
-    r = -1;
+    code = -1;
     switch (status) {
     case -1:
-        r = 0;
+        code = 0;
         break;
     case 1:
-        r = 1;
+        code = 1;
         break;
     case 4:
-        r = 2;
+        code = 2;
         break;
     case 5:
-        r = 3;
+        code = 3;
         break;
     case 6:
-        r = 4;
+        code = 4;
         break;
     case 8:
-        r = 5;
+        code = 5;
         break;
     case 11:
-        r = 6;
+        code = 6;
         break;
     }
-    return r;
+    return code;
 }
 
 /* Draws the disc error screen for disc_status_map's result. */
@@ -941,10 +941,10 @@ u32 sys_frame_count_inc(void)
 int sys_frame_retraces_set(int elapsed)
 {
     GameSysState* s = &g_sys;
-    int v = MAX(elapsed, s->min_retraces);
+    int retraces = MAX(elapsed, s->min_retraces);
 
-    s->frame_retraces = v;
-    return v;
+    s->frame_retraces = retraces;
+    return retraces;
 }
 
 /* Retraces the last frame took. */
@@ -1171,10 +1171,10 @@ void scene_enter(int scene)
         map_enter(prev == 3);
         break;
     case 8: {
-        int v = s->debug_var[8];
-        int arg = v & 1;
+        int dbg8 = s->debug_var[8];
+        int arg = dbg8 & 1;
 
-        if (!(v & 2)) {
+        if (!(dbg8 & 2)) {
             if (prev == 3) {
                 arg = 0;
             } else if (prev == 2) {
@@ -1234,15 +1234,15 @@ void scene_register_assets(int scene)
         }
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
-                ArmySlot* a = army_slot_get(side, j);
-                Formation* f = formation_get(side, a->id & 0xF);
+                ArmySlot* slot = army_slot_get(side, j);
+                Formation* f = formation_get(side, slot->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                     asset_load(5, f->marshal, f->marshal);
                 }
                 for (k = 0; k < ARMY_MONSTERS; k++) {
-                    if (MON_IS_ROSTER(a->monster[k].id)) {
-                        asset_load(1, a->monster[k].id, monster_card_number(a->monster[k].id));
+                    if (MON_IS_ROSTER(slot->monster[k].id)) {
+                        asset_load(1, slot->monster[k].id, monster_card_number(slot->monster[k].id));
                     }
                 }
             }
@@ -1295,7 +1295,7 @@ void map_stage_setup(int arg)
     s32 i;
     int j;
     int k;
-    int b;
+    int bit;
     int n;
     int model;
     f32 pi = 3.1415927f;
@@ -1329,9 +1329,9 @@ void map_stage_setup(int arg)
         }
         if (p->joint_mask[0] != 0) {
             game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
-            for (b = 0; b < 32; b++) {
-                if (p->joint_mask[0] & (1 << b)) {
-                    mask[b / 8] |= 1 << (b % 8);
+            for (bit = 0; bit < 32; bit++) {
+                if (p->joint_mask[0] & (1 << bit)) {
+                    mask[bit / 8] |= 1 << (bit % 8);
                 }
             }
             model_set_pobj_mask(slot, mask);
@@ -1366,11 +1366,11 @@ void map_stage_setup(int arg)
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
-                ArmySlot* a = army_slot_get(i, j);
+                ArmySlot* army = army_slot_get(i, j);
 
-                if ((a->id & 0xF) < 10) {
+                if ((army->id & 0xF) < 10) {
                     for (k = 0; k < ARMY_MONSTERS; k++) {
-                        int id = a->monster[k].id;
+                        int id = army->monster[k].id;
 
                         if (MON_IS_ROSTER(id)) {
                             model = monster_card_number(id);
@@ -1397,8 +1397,8 @@ void scene_draw_3d(void)
     int scene;
     int slot;
     int k;
-    int a;
-    int b;
+    int frame;
+    int last_frame;
     Mtx mtx;
 
     scene = sys_scene_get(1);
@@ -1424,9 +1424,9 @@ void scene_draw_3d(void)
                 title_draw_3d();
                 break;
             case 10:
-                a = movie_get_cur_frame();
-                b = movie_get_frame_count() - 1;
-                if (a >= 0 && b >= 0) {
+                frame = movie_get_cur_frame();
+                last_frame = movie_get_frame_count() - 1;
+                if (frame >= 0 && last_frame >= 0) {
                     if (movie_draw(3) != 0) {
                         static const GXColor tc = { 0x80, 0x80, 0x80, 0x80 };
                         static const GfxUV uv0 = { 0.0f, 0.0f };
@@ -1466,7 +1466,7 @@ void scene_draw_3d(void)
                         p.v[3].pos.z = 0.0f;
                         gfx_submit(&p.hdr, gfx_get_ot(), 0);
                     }
-                    if (a > 0) {
+                    if (frame > 0) {
                         movie_set_audio_on(1);
                     }
                 }
@@ -1550,10 +1550,10 @@ void scene_draw_3d_hudcam(void)
 /* Euler rotation vector (radians) for math_mtx_euler that turns about the Y axis only. */
 static inline Vec rotation_y(f32 angle)
 {
-    Vec v = { 0.0f, 0.0f, 0.0f };
+    Vec rot = { 0.0f, 0.0f, 0.0f };
 
-    v.y = angle;
-    return v;
+    rot.y = angle;
+    return rot;
 }
 
 /* HUD pass of the current scene. */

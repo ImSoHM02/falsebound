@@ -2019,3 +2019,29 @@ reads; the port's mod files keep these keys); `BattleMonster.unk2D[3]`, `BattleS
 `BattleState.unk3B2[2]` (padding, never touched); `BattleSide.unk10C` (only stored 0); `RankEntry.unkC` (only stored
 0); `GameData.unk258` / `unk25F` (never read); `SndStream.fB0` (never read); `ArenaDef.pad98A` and the environment
 records' `pad5` (padding).
+
+## Names and enums, round 3 (lane RD36, 2026-11-18)
+
+Names only, no type or layout change; every object's sections identical (the renamed functions change only symbol
+names in `card_data.o`, `hub.o` and `map.o`).
+
+| Old | New | Struct / unit | Evidence (short) |
+|---|---|---|---|
+| `fn_800A6D40` / `game_set_unk25B` | `game_get_swap_off` / `game_set_swap_off` | `card_data.c` | getter and setter of the byte below |
+| `GameData.unk25B` | `swap_off` | `save.h` | the options window's SWAP MODE (text 0xB4; 0 ON, 1 OFF): `map_engage_step` pushes the units apart when 0, else they back off |
+| `HubScene.opt_sub` / `saved_sub` | `opt_swap_off` / `saved_swap_off` | `hub.h` | row 3 of the options window, SWAP MODE |
+| `BattleState.hud_407` | `plate_fade` | `battle_types.h` | alpha of the six HP plates (`battle_draw_status_plate`) |
+| `BattleState.hud_408` / `hud_408_step` | `top_plate_slide` / `top_plate_slide_step` | `battle_types.h` | the C-stick slides the top row of plates off the screen and back |
+| `BattleState.hud_40A` | `result_fade` | `battle_types.h` | the result window's panels |
+| `BattleState.hud_40B` | `summary_fade` | `battle_types.h` | `battle_draw_summary` while START is held |
+| `BattleState.hud_40C` | `command_fade` | `battle_types.h` | command menu row 0, faded in during the turn phases |
+| `BattleState.hud_40D` | `card_list_fade` | `battle_types.h` | menu row 1 in `BATTLE_PHASE_ITEM_LIST` (the equipped card list) |
+| `BattleState.hud_40E` | `info_fade` | `battle_types.h` | the information window, `BATTLE_PHASE_INFO` |
+| `BattleState.hud_40F` | `info_detail_fade` | `battle_types.h` | its detail page, `BATTLE_PHASE_INFO_DETAIL` |
+| `BattleState.fl.hud4` | `fl.show_plates` | `battle_types.h` | `plate_fade` steps up while set, down while clear |
+| `BattleState.fl.hud6` | `fl.step_saved` | `battle_types.h` | `sys_step_get()` at init, given back to `sys_step_set` at exit |
+| `MapCursor.unk344` | `arrow_rot` | `map_types.h` | the rot of the arrow's HudXform at MapScene 0x308 (its pos is `pos`, 0x350) |
+| `MapCursor.unk304` / `unk3C1` | `arrow_xf_head` / `ring_xf_head` | `map_types.h` | bytes holding the arrow's and the ring's HudXform heads (`map_draw_3d` builds them through `&...[4]` / `[3]`) |
+| `MapScene.unkE0` | `range_scale_rot` | `map_types.h` | scale and rot of the range ring's HudXform at 0xB0 (matrix `range_view`, pos `range_center`) |
+| `HubFade.unk4`, `HudPanel.unk4`, `HubScene.unkC8` / `unkE4`, `MapScene.unk780` / `unkA5C` / `unkC38` / `unk2A0` | `draw_count`, `draw_count`, `info_draw_count` / `opt_draw_count`, `stat_draw_count` / `sel_draw_count` / `menu_draw_count` / `fade_draw_count` | `hub.h`, `map_types.h` | the counter word after the flags word of every HUD record (as `HubBar.draw_count`), cleared with the flags; nothing counts these up |
+| `BattleMonster.unk2D`, `BattleSide.unkD7` / `unk111`, `BattleState.unk3B2` / `unk41D`, `CardMenu.unk1431`, `MapNode.unk32`, `MapUnit.unk1E`, `MapCamera.unk81`, `MapPadSnap.unkE`, `MapCursor.unk422`, `MapScene.unk35` / `unk45` / `unk7B` / `unk8F` / `unkAD` / `unk98B` / `unkA6E` / `unkC4F` / `unkFAD`, `ArmySlot.unkE` / `unk7D`, `ModelAnim.unk1F` | `pad<offset>` | several | alignment or tail padding, never accessed |
