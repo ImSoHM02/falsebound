@@ -5,9 +5,9 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Game-side light and shadow layer (src/game/light.c): eight light slots on
- * top of HSD_LObj, an optional shadow map per slot, and the render-to-texture
- * pre-pass that draws the shadow casters (light_shadow_prepass, called from frame_begin).
+ * Game-side light and shadow layer (src/game/light.c). It has eight light slots
+ * on top of HSD_LObj and an optional shadow map per slot. It also runs the
+ * render-to-texture pre-pass that draws the shadow casters (light_shadow_prepass, called from frame_begin).
  */
 #ifndef GAME_LIGHT_H
 #define GAME_LIGHT_H
@@ -24,8 +24,8 @@
 
 /*
  * Slot type, stored in GameLight.type. The type decides which HSD light class
- * the slot is rebuilt as (light_remove .. light_set_spot_attn, one creator per type, in
- * descending type order in the unit) and which fields light_restore copies.
+ * the slot is rebuilt as, and which fields light_restore copies. The creators are
+ * light_remove .. light_set_spot_attn, one per type, in descending type order in the unit.
  */
 typedef enum GameLightType {
     GAMELIGHT_NONE = 0,
@@ -39,8 +39,8 @@ typedef enum GameLightType {
 
 /*
  * One light slot, 0x68 bytes. The first 0x5C bytes are the descriptor that
- * HSD_LObjLoadDesc reads: desc.position / desc.interest point at the embedded
- * WObj descriptors and desc.u points at u (HSD_LightPointDesc,
+ * HSD_LObjLoadDesc reads. desc.position / desc.interest point at the embedded
+ * WObj descriptors, and desc.u points at u (HSD_LightPointDesc,
  * HSD_LightSpotDesc or HSD_LightAttn, depending on the type). light_restore also
  * takes a GameLight as its source description, using flags, color, position,
  * interest, u and type.

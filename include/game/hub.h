@@ -7,16 +7,19 @@
  *
  * Mission hub scene (SCENE_HUB = 5, src/game/hub.c,
  * 0x8002D674-0x800301B0). The hub is the story map shown between two
- * missions: a full-screen picture with up to 20 location icons that the story
- * script switches on and off, a script interpreter that runs the mission's
- * story script (dialogue windows, movies, fades, army changes), a menu
- * (A: card menu, Y: sound options, Z: save, START: begin the mission) and the
- * sound options window. After the last mission of a story it runs the memory
- * card save screen and the ending movie and returns to the title.
+ * missions. It has:
+ *  - a full-screen picture with up to 20 location icons that the story
+ *    script switches on and off;
+ *  - a script interpreter that runs the mission's story script (dialogue
+ *    windows, movies, fades, army changes);
+ *  - a menu (A: card menu, Y: sound options, Z: save, START: begin the
+ *    mission) and the sound options window.
+ * After the last mission of a story it runs the memory card save screen and
+ * the ending movie and returns to the title.
  * The scene's state is one 0x2B8 byte block at 0x80195DC8 made of five
- * objects (see the .bss in the source): HubScene, the script context HubScript
- * (also used by the map scene through hub_get_script), two menu panels with a
- * selector, and a 0x14 byte array that this unit never touches.
+ * objects (see the .bss in the source). They are HubScene, the script context
+ * HubScript (also used by the map scene through hub_get_script), two menu
+ * panels with a selector, and a 0x14 byte array that this unit never touches.
  */
 #ifndef GAME_HUB_H
 #define GAME_HUB_H
@@ -192,7 +195,7 @@ typedef struct HubScene {
                                    (replay) or 120 */
     /* 0x00C */ u32 unkC;
     /* 0x010 */ s32 mode;       /* 0 menu / story script, 1 memory card save screen, 2 options window, 4 mission intro
-                                   text, 7 and 9 movie (7 has no setter in this unit, 9 is the ending) */
+                                   text, 7 and 9 movie. 7 has no setter in this unit; 9 is the ending */
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */

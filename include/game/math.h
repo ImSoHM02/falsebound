@@ -5,8 +5,8 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Geometry helpers (src/game/math.c, 0x800A1FB8-0x800A2BA8): intersection and
- * plane tests, the "view space" transforms the 3D effect code uses to place
+ * Geometry helpers (src/game/math.c, 0x800A1FB8-0x800A2BA8). They cover intersection
+ * and plane tests, the "view space" transforms the 3D effect code uses to place
  * things on the HUD, Euler-angle matrices and the pitch/yaw of a direction.
  * Angles are radians. A NULL view matrix means the current camera's view
  * matrix (cam_get_view_mtx_ptr).
@@ -20,7 +20,7 @@
 
 /*
  * Plane n . p + d = 0 with an un-normalised normal. math_plane_from_points fills it from
- * three points, so len is |n| and every distance has to be divided by it.
+ * three points, so len is |n|. Every distance has to be divided by it.
  */
 typedef struct GamePlane {
     /* 0x00 */ Vec normal;
@@ -48,9 +48,9 @@ s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z);
    cam_get_focal_length). */
 s32 math_image_plane_to_world(Vec* out, f32 x, f32 y);
 /*
- * Takes count_m1 + 1 vertices from src through view, writes them over the
- * position slots of prim (the data area is walked with the vtx_prog nibbles:
- * 0xB skips a colour, 0xD a uv pair, 0x9 consumes one src vertex) and returns
+ * Takes count_m1 + 1 vertices from src through view and writes them over the
+ * position slots of prim. The data area is walked with the vtx_prog nibbles:
+ * 0xB skips a colour, 0xD a uv pair, 0x9 consumes one src vertex. Returns
  * whether the average depth is at least 0.1; *depth (optional) gets it.
  */
 s32 math_prim_to_view(Vec* src, MtxPtr view, GfxPrim* prim, f32* depth);

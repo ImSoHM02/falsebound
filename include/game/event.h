@@ -5,11 +5,11 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Event script player (src/game/event.c, 0x800CFFBC-0x800D380C): the
- * story scenes run short byte-code scripts that open dialogue windows (up to
- * three portrait windows plus 13 free ones), show full-screen pictures, fade
- * the screen, load and run effect modules and models, set camera animations
- * and play movies. One script runs at a time. The unit owns the whole state
+ * Event script player (src/game/event.c, 0x800CFFBC-0x800D380C). The story
+ * scenes run short byte-code scripts. They open dialogue windows (up to three
+ * portrait windows plus 13 free ones), show full-screen pictures, fade the
+ * screen, load and run effect modules and models, set camera animations and
+ * play movies. One script runs at a time. The unit owns the whole state
  * (EvtState, 0x801D10B8), a per-frame update (evt_update), the 2D draw pass
  * (evt_draw_2d) and the 3D draw pass with its lights (evt_draw_3d).
  *
@@ -18,9 +18,9 @@
  * neighbouring unit's rodata window in splits.txt but only this unit reads
  * them (they are `extern` here). The script id of a movie or message request
  * is looked up in the 51 entry id table at the start of this unit's rodata
- * (evt_start_id): scripts are started by id, not by index.
+ * (evt_start_id). Scripts are started by id, not by index.
  *
- * The script data is a byte stream, not a struct overlay: every command is
+ * The script data is a byte stream, not a struct overlay. Every command is
  * read byte by byte (16-bit values are big-endian pairs), so nothing here
  * depends on the host byte order.
  */
@@ -40,11 +40,11 @@
 /*
  * One dialogue window, 0x14 bytes. Slots 0..2 are the portrait windows of the
  * story scenes (default positions in lbl_80181184: top-left corners at x = 16,
- * y = 368, 192 and 16), the other 13 are free windows. A window shows up to
- * two portraits and two messages at the same time while it cross-fades from
- * the old to the new one: `face` / `text` are the new ones, the `old_` copies
- * the previous ones, and `*_xfade` is the remaining weight (0x80 = just
- * changed, counts down by 8 per frame, the old one is dropped at 0).
+ * y = 368, 192 and 16). The other 13 are free windows. While a window
+ * cross-fades from the old to the new one, it shows two portraits and two
+ * messages at the same time. `face` / `text` are the new ones, the `old_`
+ * copies the previous ones. `*_xfade` is the remaining weight: 0x80 = just
+ * changed, counts down by 8 per frame, the old one is dropped at 0.
  * A value of 0xFFFF (text) or 0xFF (face) means "none".
  */
 typedef struct EvtWindow {
@@ -113,8 +113,8 @@ typedef struct EvtState {
 
 extern EvtState evt_state;
 
-/* A script command: reads its arguments at pc, stores the wait kind (0 go on, 1 stop after this, 2 stop and stay, 3
-   end) in *wait and returns the next pc. */
+/* A script command: reads its arguments at pc and stores the wait kind in *wait (0 go on, 1 stop after this, 2 stop
+   and stay, 3 end). Returns the next pc. */
 typedef u8* (*EvtCmdFn)(u8* pc, int* wait);
 
 /* 0x800CFFBC: 1 when a script runs and the selected window is one of the three portrait windows. */
@@ -130,8 +130,8 @@ int evt_no_shadow(void);
 int evt_is_running(void);
 /* 0x800D0318: fills the whole 640 x 480 screen with colour (RGBA, one word). */
 void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h);
-/* 0x800D0464: draws an image of an asset (kind, sub, index) centred at (x, y) with size w x h and the source rectangle
-   (sx0, sy0)-(sx1, sy1) (negative = the whole image). */
+/* 0x800D0464: draws an image of an asset (kind, sub, index) centred at (x, y) with size w x h. The source rectangle
+   is (sx0, sy0)-(sx1, sy1) (negative = the whole image). */
 int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color);
 /* 0x800D0784: draws count glyphs centred at x with a dark shadow; returns 0 when there is nothing to draw. */
 int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);

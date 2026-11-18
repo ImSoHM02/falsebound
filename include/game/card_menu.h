@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * The monster / card menu (scenes 1 and 2, src/game/card_menu.c,
- * 0x800C204C-0x800CA3C4): the page that lists the monsters of the roster,
+ * 0x800C204C-0x800CA3C4). It has the page that lists the monsters of the roster,
  * the formation editor, the skill card list, the ranking and the card detail
  * windows. Update handler cmenu_update, HUD pass cmenu_draw_hud, 3D pass cmenu_draw_3d,
  * enter cmenu_enter, exit cmenu_exit. All state lives in one .bss object
@@ -23,8 +23,8 @@
 
 /*
  * One row of the menu pages (cmenu_rows, 8 pages of 4 rows, 12 bytes each, .data): the four
- * entries of a page, one per pad direction. cmenu_build_text_page sets `enabled` and clears it again for
- * the rows that do not apply to the current selection, then hands the row to the text block.
+ * entries of a page, one per pad direction. cmenu_build_text_page sets `enabled`, then clears it again
+ * for the rows that do not apply to the current selection. Then it hands the row to the text block.
  */
 typedef struct CardMenuRow {
     /* 0x00 */ u16 mask;         /* pad button (PAD_BUTTON_*) that selects the row: 0x100 A, 0x200 B, 0x400 X, 0x800 Y,

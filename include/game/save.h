@@ -289,8 +289,8 @@ GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
 
 /*
  * 0x800D380C: reads the word at +0xA13C (SaveCtx.writing) of the save context
- * that save_get_ctx returns. main asks it while GameSysState.save_busy is set;
- * a non-zero answer, together with save_busy, blocks the soft reset.
+ * that save_get_ctx returns. main asks it while GameSysState.save_busy is set.
+ * A non-zero answer, together with save_busy, blocks the soft reset.
  */
 int save_is_busy(void);
 

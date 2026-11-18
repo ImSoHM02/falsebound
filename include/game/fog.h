@@ -21,7 +21,7 @@
  * first member is the descriptor HSD_FogLoadDesc reads, the second the optional
  * screen-space range adjustment it points at. fog_init clears the first 0x64
  * bytes at boot. The unit's .bss range is 0x80 bytes and the next unit's .bss
- * (card_data) starts at 0x801BCA80, so the tail is explicit padding that keeps
+ * (card_data) starts at 0x801BCA80. So the tail is explicit padding that keeps
  * that address (an `align:32` hint on card_data's .bss in splits.txt would give
  * the same layout). Every field is written by fog_set and read by fog_apply.
  */
@@ -51,12 +51,12 @@ int fog_apply(void);
 
 /*
  * 0x800A4D38: replaces the current fog. type is the stage's fog type 0..5
- * (0 = off; 1..5 map to GX_FOG_LIN, EXP, EXP2, REVEXP, REVEXP2); anything else
+ * (0 = off; 1..5 map to GX_FOG_LIN, EXP, EXP2, REVEXP, REVEXP2). Anything else
  * returns 0, as does a NULL colour. The previous HSD fog object is released
- * first. When center or width is non-negative both are stored and the current
+ * first. When center or width is non-negative, both are stored and the current
  * GX projection is captured as the adjustment's matrix. start/end are the fog
- * range in view-space units (HSD_FogSet passes them to GXSetFog together with
- * the current camera's near and far plane). Returns 1.
+ * range in view-space units. HSD_FogSet passes them to GXSetFog together with
+ * the current camera's near and far plane. Returns 1.
  */
 int fog_set(int type, GXColor* color, int center, int width, f32 start, f32 end);
 

@@ -18,8 +18,8 @@
 /*
  * The HUD camera is slot 1 of the camera table (CamSlot at 0x801BA8B4 + 0x6C).
  * Its descriptor template (0x800EC328) is an orthographic camera with
- * viewport and scissor 640 x 480, near 0.1, far 16384 and bounds
- * left -320, right 320, top 240, bottom -240, i.e. the 4:3 screen is fixed at
+ * viewport and scissor 640 x 480, near 0.1 and far 16384. Its bounds are
+ * left -320, right 320, top 240, bottom -240: the 4:3 screen is fixed at
  * build time. The bounds live at CamSlot[1] + 0x30 (top), +0x34 (bottom),
  * +0x38 (left) and +0x3C (right) as f32 after initialisation by cam_init_hud_slot.
  */
@@ -28,7 +28,7 @@
 
 /*
  * Textured quad of the HUD (the "sprite" the game builds on the stack or keeps
- * inside widgets), read by hud_draw_sprite which sets up the GX state and then
+ * inside widgets). hud_draw_sprite reads it: it sets up the GX state and then
  * calls the draw primitive gfx_draw_prim. Only the fields read by the draw
  * function are listed. Widgets embed it at the start (their first word, bit 0,
  * is tested as "active" everywhere) and add their own state after +0x3C.

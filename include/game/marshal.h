@@ -10,11 +10,11 @@
  * scenes work with.
  *
  * Model. A side (GameData.army 0 = the player, 1 = the opponent) owns a
- * roster of monsters and, per marshal slot (0..9), a MarshalRec and a Formation
- * (one marshal type and three monster ids). army_slot_build turns one formation
- * into an ArmySlot (a "unit" of one marshal and up to three monsters) with all
- * stats computed by stats_compute. Both scenes keep pointers into the ArmySlot
- * array that lives inside GameData (0x114C and 0x2398), not copies.
+ * roster of monsters. Per marshal slot (0..9) it owns a MarshalRec and a
+ * Formation (one marshal type and three monster ids). army_slot_build turns one
+ * formation into an ArmySlot (a "unit" of one marshal and up to three monsters)
+ * with all stats computed by stats_compute. Both scenes keep pointers into the
+ * ArmySlot array that lives inside GameData (0x114C and 0x2398), not copies.
  */
 #ifndef GAME_MARSHAL_H
 #define GAME_MARSHAL_H
@@ -143,7 +143,7 @@ GAME_STATIC_ASSERT(assert_sizeof_UnitSetup, sizeof(UnitSetup) == 0x11);
 /*
  * One mission of a story, 0x8E bytes. The three arrays (22, 21 and 10
  * entries; counts in u8[3] at 0x8015AFFC) are at 0x80159118, 0x80159D4C and
- * 0x8015A8F4, reached through the pointer table at 0x8018C380 (.data).
+ * 0x8015A8F4. They are reached through the pointer table at 0x8018C380 (.data).
  * mission_get_stage returns the stage number of the current mission.
  */
 typedef struct MissionDef {

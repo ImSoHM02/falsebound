@@ -48,9 +48,9 @@ extern SelRectState ui_boxes;
 
 /*
  * One message slot of a dialog text block (ui_text_block_set_msg / ui_text_block_set_text fill it).
- * text is a u16 glyph code array when len has bit 0x4000 set (the low 13 bits
- * are the count), otherwise len & 0x1FFF is a message index (text_get_message) or,
- * when that is zero, text is a printf-style string (text_format_codes).
+ * When len has bit 0x4000 set, text is a u16 glyph code array (the low 13 bits are the count).
+ * Otherwise len & 0x1FFF is a message index (text_get_message). When that is zero, text is a
+ * printf-style string (text_format_codes).
  */
 typedef struct TextSlot {
     /* 0x00 */ void* text;

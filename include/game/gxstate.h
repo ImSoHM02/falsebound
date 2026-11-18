@@ -5,10 +5,10 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * The 2D / immediate-mode render layer (src/game/gxstate.c): EFB copy
- * textures, the packed "prim" descriptors the HUD code builds on the stack and
- * hands to gfx_draw_prim, and the shadow copy of the GX state that avoids
- * redundant GX calls.
+ * The 2D / immediate-mode render layer (src/game/gxstate.c). It holds EFB copy
+ * textures and the packed "prim" descriptors the HUD code builds on the stack
+ * and hands to gfx_draw_prim. It also keeps a shadow copy of the GX state that
+ * avoids redundant GX calls.
  */
 #ifndef GAME_GXSTATE_H
 #define GAME_GXSTATE_H
@@ -84,9 +84,9 @@ typedef u32 GfxTexRef;
 
 #endif
 /*
- * Immediate-mode primitive descriptor ("prim"): the HUD builds one on the
+ * Immediate-mode primitive descriptor ("prim"). The HUD builds one on the
  * stack (header plus a data area that grows with the vertex count) and
- * hands it to gfx_draw_prim, which sets up the GX state from the flag bits and
+ * hands it to gfx_draw_prim. That sets up the GX state from the flag bits and
  * emits the vertices. All the flag bits live in a 20 bit field.
  *
  * flags (bit numbers are LSB = 0):
@@ -200,7 +200,7 @@ typedef struct GfxRectLayer {
  * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
  * Every bucket starts like an empty prim (header word with type 0xF, then
  * the next pointer). The buckets are chained from the highest index down to
- * index 0 and a sentinel (next = -1) sits in front of bucket 0, so a walk
+ * index 0. A sentinel (next = -1) sits in front of bucket 0. So a walk
  * from the last bucket visits the prims of the highest bucket first.
  */
 typedef struct GfxBucket {

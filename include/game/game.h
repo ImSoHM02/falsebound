@@ -60,8 +60,8 @@ typedef enum SceneOp {
  * Cleared and initialised by sys_core_init.
  *
  * Frame timing. The retail main loop (main @ 0x80005BA0) runs one iteration
- * per displayed frame. It samples VIGetRetraceCount() at the top and, after
- * presenting, waits (vi_wait_frame) until at least min_retraces vertical
+ * per displayed frame. It samples VIGetRetraceCount() at the top. After
+ * presenting, it waits (vi_wait_frame) until at least min_retraces vertical
  * retraces have elapsed since that sample. min_retraces starts at 2, so
  * logic and rendering both run at 30 Hz (60/2). frame_retraces records how
  * many retraces the finished frame really took (never below min_retraces).

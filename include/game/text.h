@@ -10,14 +10,15 @@
  * message table decoder.
  *
  * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
- * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
- * row = code / 10 % 10, 10 x 10 cells per page, fetched with asset_get_image(8, 0,
- * page)). Bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
- * code recorded by text_init as TextState.newline_code ends a line.
+ * a 24x24 cell in the font textures: page = code / 100, column = code % 10,
+ * row = code / 10 % 10, 10 x 10 cells per page. The page is fetched with
+ * asset_get_image(8, 0, page). Bit 0x2000 marks a half-width glyph (12 px
+ * instead of 24 px). The code recorded by text_init as TextState.newline_code
+ * ends a line.
  *
  * Messages: text_msg_index is a table of u32 indices (in u16 units) into the
- * u16 text blob text_bank (blob and table are rodata of a data-only unit
- * that sits between math and light). A message is a run of 16-bit nodes:
+ * u16 text blob text_bank. Blob and table are rodata of a data-only unit
+ * that sits between math and light. A message is a run of 16-bit nodes:
  *   bit 15 (0x8000)  last node of the message / of the sub-run
  *   bit 14 (0x4000)  reference node: bits 0..5 = number of u16 to expand,
  *                    bits 6..12 = start offset (in u16) inside the target,
@@ -87,11 +88,11 @@ int text_draw_box(int x, int y, int w, int h, GXColor* color);
 
 /*
  * 0x80090D1C: printf-style formatting into glyph codes. Formats (fmt, ...)
- * into a 256 byte buffer, then converts it (ASCII and Shift-JIS, a Shift-JIS
- * full-width Latin letter maps to the glyph of the ASCII letter) into at most
- * max codes in out. style 0 selects the base glyph of message 2 (half-width
- * bit set), anything else that of message 3. Returns the number of codes, or
- * 0 for a NULL format.
+ * into a 256 byte buffer, then converts it into at most max codes in out.
+ * It converts ASCII and Shift-JIS; a Shift-JIS full-width Latin letter maps to
+ * the glyph of the ASCII letter. style 0 selects the base glyph of message 2
+ * (half-width bit set), anything else that of message 3. Returns the number of
+ * codes, or 0 for a NULL format.
  */
 int text_format_codes(int max, u16* out, int style, const char* fmt, ...);
 
