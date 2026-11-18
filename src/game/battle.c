@@ -7512,11 +7512,11 @@ s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
         return 0;
     }
     img = desc->image;
-    prim.hdr.flags = 0x807;
-    prim.hdr.tag = 0x48;
+    prim.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    prim.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
-    prim.hdr.vtx_prog = 0x9D9DB;
+    prim.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -7916,9 +7916,9 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
     c.g = (color >> 16) & 0xFF;
     c.b = (color >> 8) & 0xFF;
     c.a = color & 0xFF;
-    prim.hdr.flags = 0x86;
+    prim.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     prim.hdr.count_m1 = 3;
-    prim.hdr.tag = 0x58;
+    prim.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     col = c;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
@@ -7974,11 +7974,11 @@ void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     BattleState* b = &g_battle;
     GfxRectPrim prim;
 
-    prim.hdr.flags = 7;
-    prim.hdr.tag = 0x30;
+    prim.hdr.flags = GFX_PRIM_RECT;
+    prim.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
-    prim.hdr.vtx_prog = 0x99B;
+    prim.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -8020,11 +8020,11 @@ void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     x1 = (s32) ((f32) x1 - 320.0f);
     y1 = (s32) ((f32) y1 - 240.0f);
     gfx_set_line_width(width, 5);
-    prim.hdr.flags = 2;
-    prim.hdr.tag = 0x30;
+    prim.hdr.flags = GFX_PRIM_LINE_STRIP;
+    prim.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
-    prim.hdr.vtx_prog = 0x99B;
+    prim.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -8083,13 +8083,13 @@ s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f
     if (h < 0.0f) {
         h = ey - oy;
     }
-    prim.hdr.flags = 0x807;
+    prim.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     prim.hdr.count_m1 = 1;
-    prim.hdr.tag = 0x48;
+    prim.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     prim.hdr.tex_layers = 0;
     x -= 320.0f;
     y -= 240.0f;
-    prim.hdr.vtx_prog = 0x9D9DB;
+    prim.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -8163,11 +8163,11 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     if (h < 0.0f) {
         h = ey - oy;
     }
-    prim.hdr.flags = 0x886;
-    prim.hdr.tag = 0x78;
+    prim.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    prim.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     prim.hdr.count_m1 = 3;
     prim.hdr.tex_layers = 0;
-    prim.hdr.vtx_prog = 0x00009DB9DB9DB9DBULL;
+    prim.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else

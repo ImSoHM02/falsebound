@@ -24,18 +24,18 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
 
     ot = gfx_get_ot();
     base = w->spin * w->frame;
-    dead.flags = 0;
-    dead.tag = 0x28;
+    dead.flags = GFX_PRIM_POINTS;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);

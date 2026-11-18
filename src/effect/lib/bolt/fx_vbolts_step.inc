@@ -77,9 +77,9 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
             if (nout < 2) {
                 continue;
             }
-            fx_prim_hdr(&qa.hdr, 0x86, 0x58, 0x9B9B9B9Bull);
-            fx_prim_hdr(&q[0].hdr, 6, 0x48, 0x9999Bull);
-            fx_prim_hdr(&q[1].hdr, 6, 0x48, 0x9999Bull);
+            fx_prim_hdr(&qa.hdr, GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS, GFX_PRIM_SIZE_COLOR_POS_X4, GFX_VTX_PROG_COLOR_POS_X4);
+            fx_prim_hdr(&q[0].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
+            fx_prim_hdr(&q[1].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
             prim_set_mtx(&qa.hdr, 1);
             prim_set_mtx(&q[0].hdr, 1);
             prim_set_mtx(&q[1].hdr, 1);

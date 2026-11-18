@@ -43,11 +43,11 @@ static s32 fx_strips_step_b159(FxStripB* strip, GfxOT* ot, s32 count)
         math_mtx_euler(model_view, &strip->rot);
         math_mtx_translate_apply(model_view, &strip->pos);
         PSMTXConcat(view, model_view, model_view);
-        q.hdr.flags = 0x806;
-        q.hdr.tag = 0x70;
+        q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+        q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
         q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9D9D9D9DBull;
+        q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
         q.hdr.next = NULL;
         prim_set_tex(&q.hdr, tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {

@@ -43,11 +43,11 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
         math_mtx_euler(m, &f->rot);
         math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
-        tri.hdr.flags = 3;
-        tri.hdr.tag = 0x40;
+        tri.hdr.flags = GFX_PRIM_TRIANGLES;
+        tri.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X3;
         tri.hdr.count_m1 = 2;
         tri.hdr.tex_layers = 0;
-        tri.hdr.vtx_prog = 0x999B;
+        tri.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X3;
         tri.hdr.next = NULL;
         prim_set_blend_mode(&tri.hdr, f->blend);
         prim_set_mtx(&tri.hdr, 1);

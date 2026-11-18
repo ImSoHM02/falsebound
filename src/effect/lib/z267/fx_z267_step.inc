@@ -100,11 +100,11 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         PSMTXConcat(view_mtx, srt_mtx, ctl->full);
     }
     ctl->flags = 0;
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     math_world_to_view(&w->a, ctl->view, &dead.pos, &z[0]);

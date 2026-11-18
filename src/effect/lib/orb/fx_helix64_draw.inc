@@ -41,18 +41,18 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
     u8 ca2;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    quad.q.hdr.flags = 0x886;
+    quad.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     quad.q.hdr.count_m1 = 3;
-    quad.q.hdr.tag = 0x78;
+    quad.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     quad.q.hdr.tex_layers = 0;
-    quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     quad.q.hdr.next = NULL;
     prim_set_mtx(&quad.q.hdr, 1);
     prim_set_tex_keep_mode(&quad.q.hdr, w->tex, 0);

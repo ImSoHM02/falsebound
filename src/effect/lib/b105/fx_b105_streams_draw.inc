@@ -14,8 +14,8 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     u8 ca;
     GfxOT* ot = gfx_get_ot();
 
-    q.hdr.flags = 0x82;
-    q.hdr.tag = 0x58;
+    q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_LINE_STRIP;
+    q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9B;

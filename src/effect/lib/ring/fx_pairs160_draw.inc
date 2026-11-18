@@ -39,25 +39,25 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
     f32 sv;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    quad.hdr.flags = 0x806;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     quad.hdr.count_m1 = 3;
-    quad.hdr.tag = 0x70;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
-    halo_quad.hdr.flags = 0x806;
+    halo_quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     halo_quad.hdr.count_m1 = 3;
-    halo_quad.hdr.tag = 0x70;
+    halo_quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     halo_quad.hdr.tex_layers = 0;
-    halo_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    halo_quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     halo_quad.hdr.next = NULL;
     prim_set_mtx(&halo_quad.hdr, 1);
     if (w->blend == 0) {

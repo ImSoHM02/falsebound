@@ -50,11 +50,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     s32 k;
     u8 alpha;
 
-    screen_q.hdr.flags = 6;
-    screen_q.hdr.tag = 0x48;
+    screen_q.hdr.flags = GFX_PRIM_QUADS;
+    screen_q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X4;
     screen_q.hdr.count_m1 = 3;
     screen_q.hdr.tex_layers = 0;
-    screen_q.hdr.vtx_prog = 0x9999Bull;
+    screen_q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
     screen_q.hdr.next = NULL;
     prim_set_blend_mode(&screen_q.hdr, 1);
     prim_set_mtx(&screen_q.hdr, 2);
@@ -65,8 +65,8 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     screen_q.pos[0].y = screen_q.pos[1].y = -240.0f;
     screen_q.pos[2].y = screen_q.pos[3].y = 240.0f;
     tex = (GameTexBuf*)fx_tex_slot_get(3);
-    strip.hdr.flags = 0x807;
-    strip.hdr.tag = 0x48;
+    strip.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    strip.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     strip.hdr.count_m1 = 1;
     strip.hdr.tex_layers = 0;
     strip.hdr.vtx_prog = 0x9D9DBull;
@@ -197,11 +197,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
         alpha = (0x30 - frame) * 8;
     }
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
-    q.q.hdr.flags = 0x886;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 2);
     q.q.hdr.flags |= 0x40000;

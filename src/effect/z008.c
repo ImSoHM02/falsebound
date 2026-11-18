@@ -492,11 +492,11 @@ s32 _unresolved(void* arg, s32 cmd)
             tick = 1;
         }
         if (tick != 0) {
-            quad.hdr.flags = 6;
-            quad.hdr.tag = 0x48;
+            quad.hdr.flags = GFX_PRIM_QUADS;
+            quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X4;
             quad.hdr.count_m1 = 3;
             quad.hdr.tex_layers = 0;
-            quad.hdr.vtx_prog = 0x9999Bull;
+            quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
             quad.hdr.next = NULL;
             prim_set_blend_mode(&quad.hdr, 1);
             prim_set_mtx(&quad.hdr, 2);

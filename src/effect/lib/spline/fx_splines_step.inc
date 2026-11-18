@@ -119,12 +119,12 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         if (fx_spline3(&sp[1]) == 0) {
             continue;
         }
-        q.q.hdr.flags = 0x886;
+        q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
         total = (sp[0].n - 1) * sp[0].m;
         q.q.hdr.count_m1 = 3;
-        q.q.hdr.tag = 0x78;
+        q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
         q.q.hdr.tex_layers = 0;
-        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         q.q.hdr.next = NULL;
         prim_set_mtx(&q.q.hdr, 1);
         prim_set_blend_mode(&q.q.hdr, 1);

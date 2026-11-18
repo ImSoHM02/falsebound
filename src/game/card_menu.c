@@ -3185,8 +3185,8 @@ int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y,
     }
     x -= 320.0f;
     y -= 240.0f;
-    q.hdr.flags = 0x807;
-    q.hdr.tag = 0x48;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
@@ -3223,8 +3223,8 @@ int cmenu_draw_capture(int x, int y, int w, int h, u32 color)
 
     x = (int) ((f32) x - 320.0f);
     y = (int) ((f32) y - 240.0f);
-    q.hdr.flags = 0x807;
-    q.hdr.tag = 0x48;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
@@ -3264,11 +3264,11 @@ void cmenu_fill_rect(int x, int y, int w, int h, u32 color)
 
     x = (int) ((f32) x - 320.0f);
     y = (int) ((f32) y - 240.0f);
-    p.hdr.flags = 7;
-    p.hdr.tag = 0x30;
+    p.hdr.flags = GFX_PRIM_RECT;
+    p.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     p.hdr.count_m1 = 1;
     p.hdr.tex_layers = 0;
-    p.hdr.vtx_prog = 0x99B;
+    p.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
 #ifdef TARGET_PC
     p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -3298,11 +3298,11 @@ void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color)
     x1 = (int) ((f32) x1 - 320.0f);
     y1 = (int) ((f32) y1 - 240.0f);
     gfx_set_line_width(width, 5);
-    p.hdr.flags = 2;
-    p.hdr.tag = 0x30;
+    p.hdr.flags = GFX_PRIM_LINE_STRIP;
+    p.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     p.hdr.count_m1 = 1;
     p.hdr.tex_layers = 0;
-    p.hdr.vtx_prog = 0x99B;
+    p.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
 #ifdef TARGET_PC
     p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else

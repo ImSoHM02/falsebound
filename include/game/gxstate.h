@@ -122,6 +122,52 @@ typedef struct GfxPrim {
 
 #define GFX_PRIM_DATA(p) ((u8*)((p) + 1))
 
+/* Primitive types (GfxPrim.flags bits 0..3) and the flag bits the draw code sets with them. */
+#define GFX_PRIM_POINTS 0
+#define GFX_PRIM_LINES 1
+#define GFX_PRIM_LINE_STRIP 2
+#define GFX_PRIM_TRIANGLES 3
+#define GFX_PRIM_TRI_STRIP 4
+#define GFX_PRIM_TRI_FAN 5
+#define GFX_PRIM_QUADS 6
+#define GFX_PRIM_RECT 7          /* axis-aligned rectangle given by two corners */
+#define GFX_PRIM_VTX_COLOR 0x80  /* one colour per vertex (otherwise one colour for the prim) */
+#define GFX_PRIM_TEXTURED 0x800  /* texture coordinates and a GfxPrimTex block */
+
+/*
+ * Vertex programs (GfxPrim.vtx_prog) of the common prim shapes. COLOR_..._Xn: n vertices of their own
+ * colour; ONE_COLOR_..._Xn: one colour for the prim, then n vertices. Each literal keeps the type the
+ * draw code writes (int, or unsigned long long where the program needs more than 32 bits).
+ */
+#define GFX_VTX_PROG_COLOR_POS_X1 0x9B
+#define GFX_VTX_PROG_COLOR_POS_X2 0x9B9B
+#define GFX_VTX_PROG_COLOR_POS_X3 0x9B9B9B
+#define GFX_VTX_PROG_COLOR_POS_X4 0x9B9B9B9Bull
+#define GFX_VTX_PROG_COLOR_UV_POS_X3 0x9DB9DB9DBull
+#define GFX_VTX_PROG_COLOR_UV_POS_X4 0x9DB9DB9DB9DBull
+#define GFX_VTX_PROG_ONE_COLOR_POS_X2 0x99B
+#define GFX_VTX_PROG_ONE_COLOR_POS_X3 0x999B
+#define GFX_VTX_PROG_ONE_COLOR_POS_X4 0x9999Bull
+#define GFX_VTX_PROG_ONE_COLOR_UV_POS_X2 0x9D9DB
+#define GFX_VTX_PROG_ONE_COLOR_UV_POS_X4 0x9D9D9D9DBull
+
+/*
+ * Record sizes (GfxPrim.tag) of the prims with those vertex programs, as the draw code builds them:
+ * header, vertex data and the texture block when textured, rounded up to 8 bytes. The one-vertex
+ * COLOR_POS_X1 record also has room for a texture coordinate (FxPrim1).
+ */
+#define GFX_PRIM_SIZE_COLOR_POS_X1 0x28
+#define GFX_PRIM_SIZE_COLOR_POS_X2 0x38
+#define GFX_PRIM_SIZE_COLOR_POS_X3 0x48
+#define GFX_PRIM_SIZE_COLOR_POS_X4 0x58
+#define GFX_PRIM_SIZE_COLOR_UV_POS_X3 0x60
+#define GFX_PRIM_SIZE_COLOR_UV_POS_X4 0x78
+#define GFX_PRIM_SIZE_ONE_COLOR_POS_X2 0x30
+#define GFX_PRIM_SIZE_ONE_COLOR_POS_X3 0x40
+#define GFX_PRIM_SIZE_ONE_COLOR_POS_X4 0x48
+#define GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2 0x48
+#define GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4 0x70
+
 typedef struct GfxUV {
     f32 u, v;
 } GfxUV;
@@ -357,7 +403,7 @@ typedef struct DrawQuadUV {
  * gfx_draw_main_tex_fullscreen.
  */
 typedef struct DrawQuad {
-    /* 0x00 */ u32 tag : 8;      /* 0x48 from main, 0x30 from the scene helpers (draw order / owner id) */
+    /* 0x00 */ u32 tag : 8;      /* record size in bytes: 0x48 from main, 0x30 from the scene helpers */
     /* 0x00 */ u32 layers : 2;   /* number of colour layers minus one, 1 = two layers */
     /* 0x00 */ u32 extra : 2;    /* number of additional texture layers, 0 */
     /* 0x00 */ u32 flags : 20;   /* low nibble 7 = quad, bit 11 textured, bit 18 (0x40000) and 0x4000 used by callers */

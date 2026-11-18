@@ -14,15 +14,15 @@ static void fx_z298_disc_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    quad.hdr.flags = 0x86;
-    quad.hdr.tag = 0x58;
+    quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
     quad.hdr.vtx_prog = 0x9B9B9B9B;

@@ -19,18 +19,18 @@ static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbR1Work* w, void* unused)
     s32 i;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
+    dead.flags = GFX_PRIM_POINTS;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    quad.q.hdr.flags = 0x886;
+    quad.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     quad.q.hdr.count_m1 = 3;
-    quad.q.hdr.tag = 0x78;
+    quad.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     quad.q.hdr.tex_layers = 0;
-    quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     quad.q.hdr.next = NULL;
     prim_set_mtx(&quad.q.hdr, 1);
     fx_quad_texture(&quad.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);

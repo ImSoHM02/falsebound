@@ -46,11 +46,11 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         math_mtx_euler(m, &f->rot);
         math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
-        q.hdr.flags = 6;
-        q.hdr.tag = 0x48;
+        q.hdr.flags = GFX_PRIM_QUADS;
+        q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X4;
         q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9999Bull;
+        q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 1);

@@ -61,11 +61,11 @@ static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
             start.y -= 2.0f * ((dst->y - start.y) / (f32)e->life);
             start.z -= 2.0f * ((dst->z - start.z) / (f32)e->life);
         }
-        q.hdr.flags = 0x886;
-        q.hdr.tag = 0x78;
+        q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+        q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
         q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         q.hdr.next = NULL;
         prim_set_mtx(&q.hdr, 1);
         prim_set_blend_mode(&q.hdr, 1);

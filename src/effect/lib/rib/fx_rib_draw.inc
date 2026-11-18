@@ -24,18 +24,18 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     s32 i;
 
     ot = gfx_get_ot();
-    q.q.hdr.flags = 0x886;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    q2.hdr.flags = 0x82;
-    q2.hdr.tag = 0x58;
+    q2.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_LINE_STRIP;
+    q2.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q2.hdr.count_m1 = 3;
     q2.hdr.tex_layers = 0;
-    q2.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q2.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     q2.hdr.next = NULL;
     prim_set_mtx(&q2.hdr, 1);
     fx_quad_texture(&q.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);

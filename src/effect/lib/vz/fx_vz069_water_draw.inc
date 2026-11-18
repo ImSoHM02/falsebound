@@ -22,18 +22,18 @@ static void fx_vz069_water_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
 
     scroll = 0.01f * (f32)w->frame;
     ot = gfx_get_ot();
-    q.q.hdr.flags = 0x886;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    qs.q.hdr.flags = 0x886;
+    qs.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     qs.q.hdr.count_m1 = 3;
-    qs.q.hdr.tag = 0x78;
+    qs.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     qs.q.hdr.tex_layers = 0;
-    qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qs.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     qs.q.hdr.next = NULL;
     prim_set_mtx(&qs.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[5], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);

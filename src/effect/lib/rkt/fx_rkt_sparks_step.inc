@@ -47,11 +47,11 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
                 s->vel.y = -(0.7f * s->vel.y);
             }
         }
-        q.hdr.flags = 0x882;
-        q.hdr.tag = 0x60;
+        q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_LINE_STRIP;
+        q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X3;
         q.hdr.count_m1 = 2;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9DB9DB9DBull;
+        q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X3;
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);

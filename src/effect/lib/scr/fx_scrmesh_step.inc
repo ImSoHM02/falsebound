@@ -88,11 +88,11 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     scratch.head.x = w->src.x + w->dir.x * (f32)w->head_prog / 16384.0f;
     scratch.head.y = w->src.y + w->dir.y * (f32)w->head_prog / 16384.0f;
     scratch.head.z = w->src.z + w->dir.z * (f32)w->head_prog / 16384.0f;
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     math_world_to_view(&w->src, ctl->view, &dead.pos, &depth[0]);

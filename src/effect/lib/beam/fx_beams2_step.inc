@@ -50,11 +50,11 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
         beam->rot.x = beam->rot.x + beam->drot.x;
         beam->rot.y = beam->rot.y + beam->drot.y;
         beam->rot.z = beam->rot.z + beam->drot.z;
-        q.hdr.flags = 0x83;
-        q.hdr.tag = 0x48;
+        q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
+        q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
         q.hdr.count_m1 = 2;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9B9B9B;
+        q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X3;
         q.hdr.next = NULL;
         if (beam->flags & 4) {
             prim_set_blend_mode(&q.hdr, 0);

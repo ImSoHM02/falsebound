@@ -45,11 +45,11 @@ static s32 fx_rkt_beams_step(FxRktBeam* beam, GfxOT* ot, s32 count)
         } else {
             len = beam->life_max - beam->life;
         }
-        q.hdr.flags = 0x83;
-        q.hdr.tag = 0x48;
+        q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
+        q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
         q.hdr.count_m1 = 2;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9B9B9B;
+        q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X3;
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);

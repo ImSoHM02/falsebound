@@ -49,9 +49,9 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        fx_b159_prim_hdr(&q.hdr, 0x86, 0x58, 0x9B9B9B9Bull);
-        fx_b159_prim_hdr(&end_q[0].hdr, 6, 0x48, 0x9999Bull);
-        fx_b159_prim_hdr(&end_q[1].hdr, 6, 0x48, 0x9999Bull);
+        fx_b159_prim_hdr(&q.hdr, GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS, GFX_PRIM_SIZE_COLOR_POS_X4, GFX_VTX_PROG_COLOR_POS_X4);
+        fx_b159_prim_hdr(&end_q[0].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
+        fx_b159_prim_hdr(&end_q[1].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
         prim_set_mtx(&q.hdr, 1);
         prim_set_mtx(&end_q[0].hdr, 1);
         prim_set_mtx(&end_q[1].hdr, 1);

@@ -45,11 +45,11 @@ static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWDrawR1Work* w, FxRiteW
     u8 tail_b;
 
     ot = gfx_get_ot();
-    q.q.hdr.flags = 0x886;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
@@ -63,11 +63,11 @@ static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWDrawR1Work* w, FxRiteW
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 2; i++) {

@@ -16,18 +16,18 @@ static void fx_discs12_draw_slf271(FxOrb64Ctl* host, FxSlf271DiscsWork* w, FxSlf
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
+    q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);

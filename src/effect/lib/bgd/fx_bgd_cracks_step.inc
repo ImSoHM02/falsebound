@@ -60,9 +60,9 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
         }
         e->size = e->size + e->dsize;
         age = e->life_max - e->life;
-        fx_bgd_prim_hdr(&q.q.hdr, 0x886, 0x78, 0x9DB9DB9DB9DBull);
-        fx_bgd_prim_hdr(&end_q[0].hdr, 6, 0x48, 0x9999Bull);
-        fx_bgd_prim_hdr(&end_q[1].hdr, 6, 0x48, 0x9999Bull);
+        fx_bgd_prim_hdr(&q.q.hdr, GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS, GFX_PRIM_SIZE_COLOR_UV_POS_X4, GFX_VTX_PROG_COLOR_UV_POS_X4);
+        fx_bgd_prim_hdr(&end_q[0].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
+        fx_bgd_prim_hdr(&end_q[1].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
         prim_set_mtx(&q.q.hdr, 1);
         prim_set_mtx(&end_q[0].hdr, 1);
         prim_set_mtx(&end_q[1].hdr, 1);

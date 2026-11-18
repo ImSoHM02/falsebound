@@ -25,11 +25,11 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
 
     spin = w->frame * w->sspin;
     ot = gfx_get_ot();
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
@@ -43,11 +43,11 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    proj.hdr.flags = 0;
-    proj.hdr.tag = 0x28;
+    proj.hdr.flags = GFX_PRIM_POINTS;
+    proj.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     proj.hdr.count_m1 = 0;
     proj.hdr.tex_layers = 0;
-    proj.hdr.vtx_prog = 0x9B;
+    proj.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     proj.hdr.next = NULL;
     prim_set_mtx(&proj.hdr, 1);
     for (i = 0; i < 12; i++) {

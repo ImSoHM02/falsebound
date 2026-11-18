@@ -23,11 +23,11 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     w->start = ctl->dst;
     w->spark_org = ctl->dst;
     w->dst = ctl->dst;
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     math_world_to_view(&ctl->src, ctl->view, &dead.pos, &end_depth[0]);

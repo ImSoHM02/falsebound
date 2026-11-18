@@ -13,11 +13,11 @@ static void fx_heal_disc_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     s32 k;
 
     ot = gfx_get_ot();
-    q.hdr.flags = 0x86;
+    q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.hdr.count_m1 = 3;
-    q.hdr.tag = 0x58;
+    q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);

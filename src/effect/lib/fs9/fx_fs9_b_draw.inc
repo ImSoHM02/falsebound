@@ -47,11 +47,11 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     cell_h = w->atlas[5];
     phase = w->b_spin * frame;
     scroll = FX_MOD(cell_w * frame, w->atlas[0]);
-    quad.hdr.flags = 0x806;
-    quad.hdr.tag = 0x70;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     bottom_v = (f32)(w->b_atlas[1] + w->b_atlas[3]) / w->b_th;
@@ -69,11 +69,11 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     quad.v[3].uv.v = bottom_v;
     prim_set_blend_mode(&quad.hdr, 1);
     prim_set_flag_bits(&quad.hdr, 0x40000);
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < ctl->nb; i++) {

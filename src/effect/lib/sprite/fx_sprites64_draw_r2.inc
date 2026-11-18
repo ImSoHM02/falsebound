@@ -42,18 +42,18 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64DrawR2Work* w, 
     u8 ca;
 
     ot = gfx_get_ot();
-    quad.hdr.flags = 0x806;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     quad.hdr.count_m1 = 3;
-    quad.hdr.tag = 0x70;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
-    quad2.hdr.flags = 0x806;
+    quad2.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     quad2.hdr.count_m1 = 3;
-    quad2.hdr.tag = 0x70;
+    quad2.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad2.hdr.tex_layers = 0;
-    quad2.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad2.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad2.hdr.next = NULL;
     prim_set_mtx(&quad2.hdr, 1);
     prim_set_tex_keep_mode(&quad.hdr, w->tex0, 0);
@@ -78,11 +78,11 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64DrawR2Work* w, 
     prim_set_blend_mode(&quad2.hdr, 0);
     prim_set_flag_bits(&quad.hdr, 0x40000);
     prim_set_flag_bits(&quad2.hdr, 0x40000);
-    dead.flags = 0;
+    dead.flags = GFX_PRIM_POINTS;
     dead.count_m1 = 0;
-    dead.tag = 0x28;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
     for (i = 0; i < 192; i++) {

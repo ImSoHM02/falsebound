@@ -57,11 +57,11 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
             lim = (f32)t->fade;
         }
         t->length = t->length + t->dlength;
-        q.hdr.flags = 0x886;
-        q.hdr.tag = 0x78;
+        q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+        q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
         q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);

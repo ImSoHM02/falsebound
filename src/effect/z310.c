@@ -46,11 +46,11 @@ int _unresolved(Z310Work* work, int cmd)
     {
         GfxRectPrim q;
 
-        q.hdr.flags = 7;
-        q.hdr.tag = 0x30;
+        q.hdr.flags = GFX_PRIM_RECT;
+        q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
         q.hdr.count_m1 = 1;
         q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x99B;
+        q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
         q.hdr.next = NULL;
         q.hdr.flags |= 0x40000;
         prim_set_blend_mode(&q.hdr, 0);

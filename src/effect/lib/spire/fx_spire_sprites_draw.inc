@@ -20,15 +20,15 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     u8 ca;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
+    dead.flags = GFX_PRIM_POINTS;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    rect.hdr.flags = 0x807;
-    rect.hdr.tag = 0x48;
+    rect.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    rect.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     rect.hdr.count_m1 = 1;
     rect.hdr.tex_layers = 0;
     rect.hdr.vtx_prog = 0x9D9DBull;

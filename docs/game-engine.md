@@ -389,7 +389,7 @@ program (nibbles: `0xB` colour, `0xD` texture coordinate, `0x9` position, `0` en
 `gfx_submit_at` copies it into the 0xC0000-byte command buffer and links it into an ordering table of 4,096 buckets, and
 `gfx_replay_ot` replays the table from the highest bucket down. Prim types are `0xF` empty, `0xA` nested list, 8 = call `fn(arg)`
 after invalidating HSD state, 9 = call `fn(arg)` under the 2D state, and anything else is drawn by `gfx_draw_prim`. About 150 places
-build prims with hard-coded sizes and offsets. The HUD pass draws its prims at once; the 3D pass queues them and flushes at its
+build prims with hard-coded sizes and offsets. The common shapes have names in [gxstate.h](../include/game/gxstate.h): primitive types and flag bits `GFX_PRIM_*` (bit 7 one colour per vertex, bit 11 textured), vertex programs `GFX_VTX_PROG_*` and record sizes `GFX_PRIM_SIZE_*`; the size is the record's own `sizeof` (header, data, the 8-byte texture block when textured, rounded up to 8), so the one-colour textured quad is 0x70 bytes and the per-vertex-colour one 0x78. The HUD pass draws its prims at once; the 3D pass queues them and flushes at its
 end.
 
 The unit also shadows GX state (Z mode, blend, alpha compare, TEV, matrices, channel colours) to skip redundant calls, and it keeps

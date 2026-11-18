@@ -85,11 +85,11 @@ void fade_draw_rect(int blend, GXColor* color, u32 priority)
     DrawRect r;
     f32 depth = cam_hud_depth(priority);
 
-    r.flags = 7;
-    r.tag = 0x30;
+    r.flags = GFX_PRIM_RECT;
+    r.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     r.layers = 1;
     r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     r.vtx_prog_hi = 0;
     r.next = 0;
     prim_set_blend_mode((GfxPrim*) &r, blend);

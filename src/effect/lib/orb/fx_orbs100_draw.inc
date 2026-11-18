@@ -44,18 +44,18 @@ static void fx_orbs100_draw(FxOrbView* view3d, FxOrbs100Work* w, FxOrbs100Scratc
     base = 0;
 #endif
     ot = gfx_get_ot();
-    proj.hdr.flags = 0;
+    proj.hdr.flags = GFX_PRIM_POINTS;
     proj.hdr.count_m1 = 0;
-    proj.hdr.tag = 0x28;
+    proj.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     proj.hdr.tex_layers = 0;
-    proj.hdr.vtx_prog = 0x9B;
+    proj.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     proj.hdr.next = NULL;
     prim_set_mtx(&proj.hdr, 1);
-    quad.hdr.flags = 0x806;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     quad.hdr.count_m1 = 3;
-    quad.hdr.tag = 0x70;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_tex_keep_mode(&quad.hdr, w->tex, 0);
