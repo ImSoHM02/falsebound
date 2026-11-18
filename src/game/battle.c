@@ -1430,18 +1430,18 @@ void battle_update(void)
             bonus = out != 0 ? 4 : 6;
             if (scene == SCENE_CARD_MENU_B) {
                 if (out != 0) {
-                    battle_add_score(0, 0x1F4);
+                    battle_add_score(0, BATTLE_SCORE_CHALLENGE_SCORE_WIN);
                 } else {
-                    battle_add_score(0, 0x3E8);
+                    battle_add_score(0, BATTLE_SCORE_CHALLENGE_WIPEOUT);
                 }
                 if (d1 > 0) {
-                    battle_add_score(0, d1 * 0x32);
+                    battle_add_score(0, d1 * BATTLE_SCORE_CHALLENGE_LEVEL);
                 }
                 if (d2 > 0) {
                     battle_add_score(0, d2);
                 }
                 if (full >= count) {
-                    battle_add_score(0, 0x1F4);
+                    battle_add_score(0, BATTLE_SCORE_CHALLENGE_FULL_HP);
                 }
             }
             model_set_default_set(MODEL_SLOT_POINTER, 1);
@@ -1843,7 +1843,7 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 0);
             battle_add_exp(side, mon, 4);
-            battle_add_score(side, 0x64);
+            battle_add_score(side, BATTLE_SCORE_ATTACK);
             effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = BATTLE_PHASE_ATTACK_LOAD;
             b->timer = 6;
@@ -2017,9 +2017,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_DAMAGE_LOAD;
@@ -2075,18 +2075,18 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             ally = bm->stance_bits.link_a;
             if (ally < 3) {
                 val = bs->monster[ally].energy - 2;
                 bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_a, 6);
-                battle_add_score(side, 0x1F4);
+                battle_add_score(side, BATTLE_SCORE_SPECIAL);
                 if (def->fx.target_mode == 4) {
-                    battle_add_score(side, 0x64);
+                    battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
                 }
                 battle_queue_remove(side, bm->stance_bits.link_a);
             }
@@ -2095,9 +2095,9 @@ void battle_turn_step(s32 side, s32 mon)
                 val = bs->monster[ally].energy - 2;
                 bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_b, 6);
-                battle_add_score(side, 0x1F4);
+                battle_add_score(side, BATTLE_SCORE_SPECIAL);
                 if (def->fx.target_mode == 4) {
-                    battle_add_score(side, 0x64);
+                    battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
                 }
                 battle_queue_remove(side, bm->stance_bits.link_b);
             }
@@ -2148,9 +2148,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_HEAL_LOAD;
@@ -2191,9 +2191,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_STATUS_LOAD;
@@ -2248,9 +2248,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_REVIVE_LOAD;
@@ -2291,9 +2291,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_ATK_LOAD;
@@ -2334,9 +2334,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_INITIATIVE_LOAD;
@@ -2377,9 +2377,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
-            battle_add_score(side, 0x1F4);
+            battle_add_score(side, BATTLE_SCORE_SPECIAL);
             if (def->fx.target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_ENERGY_LOAD;
@@ -2614,9 +2614,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_HEAL_LOAD;
@@ -2658,9 +2658,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_REVIVE_LOAD;
@@ -2702,9 +2702,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_DAMAGE_LOAD;
@@ -2746,9 +2746,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_STATUS_LOAD;
@@ -2790,9 +2790,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_BUFF_LOAD;
@@ -2848,9 +2848,9 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (sk->target_mode == 4) {
-                battle_add_score(side, 0x64);
+                battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_DEBUFF_LOAD;
@@ -2898,7 +2898,7 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             all = b->targets;
             while (battle_mask_pop(&all, &s, &m) != 0) {
                 combo = battle_pair_combo(side, mon, s, m);
@@ -2934,7 +2934,7 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_COMBO_LOAD;
             b->timer = 0;
@@ -2996,7 +2996,7 @@ void battle_turn_step(s32 side, s32 mon)
             bm->energy = EFFECT_MAX0(val);
             val = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(val);
-            battle_add_score(side, 0x96);
+            battle_add_score(side, BATTLE_SCORE_CARD);
             if (!bs->marshal_active) {
                 mask = b->excluded | (b->acting_latch | b->targets);
                 while (battle_mask_pop(&mask, &s, &m) != 0) {
@@ -3222,7 +3222,7 @@ void battle_turn_step(s32 side, s32 mon)
             val = bm->energy;
             val--;
             bm->energy = EFFECT_MAX0(val);
-            battle_add_score(side, 0x12C);
+            battle_add_score(side, BATTLE_SCORE_GUARD);
             b->phase = BATTLE_PHASE_GUARD_WAIT;
             b->timer = 0;
             /* fallthrough */
@@ -3241,7 +3241,7 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         /* Wait (B): 50 score off, then a popup. */
         case BATTLE_PHASE_CMD_WAIT:
-            battle_add_score(side, -0x32);
+            battle_add_score(side, -BATTLE_SCORE_WAIT_COST);
             b->phase = BATTLE_PHASE_WAIT_WAIT;
             /* fallthrough */
         case BATTLE_PHASE_WAIT_WAIT:
@@ -5528,7 +5528,7 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
             } else {
                 battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
                 battle_add_exp(tside, tmon, 2);
-                battle_add_score(tside, 0x1F4);
+                battle_add_score(tside, BATTLE_SCORE_DODGE);
             }
             return 1;
         }
@@ -5640,7 +5640,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     if (class_match != 0 || (st->luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
-        battle_add_score(side, 0x1F4);
+        battle_add_score(side, BATTLE_SCORE_CRITICAL);
         kind = 5;
         dmg *= 2;
         battle_note_event(tside, tmon, 3);
@@ -5664,7 +5664,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         val = battle_apply_status(tm, hi, lo);
         if (lo != 0 && val > 0) {
             if (side != tside) {
-                battle_add_score(side, 0xFA);
+                battle_add_score(side, BATTLE_SCORE_STATUS);
             }
             if (hi >= 4) {
                 fx_mask |= 1 << hi;
@@ -5680,7 +5680,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             val = battle_apply_status(tm, hi, lo);
             if (lo != 0 && val > 0) {
                 if (side != tside) {
-                    battle_add_score(side, 0xFA);
+                    battle_add_score(side, BATTLE_SCORE_STATUS);
                 }
                 if (hi >= 4) {
                     fx_mask |= 1 << hi;
@@ -5719,7 +5719,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         if (dmg <= 0) {
             battle_add_exp(tside, tmon, 2);
         }
-        battle_add_score(tside, 0x32);
+        battle_add_score(tside, BATTLE_SCORE_GUARDED_HIT);
     }
     /* Apply the damage; a kill rewards the attacking side with experience and score. */
     battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
@@ -5891,7 +5891,7 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
             mask2 = mask_extra & ~mask;
             while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
                 battle_add_exp(tside, tmon, 2);
-                battle_add_score(tside, 0x1F4);
+                battle_add_score(tside, BATTLE_SCORE_DODGE);
             }
             return 1;
         }
@@ -5934,7 +5934,7 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
-        battle_add_score(side, 0x1F4);
+        battle_add_score(side, BATTLE_SCORE_CRITICAL);
         dmg *= 2;
         kind = 5;
         battle_note_event(tside, tmon, 3);
@@ -5974,7 +5974,7 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
         if (hit <= 0) {
             battle_add_exp(tside, tmon, 2);
         }
-        battle_add_score(tside, 0x32);
+        battle_add_score(tside, BATTLE_SCORE_GUARDED_HIT);
     }
     battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), hit, 0x14, 0xA, 0xA, 0xA);
     helper = ts->hp - hit;
@@ -6085,7 +6085,7 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
-        battle_add_score(side, 0x1F4);
+        battle_add_score(side, BATTLE_SCORE_CRITICAL);
         dmg *= 2;
         kind = 5;
         battle_note_event(tside, tmon, 3);
@@ -6108,7 +6108,7 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
         if (share <= 0) {
             battle_add_exp(tside, tmon, 2);
         }
-        battle_add_score(tside, 0x32);
+        battle_add_score(tside, BATTLE_SCORE_GUARDED_HIT);
     }
     battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), share, 0x14, 0xA, 0xA, 0xA);
     helper = ts->hp - share;
@@ -6262,7 +6262,7 @@ void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
     applied = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
     if (value2 != 0 && applied > 0) {
         if (side != tside) {
-            battle_add_score(side, 0xFA);
+            battle_add_score(side, BATTLE_SCORE_STATUS);
         }
         /* The same slip as battle_fx_skill_status: value is a status number, so this popup never shows. */
         for (k = 4; k < 8; k++) {
@@ -6630,7 +6630,7 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
         applied = battle_apply_status(tm, hi, lo);
         if (lo != 0 && applied > 0) {
             if (side != tside) {
-                battle_add_score(side, 0xFA);
+                battle_add_score(side, BATTLE_SCORE_STATUS);
             }
             if (hi >= 4) {
                 mask |= 1 << hi;
@@ -6724,7 +6724,7 @@ void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
     applied = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
     if (value2 != 0 && applied > 0) {
         if (side != tside) {
-            battle_add_score(side, 0xFA);
+            battle_add_score(side, BATTLE_SCORE_STATUS);
         }
         /* Original slip: value is a status number (0..8), not a mask, so no bit 4..7 is ever set. So the status-name
            popup (message 0x41 + status) never shows for an effect-3 card. battle_fx_damage/battle_fx_buff build the
@@ -6797,7 +6797,7 @@ void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
 
         if (lo != 0 && applied > 0) {
             if (side != tside) {
-                battle_add_score(side, 0xFA);
+                battle_add_score(side, BATTLE_SCORE_STATUS);
             }
             if (hi >= 4) {
                 mask |= 1 << hi;

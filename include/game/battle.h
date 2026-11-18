@@ -220,6 +220,21 @@ s32 battle_run_debuff(s32 side, s32 mon, s32 mask);
 void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 battle_apply_status(BattleMonster* m, s32 a, s32 b);
 void battle_add_score(s32 side, s32 v);
+/* Battle score awarded by the game (battle_add_score); the higher score wins a battle that is not a wipe-out. */
+#define BATTLE_SCORE_ATTACK 100         /* basic attack */
+#define BATTLE_SCORE_SPECIAL 500        /* special (combined) attack */
+#define BATTLE_SCORE_ALL_TARGETS 100    /* extra for a special attack or card with target mode 4 */
+#define BATTLE_SCORE_CARD 150           /* a skill card used */
+#define BATTLE_SCORE_GUARD 300          /* guard command */
+#define BATTLE_SCORE_WAIT_COST 50       /* taken off for the wait command */
+#define BATTLE_SCORE_DODGE 500          /* to the target that dodged an attack */
+#define BATTLE_SCORE_CRITICAL 500       /* critical hit */
+#define BATTLE_SCORE_GUARDED_HIT 50     /* to a guarding target that is hit */
+#define BATTLE_SCORE_STATUS 250         /* a status landed on an enemy */
+#define BATTLE_SCORE_CHALLENGE_SCORE_WIN 500  /* challenge mode: a win by score */
+#define BATTLE_SCORE_CHALLENGE_WIPEOUT 1000   /* challenge mode: a win by wiping the enemy out */
+#define BATTLE_SCORE_CHALLENGE_LEVEL 50       /* challenge mode: per level of the enemy marshal's lead */
+#define BATTLE_SCORE_CHALLENGE_FULL_HP 500    /* challenge mode: every own monster at full HP */
 /* buff/heal skill over a target mask (battle_fx_buff for each); 0 while its effect module runs, 1 when done */
 s32 battle_run_buff(s32 side, s32 mon, s32 mask);
 void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon);
