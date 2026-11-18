@@ -81,7 +81,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
         quad.hdr.next = NULL;
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         if (math_prim_to_view(corners, model_view, &quad.hdr, depth) != 0) {
             tri.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
             tri.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
@@ -91,7 +91,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
             tri.hdr.next = NULL;
             prim_set_blend_mode(&tri.hdr, 1);
             prim_set_mtx(&tri.hdr, 1);
-            tri.hdr.flags |= 0x40000;
+            tri.hdr.flags |= GFX_PRIM_Z_ALWAYS;
             tri.v[0].color = k->color_a;
             tri.v[1].color = tri.v[2].color = k->color_b;
             if (!(k->flags & 0x40)) {

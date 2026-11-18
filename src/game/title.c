@@ -1229,7 +1229,7 @@ int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
     r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     r.vtx_prog_hi = 0;
     r.next = 0;
-    r.flags |= 0x40000;
+    r.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &r, &b);
     prim_set_mtx((GfxPrim*) &r, 2);
@@ -1286,7 +1286,7 @@ int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w,
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
@@ -1349,7 +1349,7 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);

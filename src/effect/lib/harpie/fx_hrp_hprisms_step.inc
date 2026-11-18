@@ -70,7 +70,7 @@ static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
         prim_set_mtx(&q.hdr, 1);
         prim_set_blend_mode(&q.hdr, 1);
         if ((e->flags | 1) != 0) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         q.v[1].color = e->c1;
         q.v[0].color = e->c1;

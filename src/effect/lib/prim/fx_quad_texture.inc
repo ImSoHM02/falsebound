@@ -10,10 +10,10 @@ static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, i
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3)
 {
     if (mode & 1) {
-        q->hdr.flags |= 0x40000 | 0x4000;
+        q->hdr.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
         prim_set_slot_tex_keep_mode(&q->hdr, 3, 0);
     } else if (mode & 2) {
-        q->hdr.flags &= ~0x4000;
+        q->hdr.flags &= ~GFX_PRIM_EFB_COPY;
         prim_set_slot_tex_keep_mode(&q->hdr, 3, 0);
     } else if (mode & 4) {
         efb_tex_capture(fx_tex_slot_get(3), 0, 1);

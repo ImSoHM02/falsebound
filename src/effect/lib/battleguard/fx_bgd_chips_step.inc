@@ -157,7 +157,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 1);
         if (f->flags & 1) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         q.v[0].uv = uv0;

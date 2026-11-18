@@ -74,7 +74,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 1);
         if (t->flags & 1) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.v[1].color = t->color_b;
         quad.v[0].color = t->color_b;

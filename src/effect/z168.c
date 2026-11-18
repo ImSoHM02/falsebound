@@ -536,7 +536,7 @@ s32 _unresolved(void* arg, s32 cmd)
         quad.hdr.next = NULL;
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 2);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.pos[0].x = quad.pos[3].x = -320.0f;
         quad.pos[1].x = quad.pos[2].x = 320.0f;
         quad.pos[0].z = quad.pos[1].z = quad.pos[2].z = quad.pos[3].z = 633.0f;

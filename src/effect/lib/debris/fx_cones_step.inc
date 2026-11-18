@@ -89,7 +89,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             }
             prim_set_blend_mode(&quad.hdr, 1);
             prim_set_mtx(&quad.hdr, 1);
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
             quad.color = e->color;
             if (!(e->flags & 0x40) && e->life < 0x10) {
                 quad.color.a = (e->color.a >> 4) * e->life;
@@ -127,7 +127,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 1);
         if (e->flags & 4) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.color = e->color;
         if (!(e->flags & 0x40) && e->life < 0x10) {

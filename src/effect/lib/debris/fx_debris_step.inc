@@ -90,7 +90,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         }
         prim_set_blend_mode(&quad.hdr, d->blend);
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.color = d->color;
         if (!(d->flags & 0x40) && d->life < 16) {
             quad.color.a = (d->color.a >> 4) * d->life;

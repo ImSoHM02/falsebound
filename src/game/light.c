@@ -915,14 +915,14 @@ int light_shadow_prepass(void)
             texlist[0] = &tex;
             texlist[1] = NULL;
             gfx_begin_frame(0);
-            quad.flags = 0x807;
-            quad.kind = 0x48;
+            quad.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+            quad.kind = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
             quad.vtx_a = 1;
             quad.vtx_b = 0;
-            quad.vtx_prog_lo = 0x9D9DB;
+            quad.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
             quad.vtx_prog_hi = 0;
             quad.next = 0;
-            quad.flags |= 0x40000;
+            quad.flags |= GFX_PRIM_Z_ALWAYS;
             prim_set_blend_mode((GfxPrim*) &quad, 0);
             prim_set_tex_keep_mode((GfxPrim*) &quad, (GameTexBuf*) texlist, 0);
             prim_set_mtx((GfxPrim*) &quad, 1);

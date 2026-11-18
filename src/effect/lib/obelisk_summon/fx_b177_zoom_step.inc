@@ -67,7 +67,7 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         q.q.hdr.next = NULL;
         if (e->flags & 2) {
-            q.q.hdr.flags |= 0x40000;
+            q.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_mtx(&q.q.hdr, 2);
         prim_set_blend_mode(&q.q.hdr, e->blend);

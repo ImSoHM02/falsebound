@@ -103,9 +103,9 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         prim_set_mtx(&q[0].hdr, 1);
         prim_set_mtx(&q[1].hdr, 1);
         if (b->flags | 1) {
-            qa.hdr.flags |= 0x40000;
-            q[0].hdr.flags |= 0x40000;
-            q[1].hdr.flags |= 0x40000;
+            qa.hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            q[0].hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            q[1].hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_blend_mode(&qa.hdr, 1);
         sp.out[nout - 1].x = sp.x[sp.n - 1];

@@ -64,7 +64,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         q.v[3].uv = uv3;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
-        q.hdr.flags |= 0x40000;
+        q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         q.color = col;
         if (!(e->flags & 0x40) && e->life < 0x10) {
             q.color.a = e->life * 8;

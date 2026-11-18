@@ -67,7 +67,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
         if (!(strip->flags & 1)) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         q.color = strip->color;
         if (strip->life < 16 && !(strip->flags & 0x40)) {

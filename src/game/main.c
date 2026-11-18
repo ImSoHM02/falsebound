@@ -48,7 +48,7 @@ static inline void draw_snapshot_quad(void) {
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_main_tex((GfxPrim*)&q, 0);
     prim_set_mtx((GfxPrim*)&q, 2);
     q.tex0 = snapshot_tex0;

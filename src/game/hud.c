@@ -930,10 +930,10 @@ void hud_draw_sprite(Sprite2D* s)
     q.vtx_prog_hi = 0;
     q.next = 0;
     if (s->image != NULL) {
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_tex((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
     } else {
-        q.flags |= 0x40000 | 0x4000;
+        q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
     }
     prim_set_blend_mode((GfxPrim*) &q, s->blend);
@@ -980,7 +980,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     q.vtx_prog_hi = 9;
     q.next = 0;
     if (r->s.image != NULL) {
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_tex((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
         prim_set_blend_mode((GfxPrim*) &q, r->s.blend);
     }
@@ -1110,7 +1110,7 @@ void hud_draw_tint(GXColor* color)
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000 | 0x4000;
+    q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
     prim_set_slot_tex_keep_mode((GfxPrim*) &q, 3, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = 0x80;
@@ -1225,7 +1225,7 @@ void hud_draw_polyline(HudPolyline* pl)
     q.next = 0;
     gfx_queue_line_width(pl->width, 5, NULL, 0);
     prim_set_blend_mode((GfxPrim*) &q, pl->blend);
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 2);
     q.v[0].color = pl->c0;
     q.v[1].color = pl->c1;
@@ -1269,7 +1269,7 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 1);
     gfx_queue_line_width(t->width, 5, NULL, 0);
     prim_set_blend_mode((GfxPrim*) &q, t->blend);
@@ -1341,7 +1341,7 @@ void hud_draw_trail(HudTrail* t)
     q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 2);
     gfx_set_line_width(t->width, 5);
     prim_set_blend_mode((GfxPrim*) &q, t->blend);
@@ -2028,7 +2028,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     q.vtx_prog_lo = 0xD9D9D9DB;
     q.vtx_prog_hi = 9;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
     prim_set_blend_mode((GfxPrim*) &q, 0);
     prim_set_mtx((GfxPrim*) &q, 2);

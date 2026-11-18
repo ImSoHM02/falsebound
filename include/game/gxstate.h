@@ -133,6 +133,8 @@ typedef struct GfxPrim {
 #define GFX_PRIM_RECT 7          /* axis-aligned rectangle given by two corners */
 #define GFX_PRIM_VTX_COLOR 0x80  /* one colour per vertex (otherwise one colour for the prim) */
 #define GFX_PRIM_TEXTURED 0x800  /* texture coordinates and a GfxPrimTex block */
+#define GFX_PRIM_EFB_COPY 0x4000 /* copy the EFB into texture slot 3 before drawing */
+#define GFX_PRIM_Z_ALWAYS 0x40000 /* depth test always passes: drawn over the 3D scene */
 
 /*
  * Vertex programs (GfxPrim.vtx_prog) of the common prim shapes. COLOR_..._Xn: n vertices of their own

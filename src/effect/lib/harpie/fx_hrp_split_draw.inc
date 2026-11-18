@@ -58,7 +58,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     screen_q.hdr.next = NULL;
     prim_set_blend_mode(&screen_q.hdr, 1);
     prim_set_mtx(&screen_q.hdr, 2);
-    screen_q.hdr.flags |= 0x40000;
+    screen_q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
     screen_q.pos[0].x = screen_q.pos[3].x = -320.0f;
     screen_q.pos[1].x = screen_q.pos[2].x = 320.0f;
     screen_q.pos[0].z = screen_q.pos[1].z = screen_q.pos[2].z = screen_q.pos[3].z = 633.0f;
@@ -71,7 +71,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     strip.hdr.tex_layers = 0;
     strip.hdr.vtx_prog = 0x9D9DBull;
     strip.hdr.next = NULL;
-    strip.hdr.flags |= 0x40000;
+    strip.hdr.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_tex_keep_mode(&strip.hdr, tex, 0);
     prim_set_blend_mode(&strip.hdr, 0);
     prim_set_mtx(&strip.hdr, 2);
@@ -204,7 +204,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 2);
-    q.q.hdr.flags |= 0x40000;
+    q.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_blend_mode(&q.q.hdr, 0);
     prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
     q.q.v[1].color = q.q.v[2].color = c_q1_in;

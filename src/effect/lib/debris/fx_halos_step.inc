@@ -59,7 +59,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
         quad.hdr.next = NULL;
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.v[0].uv = uv0;
         quad.v[1].uv = uv1;
         quad.v[2].uv = uv2;

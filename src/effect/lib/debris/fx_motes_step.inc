@@ -91,7 +91,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         }
         prim_set_blend_mode(&quad.hdr, m->blend);
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.color = m->color;
         age = m->life_max - m->life;
         if (!(m->flags & 0x40) && m->life < 16) {

@@ -95,7 +95,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
         quad.hdr.next = NULL;
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_tex(&quad.hdr, tex, 0, 0, 0, 1, 1);
         switch (age & 3) {

@@ -69,7 +69,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.q.hdr, 1);
         prim_set_mtx(&q.q.hdr, 1);
         if (e->flags & 1) {
-            q.q.hdr.flags |= 0x40000;
+            q.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_tex(&q.q.hdr, e->tex, 0, 1, 1, 1, 1);
         p[0].z = 0.0f;

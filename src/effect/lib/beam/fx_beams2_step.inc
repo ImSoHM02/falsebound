@@ -63,7 +63,7 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
         }
         prim_set_mtx(&q.hdr, 1);
         if (beam->flags & 2) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         q.v[0].color = beam->c0;
         q.v[1].color = beam->c0;

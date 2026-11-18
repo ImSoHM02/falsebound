@@ -70,7 +70,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         qa.hdr.next = NULL;
         prim_set_blend_mode(&qa.hdr, 1);
         prim_set_mtx(&qa.hdr, 1);
-        qa.hdr.flags |= 0x40000;
+        qa.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         qa.v[0].color = disc->c2;
         if (disc->flags & 4) {
             qa.v[2].color = disc->c1;
@@ -104,7 +104,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         qb.hdr.next = NULL;
         prim_set_blend_mode(&qb.hdr, 1);
         prim_set_mtx(&qb.hdr, 1);
-        qb.hdr.flags |= 0x40000;
+        qb.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         {
             GXColor black = { 0, 0, 0, 0 };
 

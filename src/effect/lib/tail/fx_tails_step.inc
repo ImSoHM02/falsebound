@@ -70,7 +70,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
         if (t->flags & 2) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         if (t->variant != 0) {
             prim_set_tex(&q.hdr, t->tex, 0, 0, 0, 1, 1);

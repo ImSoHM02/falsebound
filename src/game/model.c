@@ -1520,7 +1520,7 @@ void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* c
         q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
         q.vtx_prog_hi = 0;
         q.next = 0;
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
         prim_set_mtx((GfxPrim*) &q, 2);
         {
@@ -2026,7 +2026,7 @@ s32 model_blob_shadow(s32 slot)
 #else
         p.hdr.next = NULL;
 #endif
-        p.hdr.flags |= 0x40000;
+        p.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_blend_mode(&p.hdr, 0);
         {
             GXColor c = { 0, 0, 0, 0x80 };

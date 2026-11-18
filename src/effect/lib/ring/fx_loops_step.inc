@@ -76,7 +76,7 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 1);
         if (lp->flags & 1) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.v[1].color = lp->color_b;
         quad.v[0].color = lp->color_b;

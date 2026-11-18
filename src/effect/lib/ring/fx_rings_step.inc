@@ -75,7 +75,7 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.q.hdr, 1);
         prim_set_mtx(&quad.q.hdr, 1);
         if (ring->flags & 1) {
-            quad.q.hdr.flags |= 0x40000;
+            quad.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.q.v[0].color = quad.q.v[1].color = ring->color_a;
         quad.q.v[2].color = quad.q.v[3].color = ring->color_b;

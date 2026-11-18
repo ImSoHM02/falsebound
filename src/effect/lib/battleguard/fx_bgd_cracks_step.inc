@@ -67,9 +67,9 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
         prim_set_mtx(&end_q[0].hdr, 1);
         prim_set_mtx(&end_q[1].hdr, 1);
         if ((e->flags | 1) != 0) {
-            q.q.hdr.flags |= 0x40000;
-            end_q[0].hdr.flags |= 0x40000;
-            end_q[1].hdr.flags |= 0x40000;
+            q.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            end_q[0].hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            end_q[1].hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_blend_mode(&q.q.hdr, 1);
         prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);

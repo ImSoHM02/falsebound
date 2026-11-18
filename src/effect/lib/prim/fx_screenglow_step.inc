@@ -50,7 +50,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
         quad.q.hdr.tex_layers = 0;
         quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         quad.q.hdr.next = NULL;
-        quad.q.hdr.flags |= 0x40000;
+        quad.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_mtx(&quad.q.hdr, 2);
         prim_set_blend_mode(&quad.q.hdr, b->blend);
         prim_set_tex(&quad.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);

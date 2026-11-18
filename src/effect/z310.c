@@ -52,7 +52,7 @@ int _unresolved(Z310Work* work, int cmd)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
         q.hdr.next = NULL;
-        q.hdr.flags |= 0x40000;
+        q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 2);
         {

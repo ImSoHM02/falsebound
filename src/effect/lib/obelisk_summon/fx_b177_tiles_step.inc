@@ -75,7 +75,7 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         q.v[3].uv = uv3;
         prim_set_mtx(&q.hdr, 1);
         if (e->flags & 2) {
-            q.hdr.flags |= 0x40000;
+            q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         q.color = e->color;
         if (!(e->flags & 0x40) && e->life < 0x10) {

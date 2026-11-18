@@ -70,7 +70,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.q.hdr, tw->blend);
         prim_set_mtx(&quad.q.hdr, 1);
         if (tw->flags & 1) {
-            quad.q.hdr.flags |= 0x40000;
+            quad.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.q.v[1].color = quad.q.v[2].color = tw->color_b;
         quad.q.v[0].color = quad.q.v[3].color = tw->color_a;

@@ -521,7 +521,7 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
 #else
     w.q.hdr.next = NULL;
 #endif
-    w.q.hdr.flags |= 0x4000;
+    w.q.hdr.flags |= GFX_PRIM_EFB_COPY;
     prim_set_blend_mode(&w.q.hdr, 0);
     prim_set_slot_tex_keep_mode(&w.q.hdr, 3, 0);
     prim_set_mtx(&w.q.hdr, 2);

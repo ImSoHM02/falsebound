@@ -62,8 +62,8 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         prim_set_blend_mode(&qa.q.hdr, st->blend);
         prim_set_mtx(&qa.q.hdr, 1);
         prim_set_mtx(&qb.hdr, 1);
-        qa.q.hdr.flags |= 0x40000;
-        qb.hdr.flags |= 0x40000;
+        qa.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
+        qb.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         qa.q.v[0].color = st->c0;
         qa.q.v[1].color = st->c0;
         qa.q.v[2].color = st->c1;

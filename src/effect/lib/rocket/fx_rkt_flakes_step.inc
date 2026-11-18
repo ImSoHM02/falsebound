@@ -54,7 +54,7 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 1);
-        q.hdr.flags |= 0x40000;
+        q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         corner[3].z = 0.0f;
         corner[2].z = 0.0f;
         corner[1].z = 0.0f;

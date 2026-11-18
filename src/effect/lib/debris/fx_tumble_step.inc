@@ -93,7 +93,7 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         }
         prim_set_mtx(&quad.hdr, 1);
         if (d->flags & 8) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.color = d->color;
         if (!(d->flags & 0x40)) {

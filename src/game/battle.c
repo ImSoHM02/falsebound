@@ -8173,7 +8173,7 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
 #else
     prim.hdr.next = NULL;
 #endif
-    prim.hdr.flags |= 0x40000;
+    prim.hdr.flags |= GFX_PRIM_Z_ALWAYS;
     x -= 320.0f;
     y -= 240.0f;
     prim_set_blend_mode(&prim.hdr, 0);

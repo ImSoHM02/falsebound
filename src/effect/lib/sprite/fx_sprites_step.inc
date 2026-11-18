@@ -123,7 +123,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         }
         prim_set_blend_mode(&quad.hdr, tint[s->type].blend);
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.color.r = s->tint + tint[s->type].color[0];
         quad.color.g = s->tint + tint[s->type].color[1];
         quad.color.b = s->tint + tint[s->type].color[2];
