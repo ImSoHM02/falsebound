@@ -59,7 +59,7 @@
    music voices. A "track" is a stereo pair on stream voices 4-5, the map themes run voices 0-3. */
 #define BGM_STOP_ALL 0x1000       /* every stream fades out over 0.5 s and stops */
 #define BGM_TITLE 0x1001          /* title jingle */
-#define BGM_HUB 0x1003            /* mission hub track */
+#define BGM_MENU 0x1003           /* track of the hub and of the card menu entered from the title */
 #define BGM_MAP_PAUSE 0x1009      /* map voices fade out over 1 s and pause (a battle starts) */
 #define BGM_MAP_TO_DAY 0x100C     /* map theme cross-fades to its day pair (6:15) */
 #define BGM_MAP_TO_NIGHT 0x100D   /* map theme cross-fades to its night pair (18:45) */

@@ -69,9 +69,9 @@ void hub_enter(s32 arg)
     h->stage = mission_get_stage();
     if ((h->story == 0 && h->mission == 0x16) || (h->story == 1 && h->mission == 0x15)
         || (h->story == 2 && h->mission == 0xA)) {
-        h->mode = 0;
+        h->mode = HUB_MODE_MENU;
     } else {
-        h->mode = 4;
+        h->mode = HUB_MODE_INTRO;
     }
     asset_release(0, 2);
     asset_load(0, 2, 0);
@@ -98,7 +98,7 @@ void hub_enter(s32 arg)
         h->fade.alpha = 0x80;
         h->fade.step = 0x10;
     } else {
-        snd_play(BGM_HUB);
+        snd_play(BGM_MENU);
         h->fade.alpha = 0;
     }
     p = &g_hub;
@@ -171,7 +171,7 @@ void hub_draw_hud(void)
             *(s32*)((u8*)pl + idx * 0x58 + i * 4) = 0;
             *(u16*)((u8*)pm + idx * 0x58 + i * 2) = 0;
         }
-        if (h->mode == 2) {
+        if (h->mode == HUB_MODE_OPTIONS) {
             hud_panel_set_row(&hub_panel[idx], 1, 0, 0xAA);
             if (hub_panel[0].len[1] == hub_panel[1].len[1] && hub_panel[0].icon[1] == hub_panel[1].icon[1]
                 && hub_panel[0].msg[1] == hub_panel[1].msg[1]) {
@@ -184,7 +184,7 @@ void hub_draw_hud(void)
                 hub_panel[0].flags |= HUD_PANEL_ROW_LIT(3);
                 hub_panel[1].flags |= HUD_PANEL_ROW_LIT(3);
             }
-        } else if (h->mode != 1 && h->mode != 4) {
+        } else if (h->mode != HUB_MODE_SAVE && h->mode != HUB_MODE_INTRO) {
             if (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) {
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 0, 0, 0xAB);
                 if (hub_panel[0].len[0] == hub_panel[1].len[0] && hub_panel[0].icon[0] == hub_panel[1].icon[0]
@@ -243,7 +243,7 @@ void hub_draw_hud(void)
     col.a = h->ui_alpha;
     hud_draw_msg_centered(0x1F6, 0x1A8, 3, 0x1E, &col, 0xA8);
     ui_draw_icon_alpha(8, 434.0f, 440.0f, 32.0f, 32.0f, h->ui_alpha);
-    if (h->mode == 2) {
+    if (h->mode == HUB_MODE_OPTIONS) {
         step_up_u8(&h->ui_alpha, 0x80, 0x10);
     } else {
         step_down_u8(&h->ui_alpha, 0, 0x10);
@@ -257,10 +257,10 @@ void hub_draw_hud(void)
     if (TestBit(h->fade.flags, FADE_BIT_ACTIVE)) {
         hud_draw_fade(&h->fade);
     }
-    if (h->mode == 4) {
+    if (h->mode == HUB_MODE_INTRO) {
         hub_draw_intro_text();
     }
-    if (h->mode == 1) {
+    if (h->mode == HUB_MODE_SAVE) {
         card_screen_draw();
     }
 }
@@ -372,9 +372,9 @@ void hub_update(void)
         g_hub_script.pc++;
         return;
     }
-    if (h->mode == 2) {
+    if (h->mode == HUB_MODE_OPTIONS) {
         hub_update_menu();
-    } else if (h->mode == 1) {
+    } else if (h->mode == HUB_MODE_SAVE) {
         int card_res;
         if (TestBit(h->flags, HUBBIT_SAVE_A)) {
             card_screen_start(3);
@@ -389,12 +389,12 @@ void hub_update(void)
             return;
         }
         if (TestBit(h->flags, HUBBIT_ENDING)) {
-            h->mode = 9;
+            h->mode = HUB_MODE_ENDING;
         } else {
             hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
-            h->mode = 0;
+            h->mode = HUB_MODE_MENU;
         }
-    } else if (h->mode == 9) {
+    } else if (h->mode == HUB_MODE_ENDING) {
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             switch (h->story) {
             case 0:
@@ -413,8 +413,8 @@ void hub_update(void)
             h->flags |= HUBFLAG_TO_TITLE;
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         }
-    } else if (h->mode == 4) {
-    } else if (h->mode == 7) {
+    } else if (h->mode == HUB_MODE_INTRO) {
+    } else if (h->mode == HUB_MODE_MOVIE) {
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             evt_start_id(0x04A19BA0);
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
@@ -680,7 +680,7 @@ void hub_script_step(void)
         mission = game_get_mission();
         if ((story == 0 && mission == 0x16) || (story == 1 && mission == 0x15) || (story == 2 && mission == 0xA)) {
             if (g_hub_script.mode == SCRIPT_MODE_HUB) {
-                h->mode = 1;
+                h->mode = HUB_MODE_SAVE;
                 game_set_story_clear((1 << story) | game_get_story_clear());
                 h->flags |= HUBFLAG_SAVE_B;
                 h->flags |= HUBFLAG_ENDING;
@@ -745,7 +745,7 @@ void hub_update_menu(void)
 {
     HubScene* h = &g_hub;
 
-    if (h->mode == 0 && (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && !(game_get_flags() & GAME_FLAG_WAITING)) {
+    if (h->mode == HUB_MODE_MENU && (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && !(game_get_flags() & GAME_FLAG_WAITING)) {
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A)) {
             if (TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
                 snd_play(SE_PAGE);
@@ -757,7 +757,7 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_Y) && !TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
             snd_play(SE_DECIDE);
-            h->mode = 2;
+            h->mode = HUB_MODE_OPTIONS;
             h->opt_flags |= HUBWIN_ACTIVE;
             h->opt_flags &= ~HUBWIN_CLOSING;
             h->opt_flags |= HUBWIN_OPENING;
@@ -766,7 +766,7 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_Z) && !TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
             snd_play(SE_DECIDE);
-            h->mode = 1;
+            h->mode = HUB_MODE_SAVE;
             h->flags |= HUBFLAG_SAVE_A;
             hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
@@ -782,7 +782,7 @@ void hub_update_menu(void)
             }
         }
     }
-    if (h->mode == 2) {
+    if (h->mode == HUB_MODE_OPTIONS) {
         if (game_pad_query(0, PAD_Q_REPEAT, PAD_BUTTON_UP)) {
             snd_play(SE_CURSOR);
             h->opt_row--;
@@ -853,14 +853,14 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A)) {
             snd_play(SE_DECIDE);
-            h->mode = 0;
+            h->mode = HUB_MODE_MENU;
             h->opt_flags |= HUBWIN_CLOSING;
             h->opt_flags &= ~HUBWIN_OPENING;
             hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_B)) {
             snd_play(SE_CANCEL);
-            h->mode = 0;
+            h->mode = HUB_MODE_MENU;
             h->opt_flags |= HUBWIN_CLOSING;
             h->opt_flags &= ~HUBWIN_OPENING;
             hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
@@ -1043,11 +1043,11 @@ void hub_draw_intro_text(void)
     }
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         if (h->timer == 0x78) {
-            h->mode = 0;
+            h->mode = HUB_MODE_MENU;
             hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
     } else if (h->timer == 0x5A) {
-        h->mode = 0;
+        h->mode = HUB_MODE_MENU;
         hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
     }
     shadow.a = h->text_alpha;

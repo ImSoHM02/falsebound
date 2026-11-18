@@ -47,6 +47,14 @@
 #define HUBBIT_SAVE_B 19
 #define HUBBIT_ENDING 31
 
+/* HubScene.mode. */
+#define HUB_MODE_MENU 0       /* the menu, or the story script runs */
+#define HUB_MODE_SAVE 1       /* memory card save screen */
+#define HUB_MODE_OPTIONS 2    /* options window */
+#define HUB_MODE_INTRO 4      /* mission intro text */
+#define HUB_MODE_MOVIE 7      /* a cut-scene, then the title (no setter in the game) */
+#define HUB_MODE_ENDING 9     /* the ending movie */
+
 /* Window flag bits (HubScene.info_flags and HubScene.opt_flags): active, fade in, fade out. */
 #define HUBWIN_ACTIVE 0x00000001
 #define HUBWIN_OPENING 0x00004000 /* bit 14: alpha counts up to 0x80, then the bit clears */
@@ -215,8 +223,7 @@ typedef struct HubScene {
     /* 0x008 */ u32 timer;      /* 30 Hz frames since the scene started: the intro text fades in for 60, out until 90
                                    (replay) or 120 */
     /* 0x00C */ u32 unkC;
-    /* 0x010 */ s32 mode;       /* 0 menu / story script, 1 memory card save screen, 2 options window, 4 mission intro
-                                   text, 7 and 9 movie. 7 has no setter in this unit; 9 is the ending */
+    /* 0x010 */ s32 mode;       /* HUB_MODE_* */
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */

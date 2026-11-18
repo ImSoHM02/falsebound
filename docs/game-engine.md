@@ -180,7 +180,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `movie_open(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
 | 11 AUTOBLUR | blur level | 0..6 | the trail overlay of scenes 0 and 3 (the previous frame drawn over at alpha `level * 8 + 0x30`); battles save it, set it to 0 and raise it themselves during slowed camera effects |
 | 12 SOFTFOCUS | on/off | 0..1 | every frame's HUD pass ends with a half-strength copy of the screen (`gfx_draw_screen_copy(0, 0.0, 0.5)` in `main`) |
-| 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (the cue a switch to scene -1 or -2 plays; `0x1003` and `0x1036` go with scenes 2 and 6, so these look like music cues), Y loads sound group bank `0xBC` into group 0 |
+| 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (`BGM_STOP_ALL`: every music stream fades out over 0.5 s; a switch to scene -1 or -2 plays it, a switch to scene 2 the hub's menu track `0x1003` and a switch to scene 6 the 2 s track fade `0x1036`; `scene_switch` calls `scene_exit_sound` with the scene it enters), Y loads sound group bank `0xBC` into group 0 |
 | 14 LOAD | (unused digits) | 0..99 | the memory card load screen (`card_screen_start(2)`); a load copies the save's story and mission into rows 4 and 5 |
 | 15 SAVE | (unused digits) | 0..99 | the memory card save screen (`card_screen_start(3)`) |
 
@@ -3421,7 +3421,7 @@ because banks are only offsets inside grp.pac. Why the disc still carries this o
 |---|---|
 | `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `sd_command`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do). The range picks the volume class of the started streams: `sd_command` passes `nnn | 0x90000` or `nnn | 0xA0000` and `sd_script_run` keeps `(id & 0x70000) | 0x80000`, so `0x1nnn` streams follow master volume B (`SND_VF_VOL_B`, like the `0x8nbb` music layers) and `0x2nnn` streams volume A (like the `0x9nbb` sounds). No game code constant uses `0x2nnn` |
 | `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9000` set, `0x9001` cancel, `0x9002` decide, `0x9003` page, `0x9004` scroll (a list by a page of rows, a sliding panel), `0x9005` done, `0x9006` cursor, `0x9007` reward (level-up, base prize), `0x9009` battle start (battle intro, map engage), `0x900A` error, `0x9010` fuse; the `SE_*` names in `include/game/sound_if.h`) |
-| `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
+| `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7: `0x8700`/`0x8701` the result-by-score jingle, `0x8702`/`0x8703` the loss jingle, `0x8704`/`0x8705` the win fanfare; `BGM_RESULT_*`, `BGM_LOSS_*`, `BGM_WIN_*`) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored: `sd_command` has a `case` label of its own for each that returns 0, which is what its `default` does for `0x0nnn`, `0x4nnn`, `0x6nnn`, `0x7nnn` and `0xBnnn-0xEnnn` too. No game code passes such an id, and `sd_sound_fade` only fades ids from `0x8000` up. The labels look like command kinds reserved, or left empty, in this build of the driver; what they were for is not in the code |
 
@@ -3433,7 +3433,7 @@ but only 11 values are commands (table below). The runner (`sd_script_run`, thro
 `u16` and stores it as the id of every stream request it queues (`sd_stream_request`, `SndStreamReq.id`); the dispatcher passes the whole
 command word, so only its low 16 bits survive.
 
-What the scripts of `0x10nn` do (`sd_event_scripts`, [sd_init.cpp](../src/sound/sd_init.cpp); commands: 1 voice mask, 2 and 6
+The ids the game code plays have `BGM_*` names in `include/game/sound_if.h` (from the scripts below and the call sites). What the scripts of `0x10nn` do (`sd_event_scripts`, [sd_init.cpp](../src/sound/sd_init.cpp); commands: 1 voice mask, 2 and 6
 start the `str.pac` stream of header entry `key` on stream voice `slot` with fade, delay and volumes, 4 ramp then pause, 5 resume
 then ramp (all commands in the table below),
 16 fade a mask, `type` 3 = then stop, 32 and 33 set voice volumes). Single tracks are a stereo pair of header entries (2n, 2n + 1) on

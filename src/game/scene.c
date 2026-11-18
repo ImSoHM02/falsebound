@@ -1738,7 +1738,7 @@ void scene_exit_sound(int scene, int unused)
         snd_play(BGM_STOP_ALL);
         break;
     case SCENE_CARD_MENU_B:
-        snd_play(BGM_HUB);
+        snd_play(BGM_MENU);
         break;
     case SCENE_MAP:
         snd_play(BGM_FADE_TRACK);
