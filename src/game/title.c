@@ -19,6 +19,7 @@
 #include <game/model.h>
 #include <game/pad.h>
 #include <game/sound_if.h>
+#include <game/game.h>
 #include <game/sys_init.h>
 #include <game/text.h>
 #include <game/thp.h>
@@ -139,7 +140,7 @@ void title_exit(void)
 
     scene = sys_scene_get(1);
     dbg_overlay_set(0);
-    if (scene != 2 && title_game_backup != NULL) {
+    if (scene != SCENE_CARD_MENU_B && title_game_backup != NULL) {
         game_free(title_game_backup);
         title_game_backup = NULL;
     }
@@ -756,13 +757,13 @@ void title_update(void)
             game_next_hero_setup();
         }
         start_unit_give(0);
-        scene_request_replace(5, 0);
+        scene_request_replace(SCENE_HUB, 0);
         snd_play(BGM_FADE_TRACK);
         break;
     case TITLE_NO_SAVE:
         /* Continue a loaded game at the hub, or go back to the pick when it cannot be set up. */
         if (mission_setup_player() != 0) {
-            scene_request_replace(5, 0);
+            scene_request_replace(SCENE_HUB, 0);
             snd_play(BGM_FADE_TRACK);
         } else {
             s->sel[1] = 0;
@@ -785,11 +786,11 @@ void title_update(void)
         }
         game_set_story(s->sel[2]);
         if (s->sel[0] == 0) {
-            dbg_var_set(2, s->sel[3]);
+            dbg_var_set(DBG_VAR_CHALLENGE_LEVEL, s->sel[3]);
         } else {
-            dbg_var_set(2, 5);
+            dbg_var_set(DBG_VAR_CHALLENGE_LEVEL, 5);
         }
-        scene_request_push(2, 0);
+        scene_request_push(SCENE_CARD_MENU_B, 0);
         s->state = TITLE_PICK;
         break;
     case TITLE_DEMO: {
@@ -821,9 +822,9 @@ void title_update(void)
                 battle_side_set_cpu(1, 1);
                 battle_side_set_army_slot(0, (int) (5.0f * ((f32) HSD_Rand() / 65536.0f)));
                 battle_side_set_army_slot(1, 0);
-                dbg_var_set(3, (int) (10.0f * ((f32) HSD_Rand() / 65536.0f)));
+                dbg_var_set(DBG_VAR_ARENA, (int) (10.0f * ((f32) HSD_Rand() / 65536.0f)));
                 game_set_time_of_day((int) (3.0f * ((f32) HSD_Rand() / 65536.0f)));
-                scene_request_push(3, 0);
+                scene_request_push(SCENE_BATTLE, 0);
                 title_demo_running = 1;
             }
         }

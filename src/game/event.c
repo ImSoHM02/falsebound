@@ -50,6 +50,7 @@ int text_space_code(void); /* TextState.space_code */
 int text_newline_code(void); /* TextState.newline_code */
 #endif
 #include <game/scene.h>
+#include <game/game.h>
 #include <game/ui.h>
 
 /* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */
@@ -387,9 +388,9 @@ u8* evt_cmd_load(u8* pc, int* wait)
     }
     case 9: {
         int scene = sys_scene_get(1);
-        int stage = dbg_var_get(6);
+        int stage = dbg_var_get(DBG_VAR_STAGE);
 
-        if (scene == 6) {
+        if (scene == SCENE_MAP) {
             map_stage_setup(stage | 0x8000);
             model_set_default_set(MODEL_SLOT_POINTER, 0);
             model_play_anim(MODEL_SLOT_POINTER, 0);

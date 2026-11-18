@@ -108,6 +108,23 @@ void frame_end_hsd(void); /* end of frame: HSD_Init_803755A8 */
 void frame_begin(void);
 
 /* Debug option values (GameSysState.debug_var). */
+/* The debug menu's rows: debug_var[i] is row i's value, and the game passes scene arguments through them. */
+#define DBG_VAR_PREVIEW_ARENA 0  /* PREVIEW: arena of scene 0 */
+#define DBG_VAR_CARD_MENU_ARG 1  /* TEAM-EDIT: argument of scene 1 */
+#define DBG_VAR_CHALLENGE_LEVEL 2 /* CHALLENGE: challenge level 0..5 */
+#define DBG_VAR_ARENA 3          /* BATTLE: arena of scene 3 */
+#define DBG_VAR_STORY 4          /* ROUTE */
+#define DBG_VAR_MISSION 5        /* WORLD-MAP */
+#define DBG_VAR_STAGE 6          /* LOCAL-MAP: map stage of scene 6 */
+#define DBG_VAR_TIME 7           /* TIME: time of day 0..2 */
+#define DBG_VAR_TITLE_ARG 8      /* TITLE: argument of scene 8 */
+#define DBG_VAR_EVENT 9
+#define DBG_VAR_MOVIE 10
+#define DBG_VAR_AUTOBLUR 11
+#define DBG_VAR_SOFTFOCUS 12
+#define DBG_VAR_SOUND 13         /* SE&BGM: sound id */
+#define DBG_VAR_LOAD 14
+#define DBG_VAR_SAVE 15
 int dbg_rect_enabled(void);                 /* debug_var[12] != 0 (debug option: main draws an extra rectangle) */
 void dbg_overlay_set(int level);           /* sets debug_var[11] when 0 <= level < debug_max[11] */
 /* debug_var[11]: debug overlay level 0..6, main draws a dark full-screen quad of alpha level * 8 + 0x30 */

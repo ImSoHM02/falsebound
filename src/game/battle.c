@@ -736,7 +736,7 @@ void battle_start_music(void)
     if (scene != SCENE_TITLE) {
         if (f != NULL) {
             if (scene == SCENE_CARD_MENU_B) {
-                if (dbg_var_get(2) >= 5) {
+                if (dbg_var_get(DBG_VAR_CHALLENGE_LEVEL) >= 5) {
                     cue = row[0];
                     switch (f->marshal) {
                     case 0x30:
@@ -4064,7 +4064,7 @@ void battle_add_score(s32 side, s32 v)
     u32 amount;
     u32 room;
 
-    if (sys_scene_get(-1) == 2) {
+    if (sys_scene_get(-1) == SCENE_CARD_MENU_B) {
         idx = model_get_index(battle_mon_model_slot(side, 0));
         if ((idx >= 0xA1 && idx <= 0xA3) || (idx >= 0xB4 && idx <= 0xB6)) {
             return;
@@ -7019,7 +7019,7 @@ void battle_fx_summon(int side, s32 mon)
                 id += 0x13;
             }
         }
-        dbg_var_set(3, b->arena);
+        dbg_var_set(DBG_VAR_ARENA, b->arena);
         game_set_terrain(7);
         sum = sum / (u32) n;
         sm->def = monster_def_get(id);

@@ -28,6 +28,7 @@
 #include <game/sound_if.h>
 #include <game/sin.h>
 #include <game/map.h>
+#include <game/game.h>
 #include <game/event.h>
 
 /* The number/text helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the
@@ -542,7 +543,7 @@ void map_enter(int resume)
     g->story = game_get_story();
     g->mission = game_get_mission();
     g->stage_id = mission_get_stage();
-    g->stage = dbg_var_get(6);
+    g->stage = dbg_var_get(DBG_VAR_STAGE);
     asset_release(2, 0);
     asset_load(2, 0, g->stage);
     /* A map started without the hub (GameData.flags bit 1 clear, the debug menu): load the stage files and dbg.lsc. */
@@ -588,7 +589,7 @@ void map_enter(int resume)
         g->prev_unit = 0;
         g->prev_side = MAP_SIDE_PLAYER;
         if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
-            start_kind = dbg_var_get(7);
+            start_kind = dbg_var_get(DBG_VAR_TIME);
             if (start_kind == 3) {
                 g->flags2 |= MAPFLAG2_DEBUG_START;
                 g->mode = MAPMODE_DEBUG;
@@ -1262,9 +1263,9 @@ void map_update(void)
     if (TestBit(g->flags2, MAPBIT2_DEBUG_START) == 0) {
         map_engage_step();
         if (TestBit(g->flags, MAPBIT_BATTLE_NEXT)) {
-            dbg_var_set(3, g->battle_arena);
-            dbg_var_set(7, g_map_lights[0].key);
-            scene_request_push(3, 0);
+            dbg_var_set(DBG_VAR_ARENA, g->battle_arena);
+            dbg_var_set(DBG_VAR_TIME, g_map_lights[0].key);
+            scene_request_push(SCENE_BATTLE, 0);
             return;
         }
     }

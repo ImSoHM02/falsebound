@@ -27,6 +27,7 @@
 #include <game/sound_if.h>
 #include <game/ui.h>
 #include <game/scene.h>
+#include <game/game.h>
 
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
@@ -350,23 +351,23 @@ void hub_update(void)
     HubScene* h = &g_hub;
 
     if (TestBit(h->flags, HUBBIT_TO_TITLE)) {
-        dbg_var_set(8, 1);
-        scene_request_replace(8, 0);
+        dbg_var_set(DBG_VAR_TITLE_ARG, 1);
+        scene_request_replace(SCENE_TITLE, 0);
         h->flags &= ~HUBFLAG_TO_TITLE;
         return;
     }
     if (TestBit(h->flags, HUBBIT_OPEN_CARDS)) {
-        dbg_var_set(1, 0);
-        scene_request_push(1, 0);
+        dbg_var_set(DBG_VAR_CARD_MENU_ARG, 0);
+        scene_request_push(SCENE_CARD_MENU_A, 0);
         h->flags &= ~HUBFLAG_OPEN_CARDS;
         return;
     }
     if (TestBit(h->flags, HUBBIT_START_MISSION)) {
         snd_play(BGM_FADE_TRACK);
-        dbg_var_set(6, h->stage);
+        dbg_var_set(DBG_VAR_STAGE, h->stage);
         mission_setup_player();
         mission_setup_enemy();
-        scene_request_push(6, 0);
+        scene_request_push(SCENE_MAP, 0);
         h->flags &= ~HUBFLAG_START_MISSION;
         g_hub_script.pc++;
         return;

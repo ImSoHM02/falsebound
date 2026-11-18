@@ -173,7 +173,7 @@ void sys_core_init(void)
     s->debug_digits[6] = 2;
     s->debug_max[7] = 4;
     s->debug_digits[7] = 1;
-    s->debug_var[8] = 1;
+    s->debug_var[DBG_VAR_TITLE_ARG] = 1;
     s->debug_max[8] = 2;
     s->debug_digits[8] = 1;
     s->debug_max[9] = 0x64;
@@ -184,7 +184,7 @@ void sys_core_init(void)
     s->debug_digits[11] = 1;
     s->debug_max[12] = 2;
     s->debug_digits[12] = 1;
-    s->debug_var[13] = 0x9000;
+    s->debug_var[DBG_VAR_SOUND] = 0x9000;
     s->debug_max[13] = 0x10000;
     s->debug_digits[13] = 4;
     s->debug_base[13] = 16;
@@ -579,8 +579,8 @@ int card_screen_step(void)
         case SAVE_FLOW_DONE:
             snd_set_vol_b(game_get_sound_b());
             snd_set_vol_a(game_get_sound_a());
-            dbg_var_set(4, game_get_story());
-            dbg_var_set(5, game_get_mission());
+            dbg_var_set(DBG_VAR_STORY, game_get_story());
+            dbg_var_set(DBG_VAR_MISSION, game_get_mission());
             s->save_busy = 0;
             return 2;
         case SAVE_FLOW_ERASED:
@@ -652,7 +652,7 @@ int dbg_var_set(int index, int value)
 /* The AUTOBLUR level (debug_var[11]). */
 int dbg_overlay_get(void)
 {
-    return g_sys.debug_var[11];
+    return g_sys.debug_var[DBG_VAR_AUTOBLUR];
 }
 
 /* Sets the AUTOBLUR level when it is within its range. */
@@ -661,14 +661,14 @@ void dbg_overlay_set(int level)
     GameSysState* s = &g_sys;
 
     if (level >= 0 && level < s->debug_max[11]) {
-        s->debug_var[11] = level;
+        s->debug_var[DBG_VAR_AUTOBLUR] = level;
     }
 }
 
 /* Whether SOFTFOCUS (debug_var[12]) is on. */
 int dbg_rect_enabled(void)
 {
-    return g_sys.debug_var[12] != 0;
+    return g_sys.debug_var[DBG_VAR_SOFTFOCUS] != 0;
 }
 
 /* Begins a frame: the shadow pre-pass when allowed, then HSD_StartRender. */
@@ -1074,14 +1074,14 @@ void scene_switch(int scene, int op)
     }
     fade = 0;
     switch (scene) {
-    case 8:
+    case SCENE_TITLE:
         if (snd_group_loaded(0) == 0) {
             fade = 1;
         }
         break;
     case 7:
         break;
-    case 6:
+    case SCENE_MAP:
         fade = 1;
         break;
     }
@@ -1139,22 +1139,22 @@ void scene_enter(int scene)
     prev = sys_scene_get(-1);
     scene_register_assets(scene);
     switch (scene) {
-    case -1:
+    case SCENE_DEBUG_MENU:
         s->flag_fatal_error = 1;
         break;
-    case 0:
-        battle_enter(BATTLE_DEBUG, s->debug_var[0], (u32)s->debug_var[7] % 3);
+    case SCENE_BATTLE_DEBUG:
+        battle_enter(BATTLE_DEBUG, s->debug_var[DBG_VAR_PREVIEW_ARENA], (u32)s->debug_var[DBG_VAR_TIME] % 3);
         break;
-    case 1:
-        cmenu_enter(s->debug_var[1]);
+    case SCENE_CARD_MENU_A:
+        cmenu_enter(s->debug_var[DBG_VAR_CARD_MENU_ARG]);
         break;
-    case 2:
+    case SCENE_CARD_MENU_B:
         cmenu_enter(prev == 3 ? -1 : 0x80);
         break;
-    case 3:
+    case SCENE_BATTLE:
         {
-            s32 arena = s->debug_var[3];
-            u32 story = (u32)s->debug_var[7] % 3;
+            s32 arena = s->debug_var[DBG_VAR_ARENA];
+            u32 story = (u32)s->debug_var[DBG_VAR_TIME] % 3;
             BattleKind kind = BATTLE_FROM_MENU;
 
             if (prev == 6 || prev == 2) {
@@ -1163,15 +1163,15 @@ void scene_enter(int scene)
             battle_enter(kind, arena, story);
         }
         break;
-    case 5:
-        hub_enter(s->debug_var[5]);
+    case SCENE_HUB:
+        hub_enter(s->debug_var[DBG_VAR_MISSION]);
         break;
-    case 6:
-        map_stage_setup(s->debug_var[6]);
+    case SCENE_MAP:
+        map_stage_setup(s->debug_var[DBG_VAR_STAGE]);
         map_enter(prev == 3);
         break;
-    case 8: {
-        int dbg8 = s->debug_var[8];
+    case SCENE_TITLE: {
+        int dbg8 = s->debug_var[DBG_VAR_TITLE_ARG];
         int arg = dbg8 & 1;
 
         if (!(dbg8 & 2)) {
@@ -1182,10 +1182,10 @@ void scene_enter(int scene)
             }
         }
         title_enter(arg);
-        s->debug_var[8] = s->debug_var[8] & 1;
+        s->debug_var[DBG_VAR_TITLE_ARG] = s->debug_var[DBG_VAR_TITLE_ARG] & 1;
         break;
     }
-    case 10: {
+    case SCENE_MOVIE: {
         Vec eye = { 0.0f, 0.0f, 633.0f };
         Vec interest = { 0.0f, 0.0f, 0.0f };
 
@@ -1215,17 +1215,17 @@ void scene_register_assets(int scene)
     s32 side;
 
     switch (scene) {
-    case 0:
+    case SCENE_BATTLE_DEBUG:
         break;
-    case 1:
+    case SCENE_CARD_MENU_A:
         break;
-    case 2:
+    case SCENE_CARD_MENU_B:
         break;
-    case 3:
+    case SCENE_BATTLE:
         break;
-    case 5:
+    case SCENE_HUB:
         break;
-    case 6:
+    case SCENE_MAP:
         for (i = 0; i < 10; i++) {
             asset_load(6, i, i);
         }
@@ -1248,9 +1248,9 @@ void scene_register_assets(int scene)
             }
         }
         break;
-    case 8:
+    case SCENE_TITLE:
         break;
-    case 10:
+    case SCENE_MOVIE:
         break;
     }
 }
@@ -1259,26 +1259,26 @@ void scene_register_assets(int scene)
 void scene_unload_assets(int scene)
 {
     switch (scene) {
-    case 0:
+    case SCENE_BATTLE_DEBUG:
         break;
-    case 1:
+    case SCENE_CARD_MENU_A:
         break;
-    case 2:
+    case SCENE_CARD_MENU_B:
         break;
-    case 3:
+    case SCENE_BATTLE:
         break;
-    case 5:
+    case SCENE_HUB:
         break;
-    case 6:
+    case SCENE_MAP:
         asset_release(1, 0xFF);
         asset_release(5, 0xFF);
         asset_release(2, 0xFF);
         asset_release(6, 0xFF);
         asset_release(3, 0xFF);
         break;
-    case 8:
+    case SCENE_TITLE:
         break;
-    case 10:
+    case SCENE_MOVIE:
         break;
     }
 }
@@ -1405,25 +1405,25 @@ void scene_draw_3d(void)
     if (g_sys.fade_state == 0) {
         if (evt_no_shadow() == 0 || evt_draw_3d() == 0) {
             switch (scene) {
-            case -1:
+            case SCENE_DEBUG_MENU:
                 break;
-            case 1:
-            case 2:
+            case SCENE_CARD_MENU_A:
+            case SCENE_CARD_MENU_B:
                 cmenu_draw_3d();
                 break;
-            case 3:
+            case SCENE_BATTLE:
                 battle_draw_3d();
                 break;
-            case 5:
+            case SCENE_HUB:
                 hub_draw_3d();
                 break;
-            case 6:
+            case SCENE_MAP:
                 map_draw_3d();
                 break;
-            case 8:
+            case SCENE_TITLE:
                 title_draw_3d();
                 break;
-            case 10:
+            case SCENE_MOVIE:
                 frame = movie_get_cur_frame();
                 last_frame = movie_get_frame_count() - 1;
                 if (frame >= 0 && last_frame >= 0) {
@@ -1566,10 +1566,10 @@ void scene_draw_hud(void)
     if (g_sys.fade_state == 0) {
         if (evt_no_shadow() == 0 || evt_draw_2d() == 0) {
             switch (scene) {
-            case -1:
+            case SCENE_DEBUG_MENU:
                 dbg_menu_draw();
                 break;
-            case 0:
+            case SCENE_BATTLE_DEBUG:
                 level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
@@ -1579,11 +1579,11 @@ void scene_draw_hud(void)
                 }
                 tex_slot_main_capture(0, 1);
                 break;
-            case 1:
-            case 2:
+            case SCENE_CARD_MENU_A:
+            case SCENE_CARD_MENU_B:
                 cmenu_draw_hud();
                 break;
-            case 3:
+            case SCENE_BATTLE:
                 level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
@@ -1595,16 +1595,16 @@ void scene_draw_hud(void)
                 battle_popups_draw();
                 battle_draw_hud();
                 break;
-            case 5:
+            case SCENE_HUB:
                 hub_draw_hud();
                 break;
-            case 6:
+            case SCENE_MAP:
                 map_draw_hud();
                 break;
-            case 8:
+            case SCENE_TITLE:
                 title_draw_hud();
                 break;
-            case 10:
+            case SCENE_MOVIE:
                 break;
             }
             evt_draw_2d();
@@ -1671,33 +1671,33 @@ void scene_update(void)
     }
     if (fade_is_active(1) == 0) {
         switch (scene) {
-        case -3:
+        case SCENE_NONE:
             break;
-        case -2:
-        case -1:
+        case SCENE_TRANSITION:
+        case SCENE_DEBUG_MENU:
             scene_neg_update();
             break;
-        case 1:
-        case 2:
+        case SCENE_CARD_MENU_A:
+        case SCENE_CARD_MENU_B:
             cmenu_update();
             break;
-        case 3:
+        case SCENE_BATTLE:
             battle_update();
             break;
-        case 5:
+        case SCENE_HUB:
             hub_update();
             break;
-        case 6:
+        case SCENE_MAP:
             if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START) != 0) {
                 sys_paused_set(1);
                 sys_disc_error_set(1);
             }
             map_update();
             break;
-        case 8:
+        case SCENE_TITLE:
             title_update();
             break;
-        case 10:
+        case SCENE_MOVIE:
             if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START) != 0) {
                 scene_request_pop();
             }
@@ -1733,17 +1733,17 @@ void scene_update(void)
 void scene_exit_sound(int scene, int unused)
 {
     switch (scene) {
-    case -2:
-    case -1:
+    case SCENE_TRANSITION:
+    case SCENE_DEBUG_MENU:
         snd_play(BGM_STOP_ALL);
         break;
-    case 2:
+    case SCENE_CARD_MENU_B:
         snd_play(BGM_HUB);
         break;
-    case 6:
+    case SCENE_MAP:
         snd_play(BGM_FADE_TRACK);
         break;
-    case 10:
+    case SCENE_MOVIE:
         break;
     }
 }
@@ -1759,31 +1759,31 @@ void scene_exit(int scene)
         }
         scene_unload_assets(scene);
         switch (scene) {
-        case -1:
+        case SCENE_DEBUG_MENU:
             break;
-        case 0:
+        case SCENE_BATTLE_DEBUG:
             battle_exit();
             break;
-        case 1:
+        case SCENE_CARD_MENU_A:
             cmenu_exit();
             break;
-        case 2:
+        case SCENE_CARD_MENU_B:
             cmenu_exit();
             break;
-        case 3:
+        case SCENE_BATTLE:
             battle_exit();
             break;
-        case 5:
+        case SCENE_HUB:
             hub_exit();
             break;
-        case 6:
+        case SCENE_MAP:
             map_exit();
             snd_play(0x44);
             break;
-        case 8:
+        case SCENE_TITLE:
             title_exit();
             break;
-        case 10:
+        case SCENE_MOVIE:
             movie_shutdown();
             break;
         }

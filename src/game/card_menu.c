@@ -131,7 +131,7 @@ void cmenu_enter(int arg)
         rank_mode = (arg >> 7) & 1;
         fail = 0;
         if (rank_mode != 0) {
-            int dv = dbg_var_get(2);
+            int dv = dbg_var_get(DBG_VAR_CHALLENGE_LEVEL);
 
             if (dv >= 0 && dv < 5) {
                 challenge_roster_init(cmenu_challenge_levels[dv]);
@@ -965,7 +965,7 @@ void cmenu_update(void)
                 /* Challenge: play the battle intro, then push the battle scene. */
                 if (battle_intro_update() == 0) {
                     m->mode[0] = 10;
-                    scene_request_push(3, 0);
+                    scene_request_push(SCENE_BATTLE, 0);
                 }
                 break;
             case 10: {
@@ -996,7 +996,7 @@ void cmenu_update(void)
                         e.unkC = 0;
                         m->rank_place = rank_insert(&e);
                     } else {
-                        challenge_roster_init(cmenu_challenge_levels[dbg_var_get(2)] | 0x80);
+                        challenge_roster_init(cmenu_challenge_levels[dbg_var_get(DBG_VAR_CHALLENGE_LEVEL)] | 0x80);
                     }
                     if (m->rounds_played >= lim && m->side == battle_get_winner()) {
                         snd_play(BGM_WIN_A);
