@@ -74,7 +74,7 @@ typedef struct CardMenu {
     /* 0x1378 */ MonId list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
 #endif
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
-    /* 0x1431 */ u8 unk1431;
+    /* 0x1431 */ u8 pad1431;
     /* 0x1432 */ u16 formations_present;            /* formation bit sets (bit n = formation n): the formations that
                                                        exist (cmenu_preselect_units) */
     /* 0x1434 */ u16 formations_fielded;            /* ... the ones the mission has already fielded */

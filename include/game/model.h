@@ -109,7 +109,7 @@ typedef struct ModelAnim {
     /* 0x1D */ u8 fade_pos;
     /* 0x1E */ u8 hold_frames; /* set 7: frames the animation has been held at frame 10 (held up to 15 frames,
                                   model_tick_anim), reset when a set starts */
-    /* 0x1F */ u8 unk1F;
+    /* 0x1F */ u8 pad1F;
 } ModelAnim;                /* size 0x20 */
 
 /* Position, rotation (radians), an unknown vector and scale of a model, one block at ModelSlot+0xA8. */

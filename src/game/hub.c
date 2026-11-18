@@ -92,7 +92,7 @@ void hub_enter(s32 arg)
     hub_panel[0].flags |= 1;
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         h->fade.flags = FADE_ACTIVE;
-        h->fade.unk4 = 0;
+        h->fade.draw_count = 0;
         h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
         h->fade.alpha = 0x80;
         h->fade.step = 0x10;
@@ -126,7 +126,7 @@ void hub_enter(s32 arg)
     h->bg.w = 640.0f;
     h->bg.h = 480.0f;
     p->info_flags = 0;
-    p->unkC8 = 0;
+    p->info_draw_count = 0;
     p->info_alpha = 0;
     p->info_x = 0x6E;
     p->info_y = 0x6E;
@@ -875,7 +875,7 @@ void hub_init_options(void)
     int i;
 
     h->opt_flags = 0;
-    h->unkE4 = 0;
+    h->opt_draw_count = 0;
     h->opt_row = 0;
     h->opt_stereo = 0;
     h->opt_alpha = 0;

@@ -130,7 +130,7 @@ typedef struct BattleMonster {
 #endif
         } protect_bits;
     };
-    /* 0x2D */ u8 unk2D[3];
+    /* 0x2D */ u8 pad2D[3];
 } BattleMonster;                      /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleMonster, sizeof(BattleMonster) == 0x30);
 GAME_STATIC_ASSERT(assert_BattleMonster_power, GAME_OFFSETOF(BattleMonster, power) == 0x24);
@@ -152,7 +152,7 @@ typedef struct BattleSide {
                                          from battle_fx_summon); battle_exp_catch_up evens their experience */
     /* 0x0D6 */ u8 merged_into;       /* index of the monster slot that holds the summon (battle_fx_summon); if it is
                                          defeated every merged monster drops to 0 hp */
-    /* 0x0D7 */ u8 unkD7;
+    /* 0x0D7 */ u8 padD7;
     /* 0x0D8 */ ArmySlotMonster summon;  /* the monster battle_fx_summon builds for a summon/transform: definition,
                                             roster record and stats (stats_compute output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by battle_draw_marshal_result */
@@ -167,13 +167,13 @@ typedef struct BattleSide {
                                         it as given up) */
     /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (battle_marshal_ability) */
     /* 0x110 */ u8 cpu : 1;        /* bit 0: battle_side_is_cpu reads it, battle_side_set_cpu sets it (arg == 1) */
-    /* 0x111 */ u8 unk111[3];
+    /* 0x111 */ u8 pad111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
 GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
 GAME_STATIC_ASSERT(assert_BattleSide_summon, GAME_OFFSETOF(BattleSide, summon) == 0xD8);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
-GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) == 0x111);
+GAME_STATIC_ASSERT(assert_BattleSide_pad111, GAME_OFFSETOF(BattleSide, pad111) == 0x111);
 
 /*
  * Floating number popup (damage / healing counting up above a model), 0xE bytes,
@@ -359,7 +359,7 @@ typedef struct BattleState {
                                          battle_cam_setup sets it from ArenaDef.cam_pos_a to cam_center,
                                          battle_cam_push_out clamps it, battle_cam_place mode 0 uses it */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (battle_queue_next) */
-    /* 0x3B2 */ u8 unk3B2[2];
+    /* 0x3B2 */ u8 pad3B2[2];
     /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (battle_cam_push_out) */
     /* 0x3B8 */ Vec cam_center;       /* centre of the region the camera has to stay in (battle_cam_frame; the radius is
                                          ArenaDef.cam_max) */
@@ -443,7 +443,7 @@ typedef struct BattleState {
             u8 b0 : 1;
         } fl;
     };
-    /* 0x41D */ u8 unk41D[3];
+    /* 0x41D */ u8 pad41D[3];
 } BattleState;                        /* size 0x420 */
 GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
 GAME_STATIC_ASSERT(assert_BattleState_acting, GAME_OFFSETOF(BattleState, acting) == 0x3D0);

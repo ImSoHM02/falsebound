@@ -641,7 +641,7 @@ void map_enter(int resume)
         }
         map_env_unpack();
         g->fade_flags = FADE_ACTIVE;
-        *(u32*) g->unk2A0 = 0;
+        *(u32*) g->fade_draw_count = 0;
         g->fade_b = 0;
         g->fade_g = 0;
         g->fade_r = 0;
@@ -911,9 +911,9 @@ void map_draw_3d(void)
     }
     hud_xform_build(XFORM_4008(g, 0x2AC));
     hud_xform_build((HudXform*) g_map_camera.xform);
-    hud_xform_build((HudXform*) &g->pointer.unk304[4]);
+    hud_xform_build((HudXform*) &g->pointer.arrow_xf_head[4]);
     g->pointer.dest = g->pointer.pos;
-    hud_xform_build((HudXform*) &g->pointer.unk3C1[3]);
+    hud_xform_build((HudXform*) &g->pointer.ring_xf_head[3]);
     hud_xform_build(XFORM_4008(g, 0xB0));
     for (side = 0; side < 2; side++) {
         if (side == MAP_SIDE_PLAYER) {
@@ -5915,9 +5915,9 @@ void map_pointer_init(void)
     model_set_visible(0x27, 1);
     model_set_scale(0x27, &scale);
     g_map.pointer.flags = 0;
-    g_map.pointer.unk344.x = 0.0f;
-    g_map.pointer.unk344.y = 0.0f;
-    g_map.pointer.unk344.z = 0.0f;
+    g_map.pointer.arrow_rot.x = 0.0f;
+    g_map.pointer.arrow_rot.y = 0.0f;
+    g_map.pointer.arrow_rot.z = 0.0f;
     g_map.pointer.pos.x = 0.0f;
     g_map.pointer.pos.y = 0.0f;
     g_map.pointer.pos.z = 0.0f;
@@ -6734,7 +6734,7 @@ void map_status_init(void)
     int i;
 
     g->stat_flags = 0;
-    g->unk780 = 0;
+    g->stat_draw_count = 0;
     g->stat_side = 0;
     g->stat_mon = 1;
     g->unk786 = 0;
@@ -7514,7 +7514,7 @@ void map_sel_panel_init(void)
     int i;
 
     g->sel_state = 0;
-    g->unkA5C = 0;
+    g->sel_draw_count = 0;
     g->sel_side = MAP_SIDE_PLAYER;
     g->sel_unit = 0;
     g->sel_alpha = 0;
@@ -8262,7 +8262,7 @@ void map_base_menu_init(void)
     int i;
 
     g_map.menu_state = 0;
-    g_map.unkC38 = 0;
+    g_map.menu_draw_count = 0;
     g_map.menu_flags = 0;
     g_map.menu_kind = BASE_MENU_TEAM;
     g_map.menu_slot = 0;

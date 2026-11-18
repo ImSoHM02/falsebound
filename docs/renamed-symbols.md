@@ -2040,3 +2040,8 @@ names in `card_data.o`, `hub.o` and `map.o`).
 | `BattleState.hud_40F` | `info_detail_fade` | `battle_types.h` | its detail page, `BATTLE_PHASE_INFO_DETAIL` |
 | `BattleState.fl.hud4` | `fl.show_plates` | `battle_types.h` | `plate_fade` steps up while set, down while clear |
 | `BattleState.fl.hud6` | `fl.step_saved` | `battle_types.h` | `sys_step_get()` at init, given back to `sys_step_set` at exit |
+| `MapCursor.unk344` | `arrow_rot` | `map_types.h` | the rot of the arrow's HudXform at MapScene 0x308 (its pos is `pos`, 0x350) |
+| `MapCursor.unk304` / `unk3C1` | `arrow_xf_head` / `ring_xf_head` | `map_types.h` | bytes holding the arrow's and the ring's HudXform heads (`map_draw_3d` builds them through `&...[4]` / `[3]`) |
+| `MapScene.unkE0` | `range_scale_rot` | `map_types.h` | scale and rot of the range ring's HudXform at 0xB0 (matrix `range_view`, pos `range_center`) |
+| `HubFade.unk4`, `HudPanel.unk4`, `HubScene.unkC8` / `unkE4`, `MapScene.unk780` / `unkA5C` / `unkC38` / `unk2A0` | `draw_count`, `draw_count`, `info_draw_count` / `opt_draw_count`, `stat_draw_count` / `sel_draw_count` / `menu_draw_count` / `fade_draw_count` | `hub.h`, `map_types.h` | the counter word after the flags word of every HUD record (as `HubBar.draw_count`), cleared with the flags; nothing counts these up |
+| `BattleMonster.unk2D`, `BattleSide.unkD7` / `unk111`, `BattleState.unk3B2` / `unk41D`, `CardMenu.unk1431`, `MapNode.unk32`, `MapUnit.unk1E`, `MapCamera.unk81`, `MapPadSnap.unkE`, `MapCursor.unk422`, `MapScene.unk35` / `unk45` / `unk7B` / `unk8F` / `unkAD` / `unk98B` / `unkA6E` / `unkC4F` / `unkFAD`, `ArmySlot.unkE` / `unk7D`, `ModelAnim.unk1F` | `pad<offset>` | several | alignment or tail padding, never accessed |

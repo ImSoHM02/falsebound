@@ -664,7 +664,7 @@ void hud_panel_init(HudPanel* panel, int x, int y, int alpha)
     int i;
 
     panel->flags = 0;
-    panel->unk4 = 0;
+    panel->draw_count = 0;
     panel->x = x;
     panel->y = y;
     panel->unk10 = 0;

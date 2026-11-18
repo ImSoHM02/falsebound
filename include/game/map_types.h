@@ -206,7 +206,7 @@ typedef struct MapNode {
         u8 state;                  /* 0xFF at init */
         u16 price;                 /* SkillDef.price & 0x7FFF */
     } shop[3];
-    /* 0x32 */ u8 unk32[2];
+    /* 0x32 */ u8 pad32[2];
 } MapNode;                         /* size 0x34 */
 GAME_STATIC_ASSERT(assert_sizeof_MapNode, sizeof(MapNode) == 0x34);
 GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 0x14);
@@ -321,7 +321,7 @@ typedef struct MapUnit {
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant
                                       pool) */
     /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by map_hover_update */
-    /* 0x01E */ u8 unk1E[2];
+    /* 0x01E */ u8 pad1E[2];
     /* 0x020 */ f32 y_offset;       /* added to the ground height after every map_terrain_at */
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (map_spawn_units) */
     /* 0x028 */ f32 target_radius;  /* radius of the target: a base's radius, 0 for a unit, 1.0 for a point (arrival
@@ -418,7 +418,7 @@ typedef struct MapCamera {
     /* 0x78 */ f32 yaw;
     /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
-    /* 0x81 */ u8 unk81[3];
+    /* 0x81 */ u8 pad81[3];
 } MapCamera;                       /* size 0x84 */
 GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
 
@@ -434,7 +434,7 @@ typedef struct MapPadSnap {
     /* 0x0B */ s8 cstick_y;
     /* 0x0C */ u8 analog_l;
     /* 0x0D */ u8 analog_r;
-    /* 0x0E */ u8 unkE[2];
+    /* 0x0E */ u8 padE[2];
 } MapPadSnap;                      /* size 0x10 */
 GAME_STATIC_ASSERT(assert_sizeof_MapPadSnap, sizeof(MapPadSnap) == 0x10);
 
@@ -466,8 +466,9 @@ GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_r
 typedef struct MapCursor {
     /* 0x300 */ u32 flags;          /* bit 10 (0x400): it follows a unit, bit 20 (0x100000): it was clamped to the
                                        screen */
-    /* 0x304 */ u8 unk304[0x40];
-    /* 0x344 */ Vec unk344;
+    /* 0x304 */ u8 arrow_xf_head[0x40]; /* +4: matrix and scale of the arrow's HudXform (0x308..0x35C, built by
+                                           map_draw_3d, drawn by map_draw_pointer_arrow) */
+    /* 0x344 */ Vec arrow_rot;      /* rot of that HudXform; its pos is `pos` */
     /* 0x350 */ Vec pos;            /* position on the ground (x, height, z) */
     /* 0x35C */ Vec ray;            /* scratch: the screen point converted to a point in the world */
     /* 0x368 */ Vec delta;          /* how far the ground point under the pointer moved (new minus old) */
@@ -485,14 +486,15 @@ typedef struct MapCursor {
     /* 0x3A8 */ f32 fx_attn[6];     /* HSD_LightAttn of the light: a0..a2 = 0, k0, k1 = 0, k2 = 0.0002 (distance
                                        attenuation) */
     /* 0x3C0 */ u8 terrain;         /* map_terrain_at result at pos */
-    /* 0x3C1 */ u8 unk3C1[0x40C - 0x3C1];
+    /* 0x3C1 */ u8 ring_xf_head[0x40C - 0x3C1]; /* +3: matrix, scale and rot of the ring's HudXform (0x3C4..0x418, the
+                                                 ring strip's matrix); its pos is `dest` */
     /* 0x40C */ Vec dest;           /* where the selected unit is sent (map_send_unit) */
     /* 0x418 */ u32 ring_flags;     /* +0x418..+0x5A8 is the HudLineStrip of the ring (hud_draw_line_strip), like
                                        MapUnit's */
     /* 0x41C */ u32 ring_draw_count;
     /* 0x420 */ u8 ring_blend;      /* 1 */
     /* 0x421 */ u8 ring_width;      /* 0x18 */
-    /* 0x422 */ u8 unk422[2];
+    /* 0x422 */ u8 pad422[2];
     /* 0x424 */ GXColor ring_color;
     /* 0x428 */ Vec ring[32];       /* points of the ring around the pointer, radius ring_radius */
     /* 0x5A8 */ f32 ring_radius;
@@ -555,11 +557,11 @@ typedef struct MapScene {
     /* 0x031 */ u8 pick_unit;      /* (in mode 2 a base, units[2][..], whose owner decides the third gauge,
                                       map_draw_gauges) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by map_draw_gauges */
-    /* 0x035 */ u8 unk35;
+    /* 0x035 */ u8 pad35;
     /* 0x036 */ u16 facility_price[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the
                                                facility prices (map_facility_affordable) */
     /* 0x044 */ u8 konami_state;   /* progress through the button code (hud_konami_step) */
-    /* 0x045 */ u8 unk45[3];
+    /* 0x045 */ u8 pad45[3];
     /* 0x048 */ f32 battle_pos[3]; /* point of the engagement (x, z of the units or base; the camera steps to it,
                                       map_engage_step) */
     /* 0x054 */ Vec retreat_a;     /* where the player unit of an engagement retreats to (map_engage_step) */
@@ -575,7 +577,7 @@ typedef struct MapScene {
     /* 0x078 */ u8 battle_winner;   /* battle_get_winner() after the battle */
     /* 0x079 */ u8 hq_player;      /* index of the player's headquarters base, 0xFF = none */
     /* 0x07A */ u8 hq_enemy;
-    /* 0x07B */ u8 unk7B;
+    /* 0x07B */ u8 pad7B;
     /* 0x07C */ u32 flags2;        /* bit 0: test/debug start */
     /* 0x080 */ u32 time_total;    /* updates between the mission start and end times */
     /* 0x084 */ u32 time_left;     /* counted down once per update */
@@ -586,7 +588,7 @@ typedef struct MapScene {
     /* 0x08C */ u8 end_day;        /* mission end time from the script header */
     /* 0x08D */ u8 end_hour;
     /* 0x08E */ u8 end_minute;
-    /* 0x08F */ u8 unk8F;
+    /* 0x08F */ u8 pad8F;
     /* 0x090 */ u32 cannon_flags;   /* bit 11: an enemy facility fired at a player unit (map_cannon_update trigger);
                                        script condition 62 tests and clears it */
     /* 0x094 */ u32 engage_wait;    /* 0x1E frames waited after the facility event (map_cannon_update state 2) */
@@ -597,9 +599,10 @@ typedef struct MapScene {
     /* 0x0AA */ u8 engage_event;    /* event played for the firing facility (facility kind - 1, evt_start) */
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[3];
+    /* 0x0AD */ u8 padAD[3];
     /* 0x0B0 */ Mtx range_view;        /* view matrix of the range ring */
-    /* 0x0E0 */ u8 unkE0[0xF8 - 0xE0];
+    /* 0x0E0 */ u8 range_scale_rot[0xF8 - 0xE0]; /* scale and rot of the range ring's HudXform at 0xB0 (its matrix is
+                                                   range_view, its pos range_center) */
     /* 0x0F8 */ Vec range_center;      /* centre of the range ring: the base under the pointer */
     /* 0x104 */ HudLineStrip range_ring; /* the circle that shows how far the facilities of a base reach
                                             (map_draw_range_ring) */
@@ -607,7 +610,7 @@ typedef struct MapScene {
     /* 0x298 */ f32 range_height;      /* lift of the ring above the ground */
     /* 0x29C */ u32 fade_flags;        /* screen fade of the script commands 13/14: bit 0 active, 14 fade in, 15 fade
                                           out */
-    /* 0x2A0 */ u8 unk2A0[4];
+    /* 0x2A0 */ u8 fade_draw_count[4]; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x2A4 */ u8 fade_r;             /* colour of the fade */
     /* 0x2A5 */ u8 fade_g;
     /* 0x2A6 */ u8 fade_b;
@@ -632,7 +635,7 @@ typedef struct MapScene {
     /* 0x764 */ Vec radar_line_pts[2];
     /* 0x77C */ u32 stat_flags;    /* animation bits of the status window (bit 9 open, 10/11 move, 12/13 move the other
                                       way) */
-    /* 0x780 */ u32 unk780;
+    /* 0x780 */ u32 stat_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x784 */ u8 stat_side;      /* monster status window (map_draw_monster_status): the selected unit is
                                       units[sel_side][sel_unit] of the selection panel */
     /* 0x785 */ u8 stat_mon;       /* its monster (0..2, mapped by hud_mon_order) */
@@ -666,7 +669,7 @@ typedef struct MapScene {
     /* 0x988 */ u8 info_alpha;     /* alpha of the unit info window */
     /* 0x989 */ u8 tip_alpha;      /* alpha of the info box (map_draw_info_box), faded in and out */
     /* 0x98A */ u8 info_alpha_b;   /* blink alpha of the skill row marks */
-    /* 0x98B */ u8 unk98B;
+    /* 0x98B */ u8 pad98B;
     /* 0x98C */ s32 info_x;        /* rectangle of the unit info window */
     /* 0x990 */ s32 info_y;
     /* 0x994 */ s32 info_w;
@@ -678,7 +681,7 @@ typedef struct MapScene {
     /* 0x9AC */ HudFrame info_cursor; /* selection frame of the unit info window */
     /* 0xA58 */ u32 sel_state;     /* unit selection panel (map_draw_sel_panel): bit 12/13 slide the rows out/in, 14/15
                                       fade, 20/21 drag a unit in/out of the queue */
-    /* 0xA5C */ u32 unkA5C;
+    /* 0xA5C */ u32 sel_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0xA60 */ u8 sel_side;       /* group (0 player, 1 enemy, 2 bases) the panel lists */
     /* 0xA61 */ u8 sel_unit;       /* selected row */
     /* 0xA62 */ u8 sel_last;       /* index of the last row (unit count - 1) */
@@ -686,7 +689,7 @@ typedef struct MapScene {
     /* 0xA64 */ u8 sel_count;      /* units in the queue */
     /* 0xA65 */ u8 sel_queue[8];   /* unit indices of the queue, marked with MapUnit.flags bit 9 */
     /* 0xA6D */ u8 sel_alpha_b;    /* blink alpha of the row marks */
-    /* 0xA6E */ u8 unkA6E[2];
+    /* 0xA6E */ u8 padA6E[2];
     /* 0xA70 */ s32 sel_x;
     /* 0xA74 */ s32 sel_y;
     /* 0xA78 */ s32 unkA78;
@@ -704,7 +707,7 @@ typedef struct MapScene {
     /* 0xBC0 */ HudTrail sel_trail;
     /* 0xBF8 */ Vec sel_trail_pts[5];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
-    /* 0xC38 */ u32 unkC38;
+    /* 0xC38 */ u32 menu_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (map_shop_affordable counts them) */
     /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against
                                       it) */
@@ -720,7 +723,7 @@ typedef struct MapScene {
     /* 0xC4C */ u8 menu_alpha_c;   /* alpha of the gold counter */
     /* 0xC4D */ u8 menu_alpha_d;   /* alpha of the item counter */
     /* 0xC4E */ u8 list_alpha_b;  /* blink alpha of the unit list's selection marks */
-    /* 0xC4F */ u8 unkC4F;
+    /* 0xC4F */ u8 padC4F;
     /* 0xC50 */ s32 list_x;        /* rectangle of the garrison list screen */
     /* 0xC54 */ s32 list_y;
     /* 0xC58 */ s32 list_w;
@@ -752,7 +755,7 @@ typedef struct MapScene {
                                           map_draw_clock) */
     /* 0xF60 */ HubBar clock_bar;     /* gauge below the clock: time left until the mission ends */
     /* 0xFAC */ u8 clock_alpha;
-    /* 0xFAD */ u8 unkFAD[3];
+    /* 0xFAD */ u8 padFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (map_menu_outline_init) */
     /* 0xFE8 */ Vec outline_pts[7];
     /* 0x103C */ u8 unk103C[0x1048 - 0x103C];
