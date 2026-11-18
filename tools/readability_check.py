@@ -7,7 +7,7 @@ matching vocabulary (objdiff, permuter, allocator, register commentary...),
 build and layout notes (sections, the literal pool, inline modes, source
 order) and stale progress talk ("in progress", "first batch"). How a function
 was matched belongs in docs/hard-functions.md, docs/matching-notes.md or
-docs/matching-log.md, not in the source.
+docs/effect-notes.md, not in the source.
 
 One comment form is accepted on purpose, for functions with a row in
 docs/hard-functions.md:
@@ -21,8 +21,8 @@ outside its generated progress section, docs/contributing.md, docs/recon.md,
 CREDITS.md) are scanned too, every line, with DOC_PATTERNS: lane ids, dates,
 tool findings ("found by tools/x.py", "our C") and the matching tools'
 vocabulary. Compiler facts (registers, mnemonics, passes) are not flagged
-there: the handbook explains the compiler on purpose. The process-history docs
-(matching-log, hard-functions, effect-notes...) are not scanned.
+there: the handbook explains the compiler on purpose. The matching docs
+(hard-functions, matching-notes, effect-notes...) are not scanned.
 
 Known exceptions: config/readability_known.txt, one per line,
     path-glob:pattern-id:reason
