@@ -5,11 +5,11 @@
  *
  * Entry points of the Konami sound driver (0x800DAF34-0x800E3264) that the
  * game's interface layer (src/game/sound_if.c) calls. The driver keeps all its
- * state behind one pointer (g_sd, a 0x32A28 byte object at 0x80251760):
- * 8 groups of 0x6020 bytes at the start (one loaded sound bank each), the
+ * state behind one pointer (g_sd, a 0x32A28 byte object at 0x80251760). It
+ * holds 8 groups of 0x6020 bytes at the start (one loaded sound bank each), the
  * voice table at +0x30640 (0x40 bytes per voice) and the settings at +0x325B4.
- * Signatures are inferred from the call sites and from the first instructions
- * of the callees; the driver itself is not matched.
+ * Signatures follow the definitions in src/sound; where the game's calls
+ * differ, the declaration says so.
  */
 #ifndef SOUND_DRIVER_H
 #define SOUND_DRIVER_H
@@ -41,8 +41,8 @@ void sd_shutdown(void);
 /* Nonzero while sound id has a voice (the interface layer returns it as a boolean). */
 int sd_sound_ready(u16 id);
 /*
- * Make group `group` (0 to 7) hold sound bank `bank` (an index into the bank pack
- * "sd_intr/grp.pac"): starts the DVD read; returns 1 on success, 0 when the pack is not open.
+ * Make group `group` (0 to 7) hold sound bank `bank` (an index into the bank pack "sd_intr/grp.pac").
+ * Starts the DVD read; returns 1 on success, 0 when the pack is not open.
  */
 int sd_group_load_bank(int group, int bank);
 /* Does this group hold a bank (its bank's sound count is != 0)? */
@@ -57,7 +57,7 @@ int sd_group_reset(int group);
 int sd_sound_fade(u16 id, s32 time, int volume, int flags);
 /*
  * Play sound `index` (a u8, below the bank's sound count) of the bank held by `group`, unless it is
- * already playing; the voice's volume is the group's volume scaled by master volume A. Returns 1 when the
+ * already playing. The voice's volume is the group's volume scaled by master volume A. Returns 1 when the
  * sound plays. This is the one-shot (0x9nbb ids) path; sd_play_b is its twin for the 0x8nbb ids (master volume B).
  */
 #ifdef __cplusplus
