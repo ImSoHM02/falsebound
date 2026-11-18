@@ -2961,7 +2961,7 @@ s32 model_get_bounds(s32 slot, Vec* out)
 f32 model_get_radius_bounds(s32 slot)
 {
     ModelSlot* m;
-    f32 a, b, c, d, e, f;
+    f32 min_x, min_y, min_z, max_x, max_y, max_z;
     f32 radius;
 
     if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
@@ -2973,29 +2973,29 @@ f32 model_get_radius_bounds(s32 slot)
     }
     if (m->track_bounds && m->bounds_valid) {
         radius = 1.0f;
-        a = ((m->bounds[0].x - m->center.x) >= 0.0f) ? (m->bounds[0].x - m->center.x) : -(m->bounds[0].x - m->center.x);
-        b = ((m->bounds[0].y - m->center.y) >= 0.0f) ? (m->bounds[0].y - m->center.y) : -(m->bounds[0].y - m->center.y);
-        c = ((m->bounds[0].z - m->center.z) >= 0.0f) ? (m->bounds[0].z - m->center.z) : -(m->bounds[0].z - m->center.z);
-        d = ((m->bounds[1].x - m->center.x) >= 0.0f) ? (m->bounds[1].x - m->center.x) : -(m->bounds[1].x - m->center.x);
-        e = ((m->bounds[1].y - m->center.y) >= 0.0f) ? (m->bounds[1].y - m->center.y) : -(m->bounds[1].y - m->center.y);
-        f = ((m->bounds[1].z - m->center.z) >= 0.0f) ? (m->bounds[1].z - m->center.z) : -(m->bounds[1].z - m->center.z);
-        if (radius < a) {
-            radius = a;
+        min_x = ((m->bounds[0].x - m->center.x) >= 0.0f) ? (m->bounds[0].x - m->center.x) : -(m->bounds[0].x - m->center.x);
+        min_y = ((m->bounds[0].y - m->center.y) >= 0.0f) ? (m->bounds[0].y - m->center.y) : -(m->bounds[0].y - m->center.y);
+        min_z = ((m->bounds[0].z - m->center.z) >= 0.0f) ? (m->bounds[0].z - m->center.z) : -(m->bounds[0].z - m->center.z);
+        max_x = ((m->bounds[1].x - m->center.x) >= 0.0f) ? (m->bounds[1].x - m->center.x) : -(m->bounds[1].x - m->center.x);
+        max_y = ((m->bounds[1].y - m->center.y) >= 0.0f) ? (m->bounds[1].y - m->center.y) : -(m->bounds[1].y - m->center.y);
+        max_z = ((m->bounds[1].z - m->center.z) >= 0.0f) ? (m->bounds[1].z - m->center.z) : -(m->bounds[1].z - m->center.z);
+        if (radius < min_x) {
+            radius = min_x;
         }
-        if (radius < b) {
-            radius = b;
+        if (radius < min_y) {
+            radius = min_y;
         }
-        if (radius < c) {
-            radius = c;
+        if (radius < min_z) {
+            radius = min_z;
         }
-        if (radius < d) {
-            radius = d;
+        if (radius < max_x) {
+            radius = max_x;
         }
-        if (radius < e) {
-            radius = e;
+        if (radius < max_y) {
+            radius = max_y;
         }
-        if (radius < f) {
-            radius = f;
+        if (radius < max_z) {
+            radius = max_z;
         }
         return radius;
     }
@@ -3394,11 +3394,11 @@ s32 model_set_pobj_mask(s32 slot, u8* mask)
 /* Byte copy. */
 void mem_copy_bytes(void* dst, void* src, u32 size)
 {
-    u8* d = dst;
-    u8* s = src;
+    u8* dst8 = dst;
+    u8* src8 = src;
 
     while (size != 0) {
-        *d++ = *s++;
+        *dst8++ = *src8++;
         size--;
     }
 }

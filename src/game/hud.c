@@ -1728,15 +1728,15 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
  */
 void hud_dead_uv(f32* out)
 {
-    f32 a[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
-    f32 b[8] = { 0.3f, 0.3f, 0.7f, 0.3f, 0.7f, 0.7f, 0.3f, 0.7f };
-    f32 c[8] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f };
-    f32 d[8] = { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+    f32 uv0[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
+    f32 uv1[8] = { 0.3f, 0.3f, 0.7f, 0.3f, 0.7f, 0.7f, 0.3f, 0.7f };
+    f32 uv2[8] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f };
+    f32 uv3[8] = { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 
-    memcpy(out, a, sizeof(a));
-    memcpy(out + 8, b, sizeof(b));
-    memcpy(out + 16, c, sizeof(c));
-    memcpy(out + 24, d, sizeof(d));
+    memcpy(out, uv0, sizeof(uv0));
+    memcpy(out + 8, uv1, sizeof(uv1));
+    memcpy(out + 16, uv2, sizeof(uv2));
+    memcpy(out + 24, uv3, sizeof(uv3));
 }
 
 /* Matching shape: docs/hard-functions.md, hud_dead_wws. */
