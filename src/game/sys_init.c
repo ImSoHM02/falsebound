@@ -65,11 +65,11 @@ void game_init(void)
     effect_module_init();
     sys_core_init();
     text_register_font();
-    for (i = 0; i < 0x14; i++) {
+    for (i = 0; i < MODEL_SLOT_SCENERY; i++) {
         model_create(i);
     }
-    for (i = 0; i < 0x14; i++) {
-        model_create(i + 0x14);
+    for (i = 0; i < MODEL_PLACEMENTS; i++) {
+        model_create(i + MODEL_SLOT_SCENERY);
     }
     tex_slot_main_init(4);
     tex_slots_init_scratch();

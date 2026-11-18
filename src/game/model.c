@@ -239,8 +239,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
         if (adef != NULL) {
             ap = adef->place;
             if (force == 0) {
-                for (i = 0; i < 0x14; i++, ap++) {
-                    if (ap->model_id != model_get_id(i + 0x14)) {
+                for (i = 0; i < MODEL_PLACEMENTS; i++, ap++) {
+                    if (ap->model_id != model_get_id(i + MODEL_SLOT_SCENERY)) {
                         force = 1;
                         break;
                     }
@@ -248,8 +248,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
             }
             if (force != 0) {
                 ap = adef->place;
-                for (i = 0; i < 0x14; i++, ap++) {
-                    model_empty(i + 0x14, ap->model_id);
+                for (i = 0; i < MODEL_PLACEMENTS; i++, ap++) {
+                    model_empty(i + MODEL_SLOT_SCENERY, ap->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
                 prev = dvd_loader_pause(1);
@@ -258,8 +258,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
                     dvd_loader_pause(prev);
                     break;
                 }
-                for (i = 0; i < 0x14; i++) {
-                    slot = i + 0x14;
+                for (i = 0; i < MODEL_PLACEMENTS; i++) {
+                    slot = i + MODEL_SLOT_SCENERY;
                     m = g_model_slots[slot];
                     if (m != NULL) {
                         m->released = 0;
@@ -277,8 +277,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
         if (sdef != NULL) {
             sp = sdef->place;
             if (force == 0) {
-                for (i = 0; i < 0x14; i++, sp++) {
-                    if (sp->model_id != model_get_id(i + 0x14)) {
+                for (i = 0; i < MODEL_PLACEMENTS; i++, sp++) {
+                    if (sp->model_id != model_get_id(i + MODEL_SLOT_SCENERY)) {
                         force = 1;
                         break;
                     }
@@ -286,8 +286,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
             }
             if (force != 0) {
                 sp = sdef->place;
-                for (i = 0; i < 0x14; i++, sp++) {
-                    model_empty(i + 0x14, sp->model_id);
+                for (i = 0; i < MODEL_PLACEMENTS; i++, sp++) {
+                    model_empty(i + MODEL_SLOT_SCENERY, sp->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
                 prev = dvd_loader_pause(1);
@@ -296,8 +296,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
                     dvd_loader_pause(prev);
                     break;
                 }
-                for (i = 0; i < 0x14; i++) {
-                    slot = i + 0x14;
+                for (i = 0; i < MODEL_PLACEMENTS; i++) {
+                    slot = i + MODEL_SLOT_SCENERY;
                     m = g_model_slots[slot];
                     if (m != NULL) {
                         m->released = 0;
@@ -345,8 +345,8 @@ void model_scene_load_done(DvdRequest* req, int ok)
             offsets = g_stage_scene_offsets[index];
         }
         p = offsets;
-        for (i = 0; i < 0x14; i++, p++) {
-            slot = i + 0x14;
+        for (i = 0; i < MODEL_PLACEMENTS; i++, p++) {
+            slot = i + MODEL_SLOT_SCENERY;
             m = g_model_slots[slot];
             if (m != NULL) {
                 start = p[0];
@@ -365,8 +365,8 @@ void model_scene_load_done(DvdRequest* req, int ok)
         if (category >= 2 || category < 0) {
             return;
         }
-        for (i = 0; i < 0x14; i++) {
-            slot = i + 0x14;
+        for (i = 0; i < MODEL_PLACEMENTS; i++) {
+            slot = i + MODEL_SLOT_SCENERY;
             m = g_model_slots[slot];
             if (m != NULL) {
                 m->loading = 0;

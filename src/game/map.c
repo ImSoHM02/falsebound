@@ -418,9 +418,9 @@ static void place_models(void)
     for (side = 0; side < 3; side++) {
         for (i = 0; i < 8; i++) {
             if (side == MAP_SIDE_BASES) {
-                model_set_visible(i + 0x1E, 1);
-                model_set_pos(i + 0x1E, &g_map_units[MAP_SIDE_BASES][i].pos);
-                model_set_rot(i + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][i].rot_x);
+                model_set_visible(i + MODEL_SLOT_MAP_BASES, 1);
+                model_set_pos(i + MODEL_SLOT_MAP_BASES, &g_map_units[MAP_SIDE_BASES][i].pos);
+                model_set_rot(i + MODEL_SLOT_MAP_BASES, (Vec*) &g_map_units[MAP_SIDE_BASES][i].rot_x);
             } else if (TestBit(g_map_units[side][i].flags, MAPUNIT_ACTIVE)) {
                 model_set_visible(side * 8 + i, 1);
                 model_set_pos(side * 8 + i, &g_map_units[side][i].pos);
@@ -724,10 +724,10 @@ void map_enter(int resume)
     g->flags |= MAPFLAG_CLOCK_RESYNC;
     g->flags |= MAPFLAG_UNIT_ANIMS;
     place_models();
-    for (idx = 0x14; idx < 0x27; idx++) {
+    for (idx = MODEL_SLOT_SCENERY; idx < MODEL_SLOT_POINTER; idx++) {
         model_set_scale(idx, &scale_a);
     }
-    model_set_scale(0x1D, &scale_b);
+    model_set_scale(MODEL_SLOT_MAP_SKY, &scale_b);
     if (g->mode != MAPMODE_ENGAGE) {
         map_lights_init();
         light_set_shadow_cull_dist(100.0f);
@@ -845,7 +845,7 @@ static void unit_rings_draw(void)
     for (side = 0; side < 3; side++) {
         for (i = 0; i < 8; i++) {
             if (TestBit(g_map_units[side][i].flags, MAPUNIT_ACTIVE)
-                && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == MAP_SIDE_BASES && model_get_visible_flag(i + 0x1E) != 0))) {
+                && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == MAP_SIDE_BASES && model_get_visible_flag(i + MODEL_SLOT_MAP_BASES) != 0))) {
                 for (k = 0; k < 32; k++) {
                     p.x = g_map_units[side][i].ring[k].x + g_map_units[side][i].ring_xf.pos.x;
                     p.z = g_map_units[side][i].ring[k].z + g_map_units[side][i].ring_xf.pos.z;
@@ -937,12 +937,12 @@ void map_draw_3d(void)
         hud_xform_build(&g_map_units[MAP_SIDE_BASES][i].ring_xf);
     }
     if (g->mode != MAPMODE_INTRO && g->mode != MAPMODE_END && g->mode != MAPMODE_ENGAGE && g->mode != MAPMODE_DEBUG) {
-        model_set_dir(0x1D, 1);
+        model_set_dir(MODEL_SLOT_MAP_SKY, 1);
     } else {
-        model_set_dir(0x1D, 0);
+        model_set_dir(MODEL_SLOT_MAP_SKY, 0);
     }
     if (TestBit(g->flags, MAPBIT_CLOCK_RESYNC)) {
-        model_set_frame0(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE));
+        model_set_frame0(MODEL_SLOT_MAP_SKY, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE));
         g->flags &= ~MAPFLAG_CLOCK_RESYNC;
     }
     unit_rings_draw();
@@ -1307,7 +1307,7 @@ void map_update(void)
         map_cam_cycle();
         map_cam_update();
         map_pointer_update();
-        model_set_pos(0x27, &g->pointer.fx_pos);
+        model_set_pos(MODEL_SLOT_POINTER, &g->pointer.fx_pos);
         map_hover_update(0x80, 0x20, 8, 6);
         if (g->mode != MAPMODE_INTRO && g->mode != MAPMODE_END && g->mode != MAPMODE_ENGAGE && g->mode != MAPMODE_DEBUG) {
             garrison_send_marked();
@@ -1435,12 +1435,12 @@ void map_script_step(void)
                 g->flags |= MAPFLAG_CLOCK_RESYNC;
                 for (i = 0; i < 8; i++) {
                     if (TestBit(g_map_units[MAP_SIDE_BASES][i].flags, MAPUNIT_ACTIVE)) {
-                        model_set_pos(i + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][i].x);
-                        model_set_rot(i + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][i].rot_x);
-                        model_set_scale(i + 0x1E, &scale_a);
+                        model_set_pos(i + MODEL_SLOT_MAP_BASES, (Vec*) &g_map_units[MAP_SIDE_BASES][i].x);
+                        model_set_rot(i + MODEL_SLOT_MAP_BASES, (Vec*) &g_map_units[MAP_SIDE_BASES][i].rot_x);
+                        model_set_scale(i + MODEL_SLOT_MAP_BASES, &scale_a);
                     }
                 }
-                model_set_scale(0x27, &scale_b);
+                model_set_scale(MODEL_SLOT_POINTER, &scale_b);
                 ctx->pc++;
                 game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 return;
@@ -4623,9 +4623,9 @@ void map_spawn_units(void)
             }
         } else {
             g_map_units[MAP_SIDE_BASES][base].flags |= 1 << MAPUNIT_ACTIVE;
-            model_set_visible(base + 0x1E, 1);
-            model_set_pos(base + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][base].x);
-            model_set_rot(base + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][base].rot_x);
+            model_set_visible(base + MODEL_SLOT_MAP_BASES, 1);
+            model_set_pos(base + MODEL_SLOT_MAP_BASES, (Vec*) &g_map_units[MAP_SIDE_BASES][base].x);
+            model_set_rot(base + MODEL_SLOT_MAP_BASES, (Vec*) &g_map_units[MAP_SIDE_BASES][base].rot_x);
         }
     }
     base = 0;
@@ -5769,7 +5769,7 @@ done:
                         model_set_scale(base + 0x1E, &small);
                     }
                 }
-                model_set_scale(0x27, &big);
+                model_set_scale(MODEL_SLOT_POINTER, &big);
                 g->engage_wait = 0x1E;
                 g->engage_state++;
                 return;
@@ -5912,8 +5912,8 @@ void map_pointer_init(void)
     int ang;
     int i;
 
-    model_set_visible(0x27, 1);
-    model_set_scale(0x27, &scale);
+    model_set_visible(MODEL_SLOT_POINTER, 1);
+    model_set_scale(MODEL_SLOT_POINTER, &scale);
     g_map.pointer.flags = 0;
     g_map.pointer.arrow_rot.x = 0.0f;
     g_map.pointer.arrow_rot.y = 0.0f;

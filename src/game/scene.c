@@ -1314,7 +1314,7 @@ void map_stage_setup(int arg)
         int slot;
         u16 model_id;
 
-        slot = i + 0x14;
+        slot = i + MODEL_SLOT_SCENERY;
         model_id = p->model_id;
         if ((p->flags_e >> 1) & 1) {
             model_set_visible(slot, 1);
@@ -1472,8 +1472,8 @@ void scene_draw_3d(void)
                 }
                 break;
             }
-            for (i = 0; i < 0x14; i++) {
-                slot = i + 0x14;
+            for (i = 0; i < MODEL_PLACEMENTS; i++) {
+                slot = i + MODEL_SLOT_SCENERY;
                 if (model_get_id(slot) == 0x2710) {
                     static const Vec tab[3][4] = {
                         { { -124.294f, 114.0132f, -239.345f }, { -124.294f, 114.0132f, -363.089f }, { -124.294f, 35.9976f, -363.089f }, { -124.294f, 35.9976f, -239.345f } },
@@ -1755,7 +1755,7 @@ void scene_exit(int scene)
 
     if (scene >= 0) {
         for (i = 0; i < 0x14; i++) {
-            model_empty(i + 0x14, MODEL_ID_NONE);
+            model_empty(i + MODEL_SLOT_SCENERY, MODEL_ID_NONE);
         }
         scene_unload_assets(scene);
         switch (scene) {

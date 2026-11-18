@@ -211,7 +211,7 @@ void cmenu_enter(int arg)
         }
         battle_assign_model_slots(0);
         for (i = 0; i < 3; i++) {
-            model_empty(battle_mon_model_slot(0, i), 0x270F);
+            model_empty(battle_mon_model_slot(0, i), MODEL_ID_NONE);
         }
         cmenu_preselect_units();
         cmenu_load_assets();

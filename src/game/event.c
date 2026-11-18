@@ -360,8 +360,8 @@ u8* evt_cmd_load(u8* pc, int* wait)
             if (n >= 9) {
                 return NULL;
             }
-            for (i = 0; i < 0x14; i++) {
-                model_empty(i + 0x14, 0x270F);
+            for (i = 0; i < MODEL_PLACEMENTS; i++) {
+                model_empty(i + MODEL_SLOT_SCENERY, MODEL_ID_NONE);
             }
             start = evt_texture_mrg_offsets[n];
             size = evt_texture_mrg_offsets[n + 1] - start;
@@ -391,9 +391,9 @@ u8* evt_cmd_load(u8* pc, int* wait)
 
         if (scene == 6) {
             map_stage_setup(stage | 0x8000);
-            model_set_default_set(0x27, 0);
-            model_play_anim(0x27, 0);
-            model_set_dir(0x27, 1);
+            model_set_default_set(MODEL_SLOT_POINTER, 0);
+            model_play_anim(MODEL_SLOT_POINTER, 0);
+            model_set_dir(MODEL_SLOT_POINTER, 1);
         }
         break;
     }

@@ -586,12 +586,12 @@ void battle_build_arena(s32 arena_id, s32 story)
         };
         for (i = 0; i < 2; i++) {
             tp = &tint[arena_id == ARENA_GOD_BOTH][story][i];
-            model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
+            model_set_color_b(i + MODEL_SLOT_SCENERY, tp->blend, (GXColor*) tp->rgb);
         }
     }
-    model_set_color_b(0x27, 1, &color);
-    model_set_pos(0x27, &far);
-    model_set_visible(0x27, 0);
+    model_set_color_b(MODEL_SLOT_POINTER, 1, &color);
+    model_set_pos(MODEL_SLOT_POINTER, &far);
+    model_set_visible(MODEL_SLOT_POINTER, 0);
 }
 
 /* Loads and shows every battle monster's model (side 0 turned to face side 1) at a random start frame, empties unused
@@ -623,7 +623,7 @@ void battle_setup_models(s32 flags)
                 model_set_rot(ms, side == 0 ? &rot : 0);
                 model_set_frame0(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
-                model_empty(ms, 0x270F);
+                model_empty(ms, MODEL_ID_NONE);
             }
         }
     }
@@ -1166,7 +1166,7 @@ void battle_update(void)
             val = 0;
         }
 #endif
-        model_set_visible(0x27, val);
+        model_set_visible(MODEL_SLOT_POINTER, val);
     }
     /* While a camera effect runs with fl.slow set, the debug overlay level rises step by step; afterwards it falls
        back. */
@@ -1218,15 +1218,15 @@ void battle_update(void)
             ms = battle_mon_model_slot(side, mon);
             if (model_get_center(ms, &pos) != 0 && model_get_bounds_recorded(ms, bb) != 0) {
                 pos.y = 5.0f + bb[1].y;
-                model_set_pos(0x27, &pos);
+                model_set_pos(MODEL_SLOT_POINTER, &pos);
             } else {
-                model_set_visible(0x27, 0);
+                model_set_visible(MODEL_SLOT_POINTER, 0);
             }
 #ifdef TARGET_PC
             /* the pointing hand over the acting monster is hidden with its side's menu (only its draw reads the
                flag) */
             if (battle_hide_menu_hook != NULL && battle_hide_menu_hook(side) != 0) {
-                model_set_visible(0x27, 0);
+                model_set_visible(MODEL_SLOT_POINTER, 0);
             }
 #endif
             ai = battle_side_is_cpu(side);
@@ -1444,8 +1444,8 @@ void battle_update(void)
                     battle_add_score(0, 0x1F4);
                 }
             }
-            model_set_default_set(0x27, 1);
-            model_play_set(0x27, 1);
+            model_set_default_set(MODEL_SLOT_POINTER, 1);
+            model_play_set(MODEL_SLOT_POINTER, 1);
         } else if (res == 2) {
             battle_add_marshal_exp(0, 5);
             bonus = 2;
@@ -1457,8 +1457,8 @@ void battle_update(void)
                 battle_note_event(0, 0, 5);
                 delay = 0x1E;
             }
-            model_set_default_set(0x27, 2);
-            model_play_set(0x27, 2);
+            model_set_default_set(MODEL_SLOT_POINTER, 2);
+            model_play_set(MODEL_SLOT_POINTER, 2);
         }
         if (bonus > 0) {
             for (i = 0; i < 3; i++) {

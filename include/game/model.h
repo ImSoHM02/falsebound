@@ -42,6 +42,13 @@ struct DvdRequest;
  * cursor model.
  */
 #define MODEL_SLOT_COUNT 0x28
+/* Slots with a known job: the scene's 20 scenery models (placement i in slot MODEL_SLOT_SCENERY + i) and, among them,
+   the map's sky / clock model (placement 9), its 8 base models (placements 10-17) and the pointer, the glove piece of
+   placement 19 (the map's pointer and the battle's pointing hand). */
+#define MODEL_SLOT_SCENERY 0x14
+#define MODEL_SLOT_MAP_SKY 0x1D
+#define MODEL_SLOT_MAP_BASES 0x1E
+#define MODEL_SLOT_POINTER 0x27
 
 /* One set of the "scene_data" public symbol of a model archive: joint tree plus its animation lists. */
 typedef struct ModelSetDesc {
