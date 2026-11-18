@@ -324,8 +324,8 @@ int snd_poll(void)
         }
     } else if (sd_headers_ready()) {
         s->loaded = 1;
-        snd_set_group_bank(0, 0xBC, 0);
-        snd_set_group_bank(7, 0, 0);
+        snd_set_group_bank(SND_GROUP_COMMON, SND_BANK_COMMON, 0);
+        snd_set_group_bank(SND_GROUP_MUSIC, SND_BANK_MUSIC, 0);
         if (asset_load_mode.mode != 0) {
             snd_load_cues(SND_KIND_ALL, 0, 0);
         } else {

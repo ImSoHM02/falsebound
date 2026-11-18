@@ -40,6 +40,20 @@
 /* bit 31: set with HUBFLAG_SAVE_B after the last mission: when the save screen is done, play the ending movie (mode
    9) */
 #define HUBFLAG_ENDING 0x80000000
+#define HUBBIT_START_MISSION 0
+#define HUBBIT_OPEN_CARDS 10
+#define HUBBIT_TO_TITLE 11
+#define HUBBIT_SAVE_A 18
+#define HUBBIT_SAVE_B 19
+#define HUBBIT_ENDING 31
+
+/* HubScene.mode. */
+#define HUB_MODE_MENU 0       /* the menu, or the story script runs */
+#define HUB_MODE_SAVE 1       /* memory card save screen */
+#define HUB_MODE_OPTIONS 2    /* options window */
+#define HUB_MODE_INTRO 4      /* mission intro text */
+#define HUB_MODE_MOVIE 7      /* a cut-scene, then the title (no setter in the game) */
+#define HUB_MODE_ENDING 9     /* the ending movie */
 
 /* Window flag bits (HubScene.info_flags and HubScene.opt_flags): active, fade in, fade out. */
 #define HUBWIN_ACTIVE 0x00000001
@@ -47,11 +61,19 @@
 #define HUBWIN_CLOSING 0x00008000 /* bit 15: alpha counts down to 0, then bit 0 clears */
 #define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
 #define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
+#define HUBWIN_BIT_ACTIVE 0
+#define HUBWIN_BIT_OPEN_SOUND 1
+#define HUBWIN_BIT_CANCEL_SOUND 2
+#define HUBWIN_BIT_OPENING 14
+#define HUBWIN_BIT_CLOSING 15
 
 /* Bits of HubFade.flags (also MapScene.fade_flags). */
 #define FADE_ACTIVE 0x00000001 /* bit 0: the overlay is drawn */
 #define FADE_IN     0x00004000 /* bit 14: alpha counts down to 0, then bits 14 and 0 clear */
 #define FADE_OUT    0x00008000 /* bit 15: alpha counts up to 0x80, then bit 15 clears */
+#define FADE_BIT_ACTIVE 0
+#define FADE_BIT_IN 14
+#define FADE_BIT_OUT 15
 
 /* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
@@ -94,6 +116,13 @@ typedef struct HudPanel {
     /* 0x4C */ u16 msg[6];
 } HudPanel; /* size 0x58 */
 GAME_STATIC_ASSERT(assert_sizeof_HudPanel, sizeof(HudPanel) == 0x58);
+/* Bits of HudPanel.flags. */
+#define HUD_PANEL_SHOWN 1
+#define HUD_PANEL_BIT_SHOWN 0
+#define HUD_PANEL_BIT_ROW 20                          /* bit of row 0 */
+#define HUD_PANEL_ROW_LIT(i) (1 << ((i) + HUD_PANEL_BIT_ROW)) /* the row stays at full alpha (the old panel hides it) */
+#define HUD_PANEL_SWAP 0x80000000                     /* refill the hidden panel and swap the two */
+#define HUD_PANEL_BIT_SWAP 31
 
 /* One command of a script (ScriptCmd of map_types.h) seen as the hub interpreter reads it. */
 typedef struct HubCmd {
@@ -194,8 +223,7 @@ typedef struct HubScene {
     /* 0x008 */ u32 timer;      /* 30 Hz frames since the scene started: the intro text fades in for 60, out until 90
                                    (replay) or 120 */
     /* 0x00C */ u32 unkC;
-    /* 0x010 */ s32 mode;       /* 0 menu / story script, 1 memory card save screen, 2 options window, 4 mission intro
-                                   text, 7 and 9 movie. 7 has no setter in this unit; 9 is the ending */
+    /* 0x010 */ s32 mode;       /* HUB_MODE_* */
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */

@@ -1035,13 +1035,13 @@ int game_set_time_of_day(int v)
     if (v < 0 || v >= 3) {
         return 0;
     }
-    dbg_var_set(7, v);
+    dbg_var_set(DBG_VAR_TIME, v);
     return 1;
 }
 
 int game_get_time_of_day(void)
 {
-    return dbg_var_get(7);
+    return dbg_var_get(DBG_VAR_TIME);
 }
 
 int game_set_terrain_bonus(int v)
@@ -1401,7 +1401,7 @@ int debug_duel_setup(int set, int index)
         monster_set_owned(1, u->monster[k].id, 1);
         roster_set_formation(1, u->monster[k].id, 0);
     }
-    dbg_var_set(3, setup->scene_arg);
+    dbg_var_set(DBG_VAR_ARENA, setup->scene_arg);
     game_set_time_of_day(setup->variant);
     army_slot_refresh(1, 0, 0, 1);
     battle_side_set_army_slot(0, 0);

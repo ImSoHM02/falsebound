@@ -181,14 +181,14 @@ int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 
     if (color == NULL || count == 0 || codes == NULL) {
         return 0;
     }
-    q.flags = 0x807;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
     q.vtx_prog_lo = 0x9D9DB;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     x -= 320.0f;
     y -= 240.0f;
     prim_set_blend_mode((GfxPrim*) &q, layer);

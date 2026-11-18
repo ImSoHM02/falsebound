@@ -49,6 +49,7 @@ int text_space_code(void); /* TextState.space_code */
 int text_newline_code(void); /* TextState.newline_code */
 #endif
 #include <game/scene.h>
+#include <game/game.h>
 #include <game/ui.h>
 
 /* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */
@@ -359,8 +360,8 @@ u8* evt_cmd_load(u8* pc, int* wait)
             if (n >= 9) {
                 return NULL;
             }
-            for (i = 0; i < 0x14; i++) {
-                model_empty(i + 0x14, 0x270F);
+            for (i = 0; i < MODEL_PLACEMENTS; i++) {
+                model_empty(i + MODEL_SLOT_SCENERY, MODEL_ID_NONE);
             }
             start = evt_texture_mrg_offsets[n];
             size = evt_texture_mrg_offsets[n + 1] - start;
@@ -380,19 +381,19 @@ u8* evt_cmd_load(u8* pc, int* wait)
         kind -= 7;
         effect_module_load(kind, sub, 0, 0);
         if (kind == 0 && snd_set_group_bank(group, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
-            snd_load_cues(0, sub, 0);
+            snd_load_cues(SND_KIND_MONSTER, sub, 0);
         }
         break;
     }
     case 9: {
         int scene = sys_scene_get(1);
-        int stage = dbg_var_get(6);
+        int stage = dbg_var_get(DBG_VAR_STAGE);
 
-        if (scene == 6) {
+        if (scene == SCENE_MAP) {
             map_stage_setup(stage | 0x8000);
-            model_set_default_set(0x27, 0);
-            model_play_anim(0x27, 0);
-            model_set_dir(0x27, 1);
+            model_set_default_set(MODEL_SLOT_POINTER, 0);
+            model_play_anim(MODEL_SLOT_POINTER, 0);
+            model_set_dir(MODEL_SLOT_POINTER, 1);
         }
         break;
     }
@@ -1102,7 +1103,7 @@ int evt_run_cues(int i)
         if (snd_group_loaded(group) == 0) {
             return 0;
         }
-        cue = snd_get_cues(0, m->id);
+        cue = snd_get_cues(SND_KIND_MONSTER, m->id);
         if (cue == NULL) {
             return 0;
         }

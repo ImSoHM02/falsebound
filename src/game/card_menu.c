@@ -129,7 +129,7 @@ void cmenu_enter(int arg)
         rank_mode = (arg >> 7) & 1;
         fail = 0;
         if (rank_mode != 0) {
-            int dv = dbg_var_get(2);
+            int dv = dbg_var_get(DBG_VAR_CHALLENGE_LEVEL);
 
             if (dv >= 0 && dv < 5) {
                 challenge_roster_init(cmenu_challenge_levels[dv]);
@@ -209,7 +209,7 @@ void cmenu_enter(int arg)
         }
         battle_assign_model_slots(0);
         for (i = 0; i < 3; i++) {
-            model_empty(battle_mon_model_slot(0, i), 0x270F);
+            model_empty(battle_mon_model_slot(0, i), MODEL_ID_NONE);
         }
         cmenu_preselect_units();
         cmenu_load_assets();
@@ -963,7 +963,7 @@ void cmenu_update(void)
                 /* Challenge: play the battle intro, then push the battle scene. */
                 if (battle_intro_update() == 0) {
                     m->mode[0] = 10;
-                    scene_request_push(3, 0);
+                    scene_request_push(SCENE_BATTLE, 0);
                 }
                 break;
             case 10: {
@@ -994,11 +994,11 @@ void cmenu_update(void)
                         e.unkC = 0;
                         m->rank_place = rank_insert(&e);
                     } else {
-                        challenge_roster_init(cmenu_challenge_levels[dbg_var_get(2)] | 0x80);
+                        challenge_roster_init(cmenu_challenge_levels[dbg_var_get(DBG_VAR_CHALLENGE_LEVEL)] | 0x80);
                     }
                     if (m->rounds_played >= lim && m->side == battle_get_winner()) {
-                        snd_play(0x8704);
-                        snd_play(0x8705);
+                        snd_play(BGM_WIN_A);
+                        snd_play(BGM_WIN_B);
                         m->hint_view = 1;
                     }
                     cmenu_preselect_units();
@@ -1812,7 +1812,7 @@ int cmenu_draw_preview_shadow(int idx, u8 alpha)
         return 0;
     }
     img = desc->image;
-    q.flags = 0x806;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.tag = 0x70;
     q.layers = 3;
     q.extra = 0;

@@ -420,6 +420,11 @@ typedef struct MapCamera {
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
     /* 0x81 */ u8 pad81[3];
 } MapCamera;                       /* size 0x84 */
+/* Bits of MapCamera.flags (no code sets them in the retail game): step the unit cycle. */
+#define MAPCAM_CYCLE_NEXT 0x400
+#define MAPCAM_CYCLE_PREV 0x800
+#define MAPCAM_BIT_CYCLE_NEXT 10
+#define MAPCAM_BIT_CYCLE_PREV 11
 GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
 
 /*
@@ -503,6 +508,13 @@ typedef struct MapCursor {
 } MapCursor;                        /* size 0x2B0 */
 GAME_STATIC_ASSERT(assert_MapCursor_pos, GAME_OFFSETOF(MapCursor, pos) == 0x50);
 GAME_STATIC_ASSERT(assert_MapCursor_ring, GAME_OFFSETOF(MapCursor, ring) == 0x128);
+/* Bits of MapCursor.flags (masks; MAP_POINTER_BIT_* are the bit numbers TestBit takes). */
+#define MAP_POINTER_MARGIN_SHRINK 0x100 /* X steps the screen margin down (set at its maximum 60, cleared at 4) */
+#define MAP_POINTER_FOLLOW 0x400        /* it follows a unit */
+#define MAP_POINTER_CLAMPED 0x100000    /* it was clamped to the screen */
+#define MAP_POINTER_BIT_MARGIN_SHRINK 8
+#define MAP_POINTER_BIT_FOLLOW 10
+#define MAP_POINTER_BIT_CLAMPED 20
 GAME_STATIC_ASSERT(assert_sizeof_MapCursor, sizeof(MapCursor) == 0x2B0);
 
 /* A message window of the map screen (map_draw_briefing, map_draw_event_popup): 0x20 bytes, a fading rectangle with
@@ -521,12 +533,105 @@ typedef struct MapPopup {
     /* 0x1F */ u8 pad1F;
 } MapPopup;
 GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
+/* Bits of MapPopup.flags (masks; MAP_POPUP_BIT_* are the bit numbers TestBit takes). */
+#define MAP_POPUP_OPEN 1          /* the window is shown */
+#define MAP_POPUP_FADE_IN 0x4000  /* alpha rises to 0x80 */
+#define MAP_POPUP_FADE_OUT 0x8000 /* alpha falls to 0, then the window closes */
+#define MAP_POPUP_BIT_OPEN 0
+#define MAP_POPUP_BIT_FADE_IN 14
+#define MAP_POPUP_BIT_FADE_OUT 15
 
 /*
  * Core of the map scene state (the identified head of the object at
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
  * MAPSCENE_OFS_* constants and docs/game-structs.md.
  */
+/* Bit 0 of MapScene.flags2: the debug start of map mode 0x3E7 (no engagement step). */
+#define MAPFLAG2_DEBUG_START 1
+#define MAPBIT2_DEBUG_START 0
+/* Bit 11 of MapScene.cannon_flags: an enemy facility fired at a player unit (script condition 62 tests and clears it). */
+#define MAP_CANNON_FIRED 0x800
+#define MAP_CANNON_BIT_FIRED 11
+
+/* Bits of MapScene.sel_state, the unit selection panel (masks; MAP_SEL_BIT_* are the bit numbers). */
+#define MAP_SEL_SHOWN 1
+#define MAP_SEL_ROWS_EXTEND 0x1000  /* the rows slide out (sel_step up to 0x30) */
+#define MAP_SEL_ROWS_RETRACT 0x2000  /* and back */
+#define MAP_SEL_FADE_IN 0x4000
+#define MAP_SEL_FADE_OUT 0x8000  /* then the panel hides */
+#define MAP_SEL_QUEUE_IN 0x100000  /* a unit's picture flies into the send queue */
+#define MAP_SEL_QUEUE_OUT 0x200000  /* the first queued picture flies out */
+#define MAP_SEL_BIT_SHOWN 0
+#define MAP_SEL_BIT_ROWS_EXTEND 12
+#define MAP_SEL_BIT_ROWS_RETRACT 13
+#define MAP_SEL_BIT_FADE_IN 14
+#define MAP_SEL_BIT_FADE_OUT 15
+#define MAP_SEL_BIT_QUEUE_IN 20
+#define MAP_SEL_BIT_QUEUE_OUT 21
+
+/* Bits of MapScene.info_state, the unit info window (masks; MAP_INFO_BIT_* are the bit numbers). */
+#define MAP_INFO_SHOWN 1
+#define MAP_INFO_FADE_IN 0x4000
+#define MAP_INFO_FADE_OUT 0x8000  /* then the window hides */
+#define MAP_INFO_CURSOR_INIT 0x80000  /* set up the selection frame (after the fade-in) */
+#define MAP_INFO_BIT_SHOWN 0
+#define MAP_INFO_BIT_FADE_IN 14
+#define MAP_INFO_BIT_FADE_OUT 15
+#define MAP_INFO_BIT_CURSOR_INIT 19
+
+/* Bits of MapScene.menu_state, the base menu window (masks; MAP_MENU_BIT_* are the bit numbers). */
+#define MAP_MENU_SHOWN 1
+#define MAP_MENU_SLIDE_IN 0x400
+#define MAP_MENU_SLIDE_OUT 0x800  /* then the window hides */
+#define MAP_MENU_CURSOR_INIT 0x80000  /* set up the selection frame */
+#define MAP_MENU_COMMAND_START 0x100000  /* a command opens: reset the rows, start the resize */
+#define MAP_MENU_RESIZE_X 0x200000
+#define MAP_MENU_RESIZE_Y 0x400000
+#define MAP_MENU_TEAM_CHECK 0x2000000  /* a garrisoned unit was sent: fix the row cursor */
+#define MAP_MENU_PAY 0x4000000  /* apply the paid build, refill, purchase or healing */
+#define MAP_MENU_ADD_CARDS 0x8000000  /* add the bought skill cards */
+#define MAP_MENU_BIT_SHOWN 0
+#define MAP_MENU_BIT_SLIDE_IN 10
+#define MAP_MENU_BIT_SLIDE_OUT 11
+#define MAP_MENU_BIT_CURSOR_INIT 19
+#define MAP_MENU_BIT_COMMAND_START 20
+#define MAP_MENU_BIT_RESIZE_X 21
+#define MAP_MENU_BIT_RESIZE_Y 22
+#define MAP_MENU_BIT_TEAM_CHECK 25
+#define MAP_MENU_BIT_PAY 26
+#define MAP_MENU_BIT_ADD_CARDS 27
+
+/* Bits of MapScene.radar_flags (masks; MAP_RADAR_BIT_* are the bit numbers). Each move bit clears itself when its
+   step is done. */
+#define MAP_RADAR_SHOWN 1
+#define MAP_RADAR_SLIDE_IN 0x400   /* slides down into view */
+#define MAP_RADAR_SLIDE_OUT 0x800  /* slides up out of view, then hides */
+#define MAP_RADAR_GROW 0x1000      /* the map grows to 270 x 270, big dots */
+#define MAP_RADAR_SHRINK 0x2000    /* back to 90 x 90, small dots */
+#define MAP_RADAR_FADE_IN 0x4000
+#define MAP_RADAR_FADE_OUT 0x8000
+#define MAP_RADAR_BIT_SHOWN 0
+#define MAP_RADAR_BIT_SLIDE_IN 10
+#define MAP_RADAR_BIT_SLIDE_OUT 11
+#define MAP_RADAR_BIT_GROW 12
+#define MAP_RADAR_BIT_SHRINK 13
+#define MAP_RADAR_BIT_FADE_IN 14
+#define MAP_RADAR_BIT_FADE_OUT 15
+
+/* Bits of MapScene.stat_flags, the monster status window (masks; MAP_STAT_BIT_* are the bit numbers). */
+#define MAP_STAT_SHOWN 1
+#define MAP_STAT_CLOSE_LEFT 0x200  /* slides out to the left, hides and brings the radar back */
+#define MAP_STAT_RISE 0x400        /* rises from the bottom edge */
+#define MAP_STAT_DROP 0x800        /* drops below the bottom edge, then hides */
+#define MAP_STAT_EXPAND 0x1000     /* grows up to the top of the screen */
+#define MAP_STAT_COLLAPSE 0x2000   /* back to its normal height */
+#define MAP_STAT_BIT_SHOWN 0
+#define MAP_STAT_BIT_CLOSE_LEFT 9
+#define MAP_STAT_BIT_RISE 10
+#define MAP_STAT_BIT_DROP 11
+#define MAP_STAT_BIT_EXPAND 12
+#define MAP_STAT_BIT_COLLAPSE 13
+
 typedef struct MapScene {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u32 draw_count;     /* counted up at the end of every map draw; the HUD blinks with it (draw_count % 30
@@ -620,8 +725,7 @@ typedef struct MapScene {
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick
                                           (map_pointer_update) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
-    /* 0x5F0 */ u32 radar_flags;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window
-                                          out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
+    /* 0x5F0 */ u32 radar_flags;       /* flags word of the radar widget: MAP_RADAR_* */
     /* 0x5F4 */ u32 radar_draw_count;
     /* 0x5F8 */ u8 radar_alpha;
     /* 0x5F9 */ u8 pad5F9[3];
@@ -633,8 +737,7 @@ typedef struct MapScene {
     /* 0x624 */ HudRotSprite radar_sprite[5]; /* [0] the map, [1] player unit dot, [2] enemy unit dot, [3] base dot, [4]
                                                  cursor */
     /* 0x764 */ Vec radar_line_pts[2];
-    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window (bit 9 open, 10/11 move, 12/13 move the other
-                                      way) */
+    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window: MAP_STAT_* */
     /* 0x780 */ u32 stat_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x784 */ u8 stat_side;      /* monster status window (map_draw_monster_status): the selected unit is
                                       units[sel_side][sel_unit] of the selection panel */
@@ -657,8 +760,7 @@ typedef struct MapScene {
     /* 0x8EC */ HudTrail stat_trail2; /* outline around the selected monster slot (map_draw_status_portraits) */
     /* 0x924 */ Vec stat_trail_pts[2];
     /* 0x93C */ Vec stat_trail2_pts[5];
-    /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the
-                                      frame) */
+    /* 0x978 */ u32 info_state;    /* animation bits of the unit info window: MAP_INFO_* */
     /* 0x97C */ u32 info_timer;    /* frames left of MAP_PHASE_CARD_USED before the card rows return
                                       (map_draw_unit_info) */
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
@@ -679,8 +781,7 @@ typedef struct MapScene {
     /* 0x9A4 */ s32 tip_w;
     /* 0x9A8 */ s32 tip_h;
     /* 0x9AC */ HudFrame info_cursor; /* selection frame of the unit info window */
-    /* 0xA58 */ u32 sel_state;     /* unit selection panel (map_draw_sel_panel): bit 12/13 slide the rows out/in, 14/15
-                                      fade, 20/21 drag a unit in/out of the queue */
+    /* 0xA58 */ u32 sel_state;     /* unit selection panel (map_draw_sel_panel): MAP_SEL_* */
     /* 0xA5C */ u32 sel_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0xA60 */ u8 sel_side;       /* group (0 player, 1 enemy, 2 bases) the panel lists */
     /* 0xA61 */ u8 sel_unit;       /* selected row */
@@ -706,7 +807,7 @@ typedef struct MapScene {
     /* 0xBBC */ u8 unkBBC[4];
     /* 0xBC0 */ HudTrail sel_trail;
     /* 0xBF8 */ Vec sel_trail_pts[5];
-    /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
+    /* 0xC34 */ u32 menu_state;   /* base menu window state bits: MAP_MENU_* */
     /* 0xC38 */ u32 menu_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (map_shop_affordable counts them) */
     /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against

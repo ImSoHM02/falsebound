@@ -131,9 +131,17 @@ typedef struct GfxPrim {
 #define GFX_PRIM_TRI_FAN 5
 #define GFX_PRIM_QUADS 6
 #define GFX_PRIM_RECT 7          /* axis-aligned rectangle given by two corners */
+#define GFX_PRIM_GROUP 0xA       /* group header (gfx_group_begin_at) */
+#define GFX_PRIM_EMPTY 0xF       /* empty or invalid prim */
+#define GFX_PRIM_TYPE_MASK 0xF
 #define GFX_PRIM_VTX_COLOR 0x80  /* one colour per vertex (otherwise one colour for the prim) */
 #define GFX_PRIM_TEXTURED 0x800  /* texture coordinates and a GfxPrimTex block */
+#define GFX_PRIM_BLEND 0x1000    /* a blend mode is set (prim_set_blend) */
+#define GFX_PRIM_TEX_BOUND 0x2000 /* a texture is bound (prim_set_tex) */
 #define GFX_PRIM_EFB_COPY 0x4000 /* copy the EFB into texture slot 3 before drawing */
+#define GFX_PRIM_TEX_LAYERS 0x8000 /* extra texture layers follow (tex_layers) */
+#define GFX_PRIM_Z_WRITE 0x10000 /* the prim writes depth */
+#define GFX_PRIM_OVERLAY 0x20000 /* goes into the last two ordering table buckets, which other prims never reach */
 #define GFX_PRIM_Z_ALWAYS 0x40000 /* depth test always passes: drawn over the 3D scene */
 
 /*
