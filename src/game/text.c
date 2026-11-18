@@ -85,10 +85,10 @@ void game_fill_words(u32* dst, u32 value, u32 count)
 int text_draw_msg_alpha_at(u8 alpha, int msg, f32 x, f32 y)
 {
     GXColor color;
-    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0x00 };
 
-    base.a = alpha;
-    color = base;
+    tinted.a = alpha;
+    color = tinted;
     return text_draw_msg_layer(0, &color, msg, x, y, -1.0f, -1.0f, 0.0f);
 }
 
@@ -107,10 +107,10 @@ int text_draw_msg_at(GXColor* color, int msg, f32 x, f32 y)
 int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
-    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0x00 };
 
-    base.a = alpha;
-    color = base;
+    tinted.a = alpha;
+    color = tinted;
     return text_draw_msg_layer(0, &color, msg, x, y, sx, sy, spacing);
 }
 
@@ -133,10 +133,10 @@ int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx
 int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y)
 {
     GXColor color;
-    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0x00 };
 
-    base.a = alpha;
-    color = base;
+    tinted.a = alpha;
+    color = tinted;
     return text_draw_codes_layer(0, &color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
@@ -150,10 +150,10 @@ int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y)
 int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
-    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0x00 };
 
-    base.a = alpha;
-    color = base;
+    tinted.a = alpha;
+    color = tinted;
     return text_draw_codes_layer(0, &color, count, codes, x, y, sx, sy, spacing);
 }
 

@@ -201,20 +201,20 @@ int tpl_unpack(TplPalette* tpl)
     }
     tpl->descriptors = (TplDescriptor*)((uintptr_t)tpl->descriptors + (uintptr_t)tpl);
     for (i = 0; i < tpl->count; i++) {
-        TplDescriptor* d = &tpl->descriptors[i];
+        TplDescriptor* desc = &tpl->descriptors[i];
 
-        if (d->image != NULL) {
-            d->image = (TplImage*)((uintptr_t)d->image + (uintptr_t)tpl);
-            if (d->image->unpacked == 0) {
-                d->image->data = (void*)((uintptr_t)d->image->data + (uintptr_t)tpl);
-                d->image->unpacked = 1;
+        if (desc->image != NULL) {
+            desc->image = (TplImage*)((uintptr_t)desc->image + (uintptr_t)tpl);
+            if (desc->image->unpacked == 0) {
+                desc->image->data = (void*)((uintptr_t)desc->image->data + (uintptr_t)tpl);
+                desc->image->unpacked = 1;
             }
         }
-        if (d->clut != NULL) {
-            d->clut = (TplClut*)((uintptr_t)d->clut + (uintptr_t)tpl);
-            if (d->clut->unpacked == 0) {
-                d->clut->data = (void*)((uintptr_t)d->clut->data + (uintptr_t)tpl);
-                d->clut->unpacked = 1;
+        if (desc->clut != NULL) {
+            desc->clut = (TplClut*)((uintptr_t)desc->clut + (uintptr_t)tpl);
+            if (desc->clut->unpacked == 0) {
+                desc->clut->data = (void*)((uintptr_t)desc->clut->data + (uintptr_t)tpl);
+                desc->clut->unpacked = 1;
             }
         }
     }

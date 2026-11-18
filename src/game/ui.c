@@ -199,10 +199,10 @@ void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
-    GXColor tmp = tc;
+    GXColor tinted = tc;
 
-    tmp.a = alpha;
-    color = tmp;
+    tinted.a = alpha;
+    color = tinted;
     ui_draw_frame_layer(style, 0, &color, x, y, w, h);
 }
 
@@ -228,8 +228,8 @@ int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 
     f32 th;
     f32 sh;
     f32 sw;
-    int r;
-    int c;
+    int row;
+    int col;
     DrawQuad q;
 
     if (color == NULL) {
@@ -272,15 +272,15 @@ int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 
     q.z1 = 633.0f;
     q.tex0.v = 0.0f;
     q.y0 = y;
-    for (r = 0; r < 3; r++, rp++) {
-        sh = r == 1 ? h : (f32) rp[3];
+    for (row = 0; row < 3; row++, rp++) {
+        sh = row == 1 ? h : (f32) rp[3];
         cq = cp;
         q.uv1.v = q.tex0.v + (f32) rp[3] / th;
         q.y1 = q.y0 + sh;
         q.tex0.u = 0.0f;
         q.x0 = x;
-        for (c = 0; c < 3; c++, cq++) {
-            sw = c == 1 ? w : (f32) *cq;
+        for (col = 0; col < 3; col++, cq++) {
+            sw = col == 1 ? w : (f32) *cq;
             q.uv1.u = q.tex0.u + (f32) *cq / tw;
             q.x1 = q.x0 + sw;
             if (((q.x0 - q.x1) >= 0.0f ? (q.x0 - q.x1) : -(q.x0 - q.x1)) > 0.000001f) {
@@ -372,13 +372,13 @@ int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32
     static const GXColor tc1 = { 0x80, 0x80, 0x80, 0 };
     static const GXColor tc2 = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
-    GXColor tmp = tc1;
+    GXColor tinted = tc1;
     char buf[0x100];
     u8 cells[0x100];
     va_list args;
 
-    tmp.a = alpha;
-    color = tmp;
+    tinted.a = alpha;
+    color = tinted;
     if (fmt == NULL) {
         return 0;
     }
@@ -406,10 +406,10 @@ int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 
 void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     GXColor color;
-    GXColor tmp = { 0x80, 0x80, 0x80, 0 };
+    GXColor tinted = { 0x80, 0x80, 0x80, 0 };
 
-    tmp.a = alpha;
-    color = tmp;
+    tinted.a = alpha;
+    color = tinted;
     ui_cells_draw_layer(flags, 0, &color, count, cells, x, y, w, h, spacing);
 }
 
@@ -497,7 +497,7 @@ int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
     int len;
     char buf[0x100];
     va_list args;
-    u8 c;
+    u8 ch;
     u8 c1;
     int i;
     u8* p;
@@ -520,11 +520,11 @@ int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
         size = 0;
         p = (u8*) buf + i;
         cell = -1;
-        c = p[0];
-        if (c >= 0x20 && c <= 0x7E) {
+        ch = p[0];
+        if (ch >= 0x20 && ch <= 0x7E) {
             size = 1;
         }
-        if ((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
+        if ((ch >= 0x81 && ch <= 0x9F) || (ch >= 0xE0 && ch <= 0xFC)) {
             c1 = p[1];
             if ((c1 >= 0x40 && c1 <= 0x7E) || (c1 >= 0x80 && c1 <= 0xFC)) {
                 size = 2;
@@ -535,30 +535,30 @@ int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
             continue;
         }
         if (size == 1) {
-            if (c >= '0' && c <= '9') {
-                cell = c + base;
+            if (ch >= '0' && ch <= '9') {
+                cell = ch + base;
                 cell -= '0';
-            } else if (c >= 'A' && c <= 'Z') {
-                cell = c + 0x73;
-            } else if (c >= 'a' && c <= 'z') {
-                cell = c + 0x53;
-            } else if (c == '.') {
+            } else if (ch >= 'A' && ch <= 'Z') {
+                cell = ch + 0x73;
+            } else if (ch >= 'a' && ch <= 'z') {
+                cell = ch + 0x53;
+            } else if (ch == '.') {
                 cell = 0xCE;
-            } else if (c == '?') {
+            } else if (ch == '?') {
                 cell = 0xCF;
-            } else if (c == '!') {
+            } else if (ch == '!') {
                 cell = 0xD0;
-            } else if (c == '-') {
+            } else if (ch == '-') {
                 cell = 0xD0;
-            } else if (c == '/') {
+            } else if (ch == '/') {
                 cell = 0xAB;
-            } else if (c == ' ') {
+            } else if (ch == ' ') {
                 cell = 0xB3;
             }
         } else {
             tp = kana_sjis;
             for (j = 0; j < sizeof(kana_sjis); j += 2, tp += 2) {
-                if (c == tp[0] && p[1] == tp[1]) {
+                if (ch == tp[0] && p[1] == tp[1]) {
                     break;
                 }
             }
@@ -580,10 +580,10 @@ void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
-    GXColor tmp = tc;
+    GXColor tinted = tc;
 
-    tmp.a = alpha;
-    color = tmp;
+    tinted.a = alpha;
+    color = tinted;
     ui_draw_icon_layer(icon, 0, &color, x, y, sx, sy);
 }
 
@@ -661,32 +661,32 @@ int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, 
     x -= 320.0f;
     y -= 240.0f;
     {
-        Vec a = { 0.0f, 0.0f, 633.0f };
+        Vec corner0 = { 0.0f, 0.0f, 633.0f };
 
-        a.x = -sx;
-        a.y = -sy;
-        pts[0] = a;
+        corner0.x = -sx;
+        corner0.y = -sy;
+        pts[0] = corner0;
     }
     {
-        Vec b = { 0.0f, 0.0f, 633.0f };
+        Vec corner1 = { 0.0f, 0.0f, 633.0f };
 
-        b.x = sx;
-        b.y = -sy;
-        pts[1] = b;
+        corner1.x = sx;
+        corner1.y = -sy;
+        pts[1] = corner1;
     }
     {
-        Vec c = { 0.0f, 0.0f, 633.0f };
+        Vec corner2 = { 0.0f, 0.0f, 633.0f };
 
-        c.x = sx;
-        c.y = sy;
-        pts[2] = c;
+        corner2.x = sx;
+        corner2.y = sy;
+        pts[2] = corner2;
     }
     {
-        Vec d = { 0.0f, 0.0f, 633.0f };
+        Vec corner3 = { 0.0f, 0.0f, 633.0f };
 
-        d.x = -sx;
-        d.y = sy;
-        pts[3] = d;
+        corner3.x = -sx;
+        corner3.y = sy;
+        pts[3] = corner3;
     }
     if ((rot >= 0.0f ? rot : -rot) >= 0.000001f) {
         MTXRotRad(m, 'z', rot);
@@ -743,10 +743,10 @@ void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
-    GXColor tmp = tc;
+    GXColor tinted = tc;
 
-    tmp.a = alpha;
-    color = tmp;
+    tinted.a = alpha;
+    color = tinted;
     ui_draw_clock(secs, x, y, &color);
 }
 
@@ -966,18 +966,18 @@ void ui_text_block_draw(TextBlock* block, int x, int y, int page_a, int page_b)
             ln = &lines[p][s];
             ln->count = 0;
             if (pages[p][s].valid) {
-                int v = pages[p][s].lit ? 0x80 : 0x20;
+                int level = pages[p][s].lit ? 0x80 : 0x20;
                 TextSlot* sl;
                 u16 len;
 
-                ln->tint[0].b = v;
-                ln->tint[0].g = v;
-                ln->tint[0].r = v;
+                ln->tint[0].b = level;
+                ln->tint[0].g = level;
+                ln->tint[0].r = level;
                 ln->tint[0].a = pages[p][s].color;
                 sl = &pages[p][s];
-                ln->tint[1].b = v;
-                ln->tint[1].g = v;
-                ln->tint[1].r = v;
+                ln->tint[1].b = level;
+                ln->tint[1].g = level;
+                ln->tint[1].r = level;
                 ln->tint[1].a = 0x80;
                 ln->scale = 24.0f;
                 len = sl->len;
@@ -1091,11 +1091,11 @@ void ui_text_block_draw(TextBlock* block, int x, int y, int page_a, int page_b)
 void ui_boxes_reset(void)
 {
     SelRectState* s = &ui_boxes;
-    SelRect* r = s->rect;
+    SelRect* box = s->rect;
     int i;
 
-    for (i = 0; i < 32; i++, r++) {
-        r->frames = 0;
+    for (i = 0; i < 32; i++, box++) {
+        box->frames = 0;
     }
     s->phase = 0;
 }
@@ -1119,27 +1119,27 @@ void ui_box_queue_now(int group, int x0, int y0, int w0, int h0, int x1, int y1,
    when all 32 entries are in use. */
 int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
-    SelRect* r;
+    SelRect* box;
     int i;
 
-    r = ui_boxes.rect;
+    box = ui_boxes.rect;
     if (now == 0 && x0 == x1 && y0 == y1 && w0 == w1 && h0 == h1) {
         ui_draw_dashed_rect(x0, y0, w0, h0, color);
         return 1;
     }
-    for (i = 0; i < 32; i++, r++) {
-        if (r->frames == 0) {
-            r->from[0] = x0;
-            r->from[1] = y0;
-            r->from[2] = w0;
-            r->from[3] = h0;
-            r->to[0] = x1;
-            r->to[1] = y1;
-            r->to[2] = w1;
-            r->to[3] = h1;
-            r->color = color;
-            r->frames = 5;
-            r->group = group;
+    for (i = 0; i < 32; i++, box++) {
+        if (box->frames == 0) {
+            box->from[0] = x0;
+            box->from[1] = y0;
+            box->from[2] = w0;
+            box->from[3] = h0;
+            box->to[0] = x1;
+            box->to[1] = y1;
+            box->to[2] = w1;
+            box->to[3] = h1;
+            box->color = color;
+            box->frames = 5;
+            box->group = group;
             return 1;
         }
     }
@@ -1155,8 +1155,8 @@ int ui_boxes_draw(int group)
     int ret = 0;
     int pass;
     int i;
-    SelRect* r;
-    f32 t;
+    SelRect* box;
+    f32 mix;
     f32 u;
     int x;
     int y;
@@ -1164,33 +1164,33 @@ int ui_boxes_draw(int group)
     int h;
     u32 color;
 
-    r = s->rect;
-    for (i = 0; i < 32; i++, r++) {
-        snap[i] = r->frames;
+    box = s->rect;
+    for (i = 0; i < 32; i++, box++) {
+        snap[i] = box->frames;
     }
     for (pass = 1; pass <= 5; pass++) {
-        r = s->rect;
-        for (j = 0; j < 32; j++, r++) {
-            if (snap[j] == pass && (group < 0 || r->group == group)) {
-                u8 f = r->frames;
+        box = s->rect;
+        for (j = 0; j < 32; j++, box++) {
+            if (snap[j] == pass && (group < 0 || box->group == group)) {
+                u8 f = box->frames;
 
-                t = (f32) f / 5.0f;
-                color = r->color;
-                u = 1.0f - t;
-                x = (int) ((f32) r->from[0] * t + (f32) r->to[0] * u);
-                y = (int) ((f32) r->from[1] * t + (f32) r->to[1] * u);
-                w = (int) ((f32) r->from[2] * t + (f32) r->to[2] * u);
-                h = (int) ((f32) r->from[3] * t + (f32) r->to[3] * u);
-                r->frames--;
-                if (r->from[0] == r->to[0] && r->from[1] == r->to[1] && r->from[2] == r->to[2] && r->from[3] == r->to[3]) {
+                mix = (f32) f / 5.0f;
+                color = box->color;
+                u = 1.0f - mix;
+                x = (int) ((f32) box->from[0] * mix + (f32) box->to[0] * u);
+                y = (int) ((f32) box->from[1] * mix + (f32) box->to[1] * u);
+                w = (int) ((f32) box->from[2] * mix + (f32) box->to[2] * u);
+                h = (int) ((f32) box->from[3] * mix + (f32) box->to[3] * u);
+                box->frames--;
+                if (box->from[0] == box->to[0] && box->from[1] == box->to[1] && box->from[2] == box->to[2] && box->from[3] == box->to[3]) {
                     {
-                        int a = (int) (color & 0xFF) * r->frames / 5;
+                        int alpha = (int) (color & 0xFF) * box->frames / 5;
 
                         color &= ~0xFF;
-                        color |= a;
+                        color |= alpha;
                     }
                 } else {
-                    ui_box_queue(1, r->group, x, y, w, h, x, y, w, h, r->color);
+                    ui_box_queue(1, box->group, x, y, w, h, x, y, w, h, box->color);
                 }
                 ui_draw_dashed_rect(x, y, w, h, color);
                 ret = 1;
@@ -1203,12 +1203,12 @@ int ui_boxes_draw(int group)
 /* Whether a box of the group (negative: any) is still moving. */
 int ui_box_moving(int group)
 {
-    SelRect* r = ui_boxes.rect;
+    SelRect* box = ui_boxes.rect;
     int i;
 
-    for (i = 0; i < 32; i++, r++) {
-        if (r->frames != 0 && (group < 0 || r->group == group) &&
-            (r->from[0] != r->to[0] || r->from[1] != r->to[1] || r->from[2] != r->to[2] || r->from[3] != r->to[3])) {
+    for (i = 0; i < 32; i++, box++) {
+        if (box->frames != 0 && (group < 0 || box->group == group) &&
+            (box->from[0] != box->to[0] || box->from[1] != box->to[1] || box->from[2] != box->to[2] || box->from[3] != box->to[3])) {
             return 1;
         }
     }
