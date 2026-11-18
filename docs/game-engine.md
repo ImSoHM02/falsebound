@@ -1322,7 +1322,7 @@ is a wait never ends (the computer player waits 1 turn in 12).
   0x7F only raised the army-slot copies. When nothing moved, phase 0x83 with 60 ticks.
 - **0x83**: waits 60 ticks, then `scene_request_pop`. It is the only phase that leaves the battle.
 
-So skipping 0x82 (the PC build's `battle_skip_results_hook`, which goes from 0x81 to 0x83 once the popups are done) leaves the
+So going from 0x81 straight to 0x83 once the popups are done (skipping 0x82) leaves the
 winner, `phase_scratch`, the scores, the music fade and the popups as they are, and the battle ends the normal way 60 ticks later. It drops
 the jingle, the windows, the save records' new experience and level-ups (with their `HSD_Rand` draws) and the hand's result
 animation; the army-slot experience and the 0x7F affinity drift are still applied. The fixed parts of the result phases' length (code): 0x7F one tick, 0x80 a 30-tick wait (60 after a wipe-out) plus its own tick, 0x83 60 ticks plus the tick that pops the scene; 0x81 lasts as long as the result popups (spawned with a 30-tick delay, 10 ticks of age and 10 of hold), and 0x82 as long as the experience counters (an 8-tick fade-in, then up to 90 steps). Low-level battles tend to end on score: at levels 1-5 (the y01 army
@@ -1490,8 +1490,7 @@ banner follows the top row's slide. The score is drawn only in the START summary
 in the left column, side 1 in the right (`x + side * 0xA0`), each with its marshal's portrait (or the first monster's) and `score_shown`,
 emblem 0x47 between them. The other HUD pieces have fixed places (the command rows at (0x1D0, 0x80), the info view) or follow the 3D
 view (target markers, popups); the info view's selection frame is coloured by the side shown (`phase_scratch`), not placed by it. None of
-these draw functions writes battle state. The PC build's `battle_view_side_hook` swaps the two sides' places in all of them (plates,
-status strip, banner, summary columns), so the second player sees its own plates at the bottom.
+these draw functions writes battle state.
 
 **The pointing hand** is model slot `0x27`, placement 19 of the arena's `BATTLEnn.MRG`: the same 0x14E20-byte glove piece as the map's
 pointer (arenas 0-18; arena 19's archive is empty). `battle_build_arena` tints it yellow (`model_set_color_b(0x27, 1, (hud_dim,
@@ -1500,8 +1499,7 @@ camera plays or the load wait runs, then put 5 units above the top of the record
 `acting`), and hidden when that monster has no centre or bounds; so it points at whoever acts, the computer's monsters included. At the
 result (0x7F) it plays animation set 1 when side 0 won, set 2 when side 0 lost (an open palm, seen in a test run; nothing on a draw), where it last stood. Only the
 model's draw, its `model_update` (the main loop updates visible slots only, so a hidden hand does not animate, as in the original under
-a model camera) and `model_is_in_view` read its visible flag; no battle logic reads slot 0x27. The PC build hides it with
-`battle_hide_menu_hook` (the side of the monster it points at) and from 0x7F on with `battle_skip_results_hook`.
+a model camera) and `model_is_in_view` read its visible flag; no battle logic reads slot 0x27.
 
 **Names on the battle screen.** The battle scene draws a marshal's name (message `0x172 + Formation.marshal`, read with
 `text_get_message` into 16-bit glyph codes and drawn with `text_draw_codes`) only in side 0's experience window
@@ -1620,7 +1618,7 @@ second point 1.5 times as big with another texture). Every ring set starts with 
 were even built with the second part's update and draw code (`fx_fn_update2` and its eight callees): the linker stripped it because
 nothing calls it, but its literals (1.2, 1792, 336, 1536, 1/128, ...) stay in both modules' literal pools. b164 has no
 second part; it puts ten flares on the first target (`FxFlareWork` at +0x30C, the vortex behind it at +0x3C0) and its centre starts at the
-target (phase 0x8000, no wobble). The orb draws add an angle base that is never set (an uninitialised register in the original; 0 on the PC).
+target (phase 0x8000, no wobble). The orb draws add an angle base that is never set (an uninitialised register in the original).
 The per-frame scratch is 0x7B74 bytes (the update allocates a 0x7CC0-byte frame and addresses it through r31).
 
 **Volley (b128; b123 after its surge).** Up to 12 shots fly from attachment points of the first target to the second target one after
@@ -1794,7 +1792,7 @@ falling sparks under attachment point 0; 0x68 two thin kites on attachment point
 rows of six turning screen squares; 0xD7-0xE8 sparks between attachment points 4/8 and 7/8; 0x104-0x149 one slow spark a tick from points
 3, 4, 5, 7 in turn; 0x120 nine more tiles; 0x123 a short flash; 0x124 a second zoom blur whose layer count grows every tick; it ends at 0x14A.
 Original slip: the slow sparks of ticks 0x104-0x149 take their start delay from a loop counter that only tick 0x120's loop sets (9), so on
-the other ticks the delay is whatever the caller left in that register (the PC build uses 0).
+the other ticks the delay is whatever the caller left in that register.
 
 b152 is a rainbow version of the rite (b046 family): the same nine stacked rings, line, two bands, columns and helices, but every colour
 table has eight hues (red, yellow, lime, green, cyan, violet, blue, magenta; filled by one switch per table at the start) and each segment
@@ -1806,7 +1804,7 @@ b022 (six pillars): nine rings rising along the line, six columns of 33 points (
 target in the second closing step), a disc pair at both ends of every column, a six-row lattice, six sparkle rings at the far end and six
 helices round the column bases, each part coloured by a six-entry table (one entry per column); it opens at frame 0x28, closes in three steps
 from 0x46 and reports the end at frame 0x12C at the latest. Original slip: the helix place only ever clears the helices' "draw" flag (when a
-helix's progress is below 0), so whether a helix is drawn otherwise depends on what the stack held there (the PC build sets the flag first).
+helix's progress is below 0), so whether a helix is drawn otherwise depends on what the stack held there.
 b017 (`docs/effect-lib.md` runs 39 and 41) is a rite variant in two parts. The first part (`B017Fx` at +0x30C) has a sagging guide line of
 17 points from the source towards the target (the target's height clamped to 16), drawn as four bands per segment that fade in over the first
 segment and out over the last, two bands at the line's ends, two helices of 48 points, a halo and a blue light; unlike the rite it centres
@@ -2244,9 +2242,7 @@ last file read, or older arena contents), and nothing checks them. The version h
 counts the halfwords in a `u16` (`u16 i`, compared with an `int n`), so the loop only ends for payloads of at most 0x1FFFE bytes; a larger
 payload would loop forever (never reached on the console). The space check before a new file asks for `free_bytes >= 0x6000`, three
 blocks, and the context with the image after it sits in a fixed arena region with room for at most 0x6000 bytes of image (`save_get_ctx`).
-(The PC build's saves are PC-native: its `GameData` has a roster of `ROSTER_CAP` records, 16-bit monster ids and a key table of new
-monsters before `player.slot`, and it writes version 3; it widens the checksum counter, asks for the file's real size in the space check
-and keeps the context outside the arena: [save.h](../include/game/save.h), `save.c` and `hud.c` under `TARGET_PC`.) The UI
+The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased (`SAVE_FLOW_*` in save.h), and `save_busy` blocks the soft reset.
 
 **The card flows and their messages.** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
@@ -2685,7 +2681,7 @@ tables (+0x2A8/+0x3A8 of the work area) are filled by the start but nothing plac
 literals 1.8, 2816, 768 are still in the pool); the target sparks' second points (every odd spark draws a second, tinted square) are never
 moved to the spark's origin, so those squares are drawn round the world origin; the frame-0x1E block tests `frame >= 0x1E && frame <= 0x1E`;
 the grid growth `a500` advances once for each active elf (twice a frame); if a picture slot holds neither elf the picture body uses an
-uninitialised camera (defined under `TARGET_PC`).
+uninitialised camera.
 
 Skull Knight's special (`z132`, monster 27; `docs/effect-lib.md` run 43) is a scr80-family beam (32 bands, 32 orbiting streams, disc
 tables, model shells, the eight falling points, 128 trail points, the point light at the destination) plus two strand lines and a column
@@ -3238,8 +3234,7 @@ while `fx.req_level` is reached, `map.c`.)
 There is no per-monster flavour text. The blocks are laid out for ids `0..0xB6`, so ids `0xB7..0xBA` would read the next block.
 For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (names `0x172..0x1B5`, special 1 `0x266..0x2A9`, special 2
 `0x321..0x364`, traits `0x552..0x61D`, descriptions `0x74B..0x78E` and `0x802..0x845`), all of them other texts of the retail bank (marshal
-names, other monsters' texts, skill names): a formula's value and the id together tell which text of which monster a call site means,
-which the PC build's `MON_MSG` uses to give new monsters texts of their own.
+names, other monsters' texts, skill names): a formula's value and the id together tell which text of which monster a call site means.
 
 **Unused messages** (`msg_usage.py` in `build/cw/worker_tools/names/`; every formula above, every integer literal of the
 text-handling game units, the mission scripts' dialogue and win/lose ids and the talk lines of every cut-scene counted as reachable,
@@ -3560,7 +3555,7 @@ The last column says whether a player can see the effect.
 | `model.c` `model_load` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
 | effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice); the path stream (z097, z149) builds its direction vector from a point nothing sets and sets up a second quad prim that it never draws; b099/b100's 32-stream placer discards two sine results. The streams modules' `_unresolved` (b099, b100) returns 0 from the start call even when the init failed to load its textures (the caller cannot tell a failed start from a good one). The funnel (b000, b162, b163, b172, b173, b181, b182): the second part's restart init (`fx_fn_init2b` and its copies, frame 0x37) is the first init with its texture loads cut out and returns an unset variable (the caller ignores it); the guide-line draw (`fx_fnline_draw`) projects 8 of its 9 points and sorts the last segment by an unset depth. | effect timing/looks only; not in normal play |
 | effect modules b105, b178, z298 | b105's start fills 64 rows of its spark progress table, which has 16 rows of 32 (12 x 16 used), so it writes 48 rows (0x1800 bytes) past it, over its own spark parameters (stored afterwards) and the swarm's work area (started afterwards) up to +0x2478 of the work area, still inside the effect slot; b178's start sets eight values to 10 and then to -10 "if i < 0", which never happens, and sets many values nothing reads; z298's start writes the disc's ring scale as 100 and then 2, and its step adds the disc rate to the disc progress and then overwrites the sum with 0x4000. | none visible (the PC build fills only the 16 rows of b105's table) |
-| integer division by zero (effect library and others) | `a / n` and `a % n` compile to `divw` (and `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and `INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder is the dividend. The bolt effects (`fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step`) draw `(rand() >> 4) % n` with `n = 200 * length` of a segment, which is 0 when the bolt's two ends coincide: the console then jitters every point by `rand() >> 4` hundredths (up to about 20 units) instead of trapping. Other divisors that a data value can make zero: the colour-times-alpha divisions by a module's colour maximum (`amax`, `col2_max`), `i % ncell` and the like in the swarm, grid and motes draws. The PC build reproduces the console result through `FX_DIV`/`FX_MOD` (`include/effect/lib/fxdiv.h`); x64 `idiv` traps. | the bolt jitter, when it happens |
+| integer division by zero (effect library and others) | `a / n` and `a % n` compile to `divw` (and `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and `INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder is the dividend. The bolt effects (`fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step`) draw `(rand() >> 4) % n` with `n = 200 * length` of a segment, which is 0 when the bolt's two ends coincide: the console then jitters every point by `rand() >> 4` hundredths (up to about 20 units) instead of trapping. Other divisors that a data value can make zero: the colour-times-alpha divisions by a module's colour maximum (`amax`, `col2_max`), `i % ncell` and the like in the swarm, grid and motes draws. These sites are written with `FX_DIV`/`FX_MOD` (`include/effect/lib/fxdiv.h`, 8.2). | the bolt jitter, when it happens |
 | effect library: mote grid (z039, `fx_grid2_restart`) | a mote that restarts flies to a point on the line start -> far end scaled by the ratio of two distances; the y of that end point is the y of the vector to the centre, not scaled by the ratio (x and z are). | yes, those motes fly slightly off the line |
 | effect `z168` start (`_unresolved`) | the Harpie Lady slot index is `model id - 0x367` tested only against 3 (signed), so a monster of the first target mask with a smaller model id would write its slot and position before `slot[0]` in the work area (the PC build also tests >= 0); the attacker mask holds only the Harpies in normal play. `z008`/`z168` crack and chip steps: the crack step tests `(flags | 1) != 0` for the screen-copy flag (always set, as in b159's bridges); a chip shape above 7 would draw with an unset texture (the start draws 0-7). `z008`'s ring pool (four `FxRing`) is stepped every frame but never started. | no |
 | effect `b047` hit (`_unresolved`) | the six big debris pieces get a random offset of -8 to +6 units per axis, but the offset is added to `debris[j]` (j = 0..5, the loop counter), not to the slot just filled, so the first six pool entries are moved instead (the new pieces stay at the hit point unless they happened to land in slots 0-5). | harmless, visual only |
@@ -3574,7 +3569,7 @@ The last column says whether a player can see the effect.
 `include/game/gdiv.h` (`GAME_DIV`, `GAME_MOD`, `GAME_DIVU`, `GAME_MODU`; the effect library's `FX_DIV`/`FX_MOD` are the same operations) writes
 a division whose divisor can be zero the way the console computes it: `divw` by 0 (and `INT_MIN / -1`) gives -1 for a negative dividend and 0
 otherwise, `divwu` by 0 gives 0, and `mullw`/`subf` then make the remainder the dividend. They are the plain `/` and `%` on CodeWarrior (every
-object file of the GameCube build is byte-identical to the build before the macros) and call small functions under `TARGET_PC`. The scan of
+object file of the GameCube build is byte-identical to the build before the macros). The scan of
 all compiled `game`, `sound` and `sysdolphin` objects (`build/cw/worker_tools/effect_modules/run12/divscan.py ours`) found 66 `divw`/`divwu`;
 the verdicts per source site (the "console" column says what the original does when the divisor is 0):
 
@@ -3607,7 +3602,7 @@ the verdicts per source site (the "console" column says what the original does w
 | sound `sd_streams_fade`, `fadePitch` (in `sd_script_run`), `snd_voice_fade` (in `sd_sound_fade`, `sd_group_sound_fade`) | `time / 5` after `time = max(time, 5)` | proven: at least 1 |
 | HSD `bytecode.c` `HSD_ByteCodeEval` opcodes 0x1F, 0x20 | operands from the script stack (data in model archives) | `GAME_DIV`/`GAME_MOD` |
 | HSD `controller.c` `HSD_PadRawQueueShift` (four inlined uses) | `% qnum` | proven for the game: `pad.c` is the only caller of `HSD_PadInit` and passes 5 (left plain) |
-| HSD `objalloc.c` `HSD_ObjAllocAddFree` | `% size`, `/ size` (`uintptr_t`, 64-bit on PC) | proven: `size` is a class size rounded up; left plain (an uninitialised `HSD_ObjAllocData` would be the only way to a zero) |
+| HSD `objalloc.c` `HSD_ObjAllocAddFree` | `% size`, `/ size` (`uintptr_t`) | proven: `size` is a class size rounded up; left plain (an uninitialised `HSD_ObjAllocData` would be the only way to a zero) |
 
 The SDK and MSL objects (`dolphin/`, `MSL/`) have 48 more `divw`/`divwu` (VI timing, CARD sector arithmetic, `printf`, the font code); they
 divide by values that come from the hardware setup or from constant tables and are not part of this list.
@@ -3918,9 +3913,9 @@ of the 233 retail modules has `_prolog` at offset 0, `_epilog` at 4 and `_unreso
 pool, which is what compiling the entry points into `.init` and linking `.init` in front of `.text` gives (MWCC's default section
 pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array one element short (`Vec c[3]` written up to `c[3]`): the
 fourth corner lands on a dead matrix next to it in the frame (`fx_loops_step`, `fx_twists_step`; an original bug, harmless on the
-console, given a real fourth element on PC).
+console).
 
-Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console and a crash on x64. The game code, the sound driver and HSD use `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`, sites and verdicts in 7.1). The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), the console's result (quotient 0 or -1, remainder = dividend) under `TARGET_PC`. Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
+Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console. The game code, the sound driver and HSD use `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`, sites and verdicts in 7.1). The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), named so that each such site is known to keep the console's result for a zero divisor (quotient 0 or -1, remainder = dividend). Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
 
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.
