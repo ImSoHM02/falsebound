@@ -75,15 +75,7 @@ All 233 modules are configured (the REL rebuild stays byte-identical, `233 files
 - Two pool heads are stand-ins for dead library functions (fakematch, `docs/hard-functions.md`): `pool_prefix.inc` (157 modules) and `pool_head_a.inc` (75 modules, atlas first). A module may also keep a library body that its live code does not call (b075 keeps `fx_rings_step`), because the original object still had its pool entries.
 - With all 233 modules configured, dtk keeps every function the modules import alive by itself, so the `force_active` list in `config.yml` shrank to `skill_dev_names`.
 
-Status: see the table printed by `python tools/module_bodies.py --status` and `docs/effect-lib.md`. `z310` matches (linked); `b039` has all functions in C and a `.rodata` identical to the original; the other modules compile with whatever bodies exist.
-
-Second C run (2026-10-09, `docs/effect-lib.md` "Findings of the second C run"): 1,932 instances have C besides the 586 matched entry points, 56 modules are completely in C, 38 of them with clean `data_check`. Two findings change the plan: the modules were built with `-inline noauto`, not `auto` (the draw bodies keep their `bl fx_strip_quad`; applied in the third run, no source change; `deferred` was tried and breaks the pool layout of b039), and the repeated bodies come in sibling families (same code at other offsets and constants) that `retarget.py` converts mechanically (about 300 instances). What remains is mostly the 734 module-unique functions (831 KB).
-
-### Matched so far
-
-- `z310` (smallest module, 3 functions): 100 percent, the rebuilt REL is identical. It is a full-screen black fade (alpha +8 per frame up to 0x80, then holds).
-- `b119` (7184 bytes `.text`, 11 functions): draft in `src/effect/b119.c`, NonMatching (a trail of 48 particles that sheds rings and sparks between two model attachment points). `_prolog`, `_epilog` and `fx_tr48_rings_place_b119` match; `fx_tr48_init_b119` matches except for `.rodata` pool offsets; `fx_tr48_trail_draw_b119` has only a register-order difference; the others are structurally close (`_unresolved` 8 words, `fx_tr48_step_b119` 15, `fx_tr48_trail_place_b119` 30, `fx_tr48_sparks_place_b119` about 58, `fx_tr48_rings_draw_b119` 43, `fx_tr48_sparks_draw_b119` open).
-- The shared library bodies that match 100 percent: `fx_quad_texture` (55 modules), `fx_ribbon_quads` (22), `fx_wave_table`, `fx_wave_rings16`, `fx_copy_params`, `fx_wave_pair`; the rest are near misses (`docs/hard-functions.md`).
+Status: all 233 modules are linked and rebuild byte-identical (`ninja` prints `233 files OK`); `python tools/module_bodies.py --status` prints the counts per module. Every function is exact except the band draws of z069 and z121 and z175's `_unresolved`, which link through original-code stand-ins (`docs/hard-functions.md`, "Original-code stand-ins"). The modules were built with `-inline noauto`, not `auto` (the draw bodies keep their `bl fx_strip_quad`; `deferred` breaks the pool layout of b039), and the repeated bodies come in sibling families (same code at other offsets and constants). The library, its compiler facts and the family catalogue are in `docs/effect-lib.md`; the matching levers in `docs/effect-notes.md`.
 
 ### Lessons from the samples
 

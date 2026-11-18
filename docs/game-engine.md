@@ -2,8 +2,7 @@
 
 How Yu-Gi-Oh! The Falsebound Kingdom (USA, `GYFEA4`) works: the engine under it, the game systems on top, its data and file
 formats, the sound driver and the quirks of the original code. It is written for people who want to understand the game
-(contributors, modders), not how the decompilation was made: matching tips are in [matching-notes.md](matching-notes.md), per-unit history in
-[matching-log.md](matching-log.md).
+(contributors, modders), not how the decompilation was made: matching tips are in [matching-notes.md](matching-notes.md).
 
 Addresses are USA addresses. Names like `monster_def_get` are the project's own (the original's names are not known); the few
 functions still named after their address (`fn_8...`) have no settled role yet. The types are in [include/game/](../include/game/). Most sections end with a
@@ -775,8 +774,7 @@ returns, and anything else is a call.
 | `0x42`-`0xFF` 66-255 | Not handled (as 0-11) | none | forever | same | all |
 
 The conditions (48-63) never yield, and a target that is not taken costs nothing, so a polling loop of conditions runs all of them every
-frame until it reaches its closing skip record. Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4,
-[matching-log.md](matching-log.md) (`map.c`).
+frame until it reaches its closing skip record. Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4.
 
 **Operands of opcodes 12, 22, 23 and 24 (read from `map_script_step`, `hub_script_step` and the `evt_*` callees).** `bN`/`wN` are
 the byte / big-endian u16 at byte N of the 16-byte command.
@@ -1572,13 +1570,13 @@ to start the end, and 0x10000 when everything has stopped, which sets `done`): a
 that. Rings of orbs and streams use a progress per element of `-i * 0x4000 / n` at the start, so the elements follow each other, and an angle built from the lap count for a different shape on every lap. The big beam effects
 (b099, b100, b008 and their families) put a scratch area of up to 0x7F0C bytes on the stack (two `stwu` for a frame over 32 KB) and call a dozen place and draw bodies on it.
 
-Two more stream-burst variants add their own part behind the streams' work area (at controller +0x30C + 0xA20): b048 draws **ten flares** on the first target (screen-space quads that grow with a progress value, shifted against the target's offset from the screen centre and wobbled by two sines; the colour is a fixed blue-white, the alpha fades with the stage) and b082 draws **six lightning ribbons** between the first target's attachment points (25 points per ribbon with two sine wobbles, 24 textured flat segments each, a light that fades in and out, the model asked again every frame for 11 of 21 effect id pairs in a frame-shifted order). b137 shares four of b082's bodies: it is a wave effect with twelve rings (not sixteen) whose ring points are twisted by two more growing circles that turn one way on odd rings and the other on even ones, the arc part drawing all three bands of each ring segment, and the six lightning ribbons of b082 between the source's attachment points; the source is the first mask's point 0 every frame, the wave starts at frame 25 and the effect ends after frame 300. b096, b151 and b035 are a "motes burst": a beam between the targets with a 16-ring x 33-point shell, a 64-mote orbit, a 128-mote swarm, a disc, bands and the b048 flares; their third part (256 motes) is initialised and never updated or drawn, and their start function always reports success whatever the inits returned. Details: `docs/effect-lib.md`, "Findings of the twelfth C run".
+Two more stream-burst variants add their own part behind the streams' work area (at controller +0x30C + 0xA20): b048 draws **ten flares** on the first target (screen-space quads that grow with a progress value, shifted against the target's offset from the screen centre and wobbled by two sines; the colour is a fixed blue-white, the alpha fades with the stage) and b082 draws **six lightning ribbons** between the first target's attachment points (25 points per ribbon with two sine wobbles, 24 textured flat segments each, a light that fades in and out, the model asked again every frame for 11 of 21 effect id pairs in a frame-shifted order). b137 shares four of b082's bodies: it is a wave effect with twelve rings (not sixteen) whose ring points are twisted by two more growing circles that turn one way on odd rings and the other on even ones, the arc part drawing all three bands of each ring segment, and the six lightning ribbons of b082 between the source's attachment points; the source is the first mask's point 0 every frame, the wave starts at frame 25 and the effect ends after frame 300. b096, b151 and b035 are a "motes burst": a beam between the targets with a 16-ring x 33-point shell, a 64-mote orbit, a 128-mote swarm, a disc, bands and the b048 flares; their third part (256 motes) is initialised and never updated or drawn, and their start function always reports success whatever the inits returned. Bodies: `docs/effect-lib.md`, "Families".
 
-Two more families sit on that skeleton. The **path funnel** (z064, z068, z154: 0x454-0x498-byte entry function, work area +0x30C) is the b000 funnel whose far end walks along up to six path points (the second target mask's attachment points, taken on the first frame with y cleared; z154 uses the mean of two attachment slots as the source): the funnel (two rings, a helix, bands and lines), a 32-orb double ring (+0x228 behind it) and two 128-orb rings (+0x798), stages pushed on at fixed frames, `moving` set at frame 0x3E/0x4B so the walk starts, effect over after 180 frames. The **orbit-and-sphere burst** (z299, z257) is the z270 motes burst or the b048 flares plus a part of its own at +0x30C: 16 streams of 11 points whose second sine pair is driven by the frame, 24 more streams, a 13 x 13 point textured sphere (12 x 12 quads, each drawn twice, the texture window scrolling with the frame), a 64-orb ring and a screen-space band; its entry function gives up after 180 (z299) or 300 (z257) frames and, in z257, keeps a loop over the target count that does nothing. Details: `docs/effect-lib.md`, "Findings of the eighteenth C run".
+Two more families sit on that skeleton. The **path funnel** (z064, z068, z154: 0x454-0x498-byte entry function, work area +0x30C) is the b000 funnel whose far end walks along up to six path points (the second target mask's attachment points, taken on the first frame with y cleared; z154 uses the mean of two attachment slots as the source): the funnel (two rings, a helix, bands and lines), a 32-orb double ring (+0x228 behind it) and two 128-orb rings (+0x798), stages pushed on at fixed frames, `moving` set at frame 0x3E/0x4B so the walk starts, effect over after 180 frames. The **orbit-and-sphere burst** (z299, z257) is the z270 motes burst or the b048 flares plus a part of its own at +0x30C: 16 streams of 11 points whose second sine pair is driven by the frame, 24 more streams, a 13 x 13 point textured sphere (12 x 12 quads, each drawn twice, the texture window scrolling with the frame), a 64-orb ring and a screen-space band; its entry function gives up after 180 (z299) or 300 (z257) frames and, in z257, keeps a loop over the target count that does nothing. Bodies: `docs/effect-lib.md`, "Families".
 
 The **three-effect module family** (z030, z075, z150; 0x420-0x458-byte entry function) puts three parts on the skeleton: behind the controller (+0x30C) the first effect's work area (0x3F4 bytes: three rings of 16 points whose radius wobbles with a per-point phase, a ring of 16 orbs, and a band of two circles of 17 points at the attack's centre, all moved to the centre the band reaches while its progress runs), at +0x700 the second effect's (0x1350 bytes: a swarm of 48 orbs and two rings of 64 orbs, drawn once for each of two sections whose start points come from the second mask's attachment points: points 0 and 1 for two targets, 1 and 2 for three or more, and two points 32 units either side of point 0 for one target) and after it the two 128-orb rings every module of the pool-prefix families carries. The entry function takes the mean of the first two attachment points of the first target (z030) or the first attachment point (z075, z150) as the source, the mean of the second mask's attachment points as the end point, and starts the three parts at fixed frames (z030: rings 8, first effect 0x28, second 0x46, stages at 0x1E, 0x37, 0x6E, end of running at 0x8C; z075 and z150 have their own schedules). Each effect lights the scene with a point light (descriptor 0.99, 3.5, type 2) that fades in at +0x800 (+0x1000 in the second effect) and out at -0x800 (-0x300) per tick.
 
-**Path funnel and screen ribbon (b002, b009, b079).** b002 is the b000 funnel (two parts, work areas at controller +0x30C and +0x4F4) whose first part follows a list of three path points: before stage 2 the aim, matrix and draws of the first part run once per point (the end point is the target) and the entry function asks the target for the three points every frame; at the start it sets three attachment points of the first target (0x30, 0x38, 0x42), pushes the stages on at frames 0x14, 0x1E, 0x31, 0x37 (the second part's second init), 0x8C, 0x96, 0xA0, 0xAA, 0xAF and ends after 0xC8 frames. b009 and b079 are a model-chain effect (eight model shells, a 16-ring shell of motes, 128 trail motes, a spark layer) with a **screen-space ribbon**: 3 columns x 33 rows of points in 640 x 480 screen units (z = -633) plus two jittered copies used as texture look-up points of the screen copy, drawn as two columns of 32 quads; the stages 1, 2, 3 and 0xFFFF come at frames 0x4B/0x5C/0x87/0x96 (b009) or 0x5F/0x76/0x96/0xA0 (b079, whose step starts at frame 0x3A and whose start ignores the init's result). Details: `docs/effect-lib.md`, "Findings of the twentieth C run".
+**Path funnel and screen ribbon (b002, b009, b079).** b002 is the b000 funnel (two parts, work areas at controller +0x30C and +0x4F4) whose first part follows a list of three path points: before stage 2 the aim, matrix and draws of the first part run once per point (the end point is the target) and the entry function asks the target for the three points every frame; at the start it sets three attachment points of the first target (0x30, 0x38, 0x42), pushes the stages on at frames 0x14, 0x1E, 0x31, 0x37 (the second part's second init), 0x8C, 0x96, 0xA0, 0xAA, 0xAF and ends after 0xC8 frames. b009 and b079 are a model-chain effect (eight model shells, a 16-ring shell of motes, 128 trail motes, a spark layer) with a **screen-space ribbon**: 3 columns x 33 rows of points in 640 x 480 screen units (z = -633) plus two jittered copies used as texture look-up points of the screen copy, drawn as two columns of 32 quads; the stages 1, 2, 3 and 0xFFFF come at frames 0x4B/0x5C/0x87/0x96 (b009) or 0x5F/0x76/0x96/0xA0 (b079, whose step starts at frame 0x3A and whose start ignores the init's result). Bodies: `docs/effect-lib.md`, "Families".
 
 Small differences between the copies of one library body are real and per module (details in
 `docs/effect-lib.md`): the 256-orb draw of b023, b073 and b146 sorts each orb by `4 * (depth - size)` (the others
@@ -1793,7 +1791,7 @@ attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_r
 the arm points 6 and 7 at tick 0x16, sprites from the arm points, sparks and debris from attachment point 1 from tick 0x23); b161 is a charge
 (turn, a hundred homing prisms, closing rings, a screen glow and a zoom blur of the target, returns 3 from tick 0x68 to 0x97).
 
-b177 (`docs/effect-lib.md` runs 35 and 40) follows only the second target mask's first model: the start points its
+b177 follows only the second target mask's first model: the start points its
 attachment points 0..9 at joints 0x6A, 0x53, 0x54, 0x27, 0x32, 0x35, 0x0C, 0x0E, 0x52, 0x55, and the model's bounds centre is the centre of
 its discs and quarter-cylinder shells. Timeline (ticks): 2 eight kites fanned out from -30 degrees and a large disc; 0x0E 36 textured shells
 and a second disc; 0x1E-0x33 tumbling sparks round the centre; 0x34 twenty eased tiles on an arc in front of the model (centre at the
@@ -1816,7 +1814,7 @@ target in the second closing step), a disc pair at both ends of every column, a 
 helices round the column bases, each part coloured by a six-entry table (one entry per column); it opens at frame 0x28, closes in three steps
 from 0x46 and reports the end at frame 0x12C at the latest. Original slip: the helix place only ever clears the helices' "draw" flag (when a
 helix's progress is below 0), so whether a helix is drawn otherwise depends on what the stack held there.
-b017 (`docs/effect-lib.md` runs 39 and 41) is a rite variant in two parts. The first part (`B017Fx` at +0x30C) has a sagging guide line of
+b017 is a rite variant in two parts. The first part (`B017Fx` at +0x30C) has a sagging guide line of
 17 points from the source towards the target (the target's height clamped to 16), drawn as four bands per segment that fade in over the first
 segment and out over the last, two bands at the line's ends, two helices of 48 points, a halo and a blue light; unlike the rite it centres
 its parts on the source, while the effect centre still slides to the target when closing. Timeline: trails from frame 0 (told to stop at
@@ -1827,7 +1825,7 @@ shifted by (0x10, 0x20)), five ring pairs (a flat and a raised half circle) and 
 closing the dome's alphas fall by 4 a frame and every ring runs to its end. `_unresolved` steps the first part while `ctl->done >= 0`
 (always).
 
-b179 (`docs/effect-lib.md` run 41) is laid out like b178 and b125's second part: 192 sparks rising from the target on spirals, a
+b179 is laid out like b178 and b125's second part: 192 sparks rising from the target on spirals, a
 screen-copy shell of 16 x 33 points round the target that grows from stage 2 and fades when a counter started at stage 4 runs out, a sphere
 of 32 rays from stage 5 (frame 0x1D6), and once the shell is gone eight quads of a screen copy (the target's model texture slot is released
 first) that grow round the target. Every frame it also draws a black full-screen layer at alpha 0x80 at the camera's focal plane, between
@@ -2626,7 +2624,7 @@ lists the retail values (monster names are message `0xB7 + id`, skill names `0x5
 | z306 | - | Electro-Whip (50) |
 | z310 | - | Slifer's Orb (54), Soul of Obelisk (55), Eye of Ra (56) |
 
-The gods' attacks (`docs/effect-lib.md` run 26). The Winged Dragon of Ra (`z164` for monster 163, `z182` for 182; the first
+The gods' attacks. The Winged Dragon of Ra (`z164` for monster 163, `z182` for 182; the first
 target mask is the source, as in `z064`) is one program in two copies that differ only in sizes and rates (`z182`'s funnel, orbits and rings are
 4-8 times larger): the path funnel of `z064` (`fx_fnp_update`'s body, its far end walking the second target mask's points from frame 0xA0) whose
 near end follows the source's attachment point 0, a second funnel part whose orbiting streams circle the source's attachment point 1
@@ -2656,8 +2654,8 @@ built and drawn through its own target's beam matrix, so the rings rise around e
 frame 10 and close at 40, the wave from frame 15 (stages 1 at 50, 2 at 58, 4 at 62, the end at 122). Its start runs collect, wave start
 and trail start in turn and stops at the first that fails.
 
-Swamp Battleguard and Lava Battleguard (`z008`) and the three Harpie Ladies (`z168`) share a "split screen" opening
-(`docs/effect-lib.md` run 35). On its first frame the module draws each of its monsters once, by model id, with its own camera (eye,
+Swamp Battleguard and Lava Battleguard (`z008`) and the three Harpie Ladies (`z168`) share a "split screen" opening.
+On its first frame the module draws each of its monsters once, by model id, with its own camera (eye,
 interest, scissor and viewport from a table per id, a white point light at the eye, a fixed frame of a fixed animation set) into part of the
 screen, copies the screen into texture slot 3 and clears it: `z008` puts Swamp Battleguard (model id 0x229) in the upper half and Lava
 Battleguard (0xB) in the lower, `z168` the Harpie Ladies 0x368, 0x367, 0x369 in the left, middle and right thirds. The body holds a 5 x 3 table
@@ -2674,7 +2672,7 @@ attachment points 0 and 1, which the start points at joints 0x3D and 0x57), join
 bolts to their centre, gathers homing prisms there (0x97-0xB1) and from 0xD2 to 0x171 strikes the point mirrored in z with discs, kites,
 bolts and beams; glows ride on every Harpie's two attachment points from 0x1D to 0x177; it ends at 0x1A2 and reports 3 from 0xD2 to 0x181.
 
-Gemini Elf (`z171`, monsters 170 and 171; `docs/effect-lib.md` run 43) is the third user of the split-screen opening
+Gemini Elf (`z171`, monsters 170 and 171) is the third user of the split-screen opening
 (row 0x36A/0x36B of the id table) with its own copy of the picture body: on frame 0 the elf with model id 0x36A is drawn into the left half
 and 0x36B into the right half (frame 0 of animation sets 3 and 4), copied to texture slot 3 (0x36A is Kachua, monster 170, and 0x36B
 Lora, 171: their card numbers). Like z020's, the picture holds only monsters whose model id the module knows: started from other
@@ -2696,7 +2694,7 @@ moved to the spark's origin, so those squares are drawn round the world origin; 
 the grid growth `a500` advances once for each active elf (twice a frame); if a picture slot holds neither elf the picture body uses an
 uninitialised camera.
 
-Skull Knight's special (`z132`, monster 27; `docs/effect-lib.md` run 43) is a scr80-family beam (32 bands, 32 orbiting streams, disc
+Skull Knight's special (`z132`, monster 27) is a scr80-family beam (32 bands, 32 orbiting streams, disc
 tables, model shells, the eight falling points, 128 trail points, the point light at the destination) plus two strand lines and a column
 at the attacker. The beam runs from the source (followed while its stage is below 4) to the first-frame mean of the targets; after its
 parts it aims two strand lines from the destination at attachment points of the targets (b1 and b2 with three or more targets, b0 and b1
@@ -2725,7 +2723,7 @@ out of that line in two layers; 80 sparks per target on a sphere round each targ
 quarter of its life instead of the second half). Stages at frames 0x1B, 0x1F, 0x36 and 0x5A; it ends when all four sets are over or at
 frame 200.
 
-Raimei and Raigeki (`z271`, skill cards 15 and 16; `docs/effect-lib.md` run 40) run Slifer's program (`z163`) without
+Raimei and Raigeki (`z271`, skill cards 15 and 16) run Slifer's program (`z163`) without
 the screen halo and with other sets: 32 orbiting streams of 7 points (texture window and colour 80 80 FF), 64 strands of 11 points (stripe
 frequencies 10 and 20, amplitude 1792, colour 80 80 FF) and 12 discs (radius 10, disc 0 at the target point itself, the others 16 units
 round it; a disc is drawn only while its progress is inside (0, 0x4000)); the ring and helix blocks of the work area are filled and stepped
@@ -2736,8 +2734,8 @@ effect starts to end jump to their end, and a strand that wraps sets its lap val
 type 4, colour 20 40 FF).
 
 
-Dark Magician's special (`z020`, monsters 24, 29 Magician of Black Chaos and 175 Dark Magician #2;
-`docs/effect-lib.md` run 42) is a two-mage attack on the same "split screen" opening: its controller start walks the first target mask,
+Dark Magician's special (`z020`, monsters 24, 29 Magician of Black Chaos and 175 Dark Magician #2)
+is a two-mage attack on the same "split screen" opening: its controller start walks the first target mask,
 takes Dark Magician Girl (model id 0x306; model ids are card numbers, 4.2) as the first model and the first model with id 0x22 (Dark
 Magician), 0x2D1 (Magician of Black Chaos) or 0x371 (Dark Magician #2) as the caster, and then takes
 every monster index of the attacker's side that the mask did not name as a third model (the last such index wins). On the first frame the
@@ -3620,7 +3618,7 @@ the verdicts per source site (the "console" column says what the original does w
 The SDK and MSL objects (`dolphin/`, `MSL/`) have 48 more `divw`/`divwu` (VI timing, CARD sector arithmetic, `printf`, the font code); they
 divide by values that come from the hardware setup or from constant tables and are not part of this list.
 
-Effect quirks found by the seventeenth C run (all reproduced in C): b117's `_unresolved` computes the mean of attachment points 0 to 2 of the first
+Effect quirks (all reproduced in C): b117's `_unresolved` computes the mean of attachment points 0 to 2 of the first
 target as the start point and then overwrites it with attachment point 1 (`battle_model_attach_pos(t0, 1, &ctl.src)`), so the mean is dead; the second state's
 start function of b141 and b150 (`fx_dp1b_init*`) tests a third texture slot that nothing loads (the work area is cleared, so the start reports 5
 unless the slot is filled elsewhere); b150's grid step aims along the line between the first target's attachment points 1 and 2 and sends every
@@ -3747,7 +3745,7 @@ in `S07.lsc` (the skipped command can never be true at the same time).
 
 ## 8. Compiler facts that shape the code
 
-This is the short list. The full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5; their full entries in [matching-log.md](matching-log.md), "From matching-notes.md") and
+This is the short list. The full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5) and
 [compiler-id.md](compiler-id.md).
 
 ### 8.1 Compilers by part
