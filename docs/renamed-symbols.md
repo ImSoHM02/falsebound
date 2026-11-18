@@ -2019,3 +2019,24 @@ reads; the port's mod files keep these keys); `BattleMonster.unk2D[3]`, `BattleS
 `BattleState.unk3B2[2]` (padding, never touched); `BattleSide.unk10C` (only stored 0); `RankEntry.unkC` (only stored
 0); `GameData.unk258` / `unk25F` (never read); `SndStream.fB0` (never read); `ArenaDef.pad98A` and the environment
 records' `pad5` (padding).
+
+## Names and enums, round 3 (lane RD36, 2026-11-18)
+
+Names only, no type or layout change; every object's sections identical (the renamed functions change only symbol
+names in `card_data.o`, `hub.o` and `map.o`).
+
+| Old | New | Struct / unit | Evidence (short) |
+|---|---|---|---|
+| `fn_800A6D40` / `game_set_unk25B` | `game_get_swap_off` / `game_set_swap_off` | `card_data.c` | getter and setter of the byte below |
+| `GameData.unk25B` | `swap_off` | `save.h` | the options window's SWAP MODE (text 0xB4; 0 ON, 1 OFF): `map_engage_step` pushes the units apart when 0, else they back off |
+| `HubScene.opt_sub` / `saved_sub` | `opt_swap_off` / `saved_swap_off` | `hub.h` | row 3 of the options window, SWAP MODE |
+| `BattleState.hud_407` | `plate_fade` | `battle_types.h` | alpha of the six HP plates (`battle_draw_status_plate`) |
+| `BattleState.hud_408` / `hud_408_step` | `top_plate_slide` / `top_plate_slide_step` | `battle_types.h` | the C-stick slides the top row of plates off the screen and back |
+| `BattleState.hud_40A` | `result_fade` | `battle_types.h` | the result window's panels |
+| `BattleState.hud_40B` | `summary_fade` | `battle_types.h` | `battle_draw_summary` while START is held |
+| `BattleState.hud_40C` | `command_fade` | `battle_types.h` | command menu row 0, faded in during the turn phases |
+| `BattleState.hud_40D` | `card_list_fade` | `battle_types.h` | menu row 1 in `BATTLE_PHASE_ITEM_LIST` (the equipped card list) |
+| `BattleState.hud_40E` | `info_fade` | `battle_types.h` | the information window, `BATTLE_PHASE_INFO` |
+| `BattleState.hud_40F` | `info_detail_fade` | `battle_types.h` | its detail page, `BATTLE_PHASE_INFO_DETAIL` |
+| `BattleState.fl.hud4` | `fl.show_plates` | `battle_types.h` | `plate_fade` steps up while set, down while clear |
+| `BattleState.fl.hud6` | `fl.step_saved` | `battle_types.h` | `sys_step_get()` at init, given back to `sys_step_set` at exit |

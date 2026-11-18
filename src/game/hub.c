@@ -806,11 +806,11 @@ void hub_update_menu(void)
                 }
                 snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
-                h->opt_sub--;
-                if (h->opt_sub == 0xFF) {
-                    h->opt_sub = 1;
+                h->opt_swap_off--;
+                if (h->opt_swap_off == 0xFF) {
+                    h->opt_swap_off = 1;
                 }
-                game_set_unk25B(h->opt_sub);
+                game_set_swap_off(h->opt_swap_off);
             } else if (h->opt_row == 1) {
                 v = snd_get_vol_b();
                 if (v != 0) {
@@ -833,11 +833,11 @@ void hub_update_menu(void)
                 }
                 snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
-                h->opt_sub++;
-                if (h->opt_sub == 2) {
-                    h->opt_sub = 0;
+                h->opt_swap_off++;
+                if (h->opt_swap_off == 2) {
+                    h->opt_swap_off = 0;
                 }
-                game_set_unk25B(h->opt_sub);
+                game_set_swap_off(h->opt_swap_off);
             } else if (h->opt_row == 1) {
                 v = snd_get_vol_b();
                 if (v < 0x7F) {
@@ -883,7 +883,7 @@ void hub_init_options(void)
     h->opt_w = 0x12C;
     h->opt_y = 0x4E;
     h->opt_h = 0x145;
-    h->opt_sub = 0;
+    h->opt_swap_off = 0;
     for (i = 0; i < 2; i++) {
         h->bar[i].flags = 0x180000;
         h->bar[i].draw_count = 0;
@@ -916,7 +916,7 @@ void hub_init_options(void)
     }
 }
 
-/* Draws the options window: stereo or mono, the two volume bars, the option byte read by fn_800A6D40 (two choices) and
+/* Draws the options window: stereo or mono, the two volume bars, SWAP MODE (ON or OFF, GameData.swap_off) and
  * the row cursor. Saves the settings when it opens and puts them back when B cancels. */
 void hub_draw_options(void)
 {
@@ -944,7 +944,7 @@ void hub_draw_options(void)
         h->saved_bgm_vol = snd_get_vol_b();
         h->saved_stereo = snd_get_stereo();
         h->opt_stereo = 1 - h->saved_stereo;
-        h->opt_sub = h->saved_sub = fn_800A6D40();
+        h->opt_swap_off = h->saved_swap_off = game_get_swap_off();
         h->opt_flags &= ~2;
     }
     if (TestBit(h->opt_flags, 2)) {
@@ -952,7 +952,7 @@ void hub_draw_options(void)
         snd_set_vol_b(h->saved_bgm_vol);
         snd_set_stereo(h->saved_stereo);
         h->opt_stereo = 1 - h->saved_stereo;
-        game_set_unk25B(h->saved_sub);
+        game_set_swap_off(h->saved_swap_off);
         h->opt_flags &= ~4;
     }
     vol_b = snd_get_vol_b();
@@ -998,13 +998,13 @@ void hub_draw_options(void)
     }
     ui_draw_frame_alpha(2, (f32)(h->opt_x + 0x19), (f32)(h->opt_y + 0xC6), 250.0f, 28.0f, h->opt_alpha);
     w3 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0xF5, 0xC, 0x16, &color, 0xB4);
-    if (h->opt_sub == 0) {
+    if (h->opt_swap_off == 0) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
     hud_draw_msg_centered(h->opt_x + h->opt_w / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB5);
-    if (h->opt_sub == 1) {
+    if (h->opt_swap_off == 1) {
         color.b = 0x10;
     } else {
         color.b = 0x80;

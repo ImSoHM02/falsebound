@@ -233,8 +233,8 @@ typedef struct HubScene {
     /* 0x104 */ u8 opt_row;     /* selected row 0..3: stereo/mono, BGM volume, SE volume, subtitles */
     /* 0x105 */ u8 opt_stereo;  /* 1 - GameData stereo setting */
     /* 0x106 */ u8 opt_alpha;
-    /* 0x107 */ u8 opt_sub;
-    /* 0x108 */ u8 saved_sub;
+    /* 0x107 */ u8 opt_swap_off;
+    /* 0x108 */ u8 saved_swap_off;
     /* 0x109 */ u8 pad109[3];
     /* 0x10C */ HubBar bar[2];  /* the two volume bars */
     /* 0x1A4 */ u32 flags2;

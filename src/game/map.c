@@ -9825,8 +9825,8 @@ static void push_step(void)
 
 /* The engagement and post-battle step, every frame from map_update while the map is in mode 9. Runs the battle intro
  * and asks for the battle at frame 90 (flags bit 10). After the battle (frame 110) it removes beaten units and hands
- * over a base whose garrison is gone. Then it moves the units apart: map_push_units_apart when the option byte
- * (fn_800A6D40) is 0, else the two units back off from each other. Returns 1 when it puts the map back into play. */
+ * over a base whose garrison is gone. Then it moves the units apart: map_push_units_apart when SWAP MODE is ON
+ * (game_get_swap_off() == 0), else the two units back off from each other. Returns 1 when it puts the map back into play. */
 int map_engage_step(void)
 {
     MapScene* g = &g_map;
@@ -9836,12 +9836,12 @@ int map_engage_step(void)
     MapUnit* b;
     MapNode* node;
     ArmySlot* sa;
-    u8 mode_type;
+    u8 swap_off;
     int grp;
     int i;
     int count;
 
-    mode_type = fn_800A6D40();
+    swap_off = game_get_swap_off();
     if (g->mode == MAPMODE_ENGAGE) {
         if (g->engage_frame == 5) {
             battle_side_set_army_slot(0, g->sel_player);
@@ -9913,7 +9913,7 @@ int map_engage_step(void)
                 }
             }
             /* Then the survivors are pushed apart or set to back off (150-frame timer). */
-            if (mode_type == 0) {
+            if (swap_off == 0) {
                 map_push_units_apart();
             } else {
                 if (TestBit(a->flags, 0) != 0) {
@@ -9949,7 +9949,7 @@ int map_engage_step(void)
         /* From frame 110: step the push or the back-off; a step into another unit, a wall cell or the border ends
            it. */
         if (g->engage_frame >= 0x6E) {
-            if (mode_type == 0) {
+            if (swap_off == 0) {
                 push_step();
             } else {
                 if (g->retreat_a_timer != 0) {
@@ -10017,8 +10017,8 @@ int map_engage_step(void)
         }
     done_b:
         /* The end (frame 120, or once both back-offs ended): units walk on and the map returns to play. */
-        if ((mode_type == 0 && g->engage_frame == 0x78)
-            || (mode_type == 1
+        if ((swap_off == 0 && g->engage_frame == 0x78)
+            || (swap_off == 1
                 && (g->engage_frame == 0x78 || (g->engage_frame >= 0x6E && g->retreat_a_timer == 0 && g->retreat_b_timer == 0)))) {
             if (g->sel_player < g->player_units) {
                 a->flags |= 2;
@@ -10509,7 +10509,7 @@ void map_dead_cell_pos(Vec* out, int gx, int gz)
 }
 
 /* Sets the push targets that separate the two units of an engagement after the battle (map_engage_step at frame 110
- * when the option byte is 0; push_step then moves them). At a base the attacker is pushed out to the base's edge; in
+ * when SWAP MODE is ON; push_step then moves them). At a base the attacker is pushed out to the base's edge; in
  * the field each unit is pushed away from the other, and the larger one leads. Units the pushed one would land on are
  * pushed on in a chain, and the whole group is shifted off any base it would overlap. A moved unit that did not win
  * gets the 150-frame timer. Always returns 0. */

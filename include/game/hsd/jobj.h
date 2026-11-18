@@ -4,7 +4,7 @@
  * The game's view of HSD's JObj API (sysdolphin/baselib/jobj.h). Konami's code
  * calls the header's `static inline` accessors, which the game's compiler
  * settings (`-inline off`) emit as out-of-line functions inside the calling
- * unit (for example fn_80097E7C/fn_80097F18/fn_80097FBC in game/model.c). Two
+ * unit (HSD_JObjSetTranslate, HSD_JObjSetRotation and HSD_JObjSetScale in game/model.c). Two
  * things differ from the copy of jobj.h that the HSD units use:
  *
  *  - The assert line numbers of this game's HSD revision are two lower than

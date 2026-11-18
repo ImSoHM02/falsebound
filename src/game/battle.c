@@ -303,15 +303,15 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->next_phase = BATTLE_PHASE_MENU_ENTER;
     b->after_phase = BATTLE_PHASE_MENU_CAMERA;
     b->hud_hold = 0;
-    b->hud_407 = 0x80;
-    b->hud_408 = 0;
-    b->hud_408_step = -0x10;
-    b->hud_40A = 0;
-    b->hud_40B = 0;
-    b->hud_40C = 0;
-    b->hud_40D = 0;
-    b->hud_40E = 0;
-    b->hud_40F = 0;
+    b->plate_fade = 0x80;
+    b->top_plate_slide = 0;
+    b->top_plate_slide_step = -0x10;
+    b->result_fade = 0;
+    b->summary_fade = 0;
+    b->command_fade = 0;
+    b->card_list_fade = 0;
+    b->info_fade = 0;
+    b->info_detail_fade = 0;
     b->marker_fade = 0;
     b->banner = 4;
     b->banner_fade = 0;
@@ -321,10 +321,10 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->dbg_overlay_saved = dbg_overlay_get();
     dbg_overlay_set(0);
     b->fl.slow = 0;
-    b->fl.hud6 = sys_step_get();
+    b->fl.step_saved = sys_step_get();
     sys_step_set(0);
     b->fl.go_done = 0;
-    b->fl.hud4 = 1;
+    b->fl.show_plates = 1;
     b->fl.init_done = 0;
     b->fl.go_pending = 0;
     b->fl.wait_load = 0;
@@ -1096,7 +1096,7 @@ void battle_exit(void)
         asset_release(0, 6);
     }
     dbg_overlay_set(b->dbg_overlay_saved);
-    sys_step_set(b->fl.hud6);
+    sys_step_set(b->fl.step_saved);
 }
 
 /* The battle scene's update, once per tick: the pad, the pointing hand, the HUD fades, the intro's load wait and the
@@ -1119,11 +1119,11 @@ void battle_update(void)
     s32 sel;
     s32 out;
     s32 held_start = 0;
-    s32 fl_a = 0;
-    s32 fl_b = 0;
-    s32 fl_c = 0;
-    s32 fl_d = 0;
-    s32 fl_e = 0;
+    s32 show_command = 0;
+    s32 show_card_list = 0;
+    s32 show_info = 0;
+    s32 show_info_detail = 0;
+    s32 show_banner = 0;
     s32 ai = 2;
     u32 pressed;
     u32 held;
@@ -1183,11 +1183,11 @@ void battle_update(void)
         b->fl.slow = 0;
     }
     /* The C-stick slides the top row of HP plates off the screen and back. */
-    if (b->hud_407 != 0 && (pressed & (PAD_SUBSTICK_UP | PAD_SUBSTICK_DOWN))) {
+    if (b->plate_fade != 0 && (pressed & (PAD_SUBSTICK_UP | PAD_SUBSTICK_DOWN))) {
         if (pressed & PAD_SUBSTICK_UP) {
-            b->hud_408_step = 0x10;
+            b->top_plate_slide_step = 0x10;
         } else {
-            b->hud_408_step = -0x10;
+            b->top_plate_slide_step = -0x10;
         }
         snd_play(SE_SCROLL);
     }
@@ -1239,78 +1239,78 @@ void battle_update(void)
                 if (popups == 0) {
                     b->menu_actor = b->acting;
                 }
-                fl_a = 1;
+                show_command = 1;
             }
             if (b->phase == BATTLE_PHASE_ITEM_LIST || b->phase == BATTLE_PHASE_ITEM_CAMERA) {
-                fl_b = 1;
+                show_card_list = 1;
             }
             if (b->phase == BATTLE_PHASE_INFO) {
-                fl_c = 1;
+                show_info = 1;
             }
             if (b->phase == BATTLE_PHASE_INFO_DETAIL) {
-                fl_c = 1;
-                fl_d = 1;
+                show_info = 1;
+                show_info_detail = 1;
             }
         }
         if (b->phase >= BATTLE_PHASE_CPU_BANNER && b->phase < BATTLE_PHASE_INFO && b->phase != BATTLE_PHASE_SK_COMBO_RUN && b->phase != BATTLE_PHASE_SK_COMBO_SWAP && b->phase != BATTLE_PHASE_SK_COMBO_END && b->phase != BATTLE_PHASE_SK_SUMMON_RUN && b->phase != BATTLE_PHASE_SK_SUMMON_ARENA
             && b->phase != BATTLE_PHASE_SK_SUMMON_SCENE && b->phase != BATTLE_PHASE_SK_SUMMON_END) {
-            fl_e = 1;
+            show_banner = 1;
             b->banner_actor = b->acting_latch;
         }
     }
-    t = b->hud_408 + b->hud_408_step;
-    b->hud_408 = EFFECT_MIN(EFFECT_MAX0(t), 0x80);
+    t = b->top_plate_slide + b->top_plate_slide_step;
+    b->top_plate_slide = EFFECT_MIN(EFFECT_MAX0(t), 0x80);
     if (b->hud_hold != 0) {
         b->hud_hold = b->hud_hold - 1;
-    } else if (b->fl.hud4) {
-        if (b->hud_407 < 0x80) {
-            u = b->hud_407 += 0x10;
+    } else if (b->fl.show_plates) {
+        if (b->plate_fade < 0x80) {
+            u = b->plate_fade += 0x10;
             if (u == 0x80 && ai != 0) {
                 b->hud_hold = 0xA;
             }
         }
-    } else if (b->hud_407 != 0) {
-        u = b->hud_407 -= 0x10;
+    } else if (b->plate_fade != 0) {
+        u = b->plate_fade -= 0x10;
         if (u == 0 && ai != 0) {
             b->hud_hold = 0xA;
         }
     }
     if (held_start != 0) {
-        if (b->hud_40B < 0x80) {
-            b->hud_40B = b->hud_40B + 0x10;
+        if (b->summary_fade < 0x80) {
+            b->summary_fade = b->summary_fade + 0x10;
         }
-    } else if (b->hud_40B != 0) {
-        b->hud_40B = b->hud_40B - 0x10;
+    } else if (b->summary_fade != 0) {
+        b->summary_fade = b->summary_fade - 0x10;
     }
-    if (fl_a != 0 && popups == 0) {
-        if (b->hud_40C < 0x80) {
-            b->hud_40C = b->hud_40C + 0x10;
+    if (show_command != 0 && popups == 0) {
+        if (b->command_fade < 0x80) {
+            b->command_fade = b->command_fade + 0x10;
         }
-    } else if (b->hud_40C != 0) {
-        b->hud_40C = b->hud_40C - 0x10;
+    } else if (b->command_fade != 0) {
+        b->command_fade = b->command_fade - 0x10;
     }
-    if (fl_b != 0) {
-        if (b->hud_40D < 0x80) {
-            b->hud_40D = b->hud_40D + 0x10;
+    if (show_card_list != 0) {
+        if (b->card_list_fade < 0x80) {
+            b->card_list_fade = b->card_list_fade + 0x10;
         }
-    } else if (b->hud_40D != 0) {
-        b->hud_40D = b->hud_40D - 0x10;
+    } else if (b->card_list_fade != 0) {
+        b->card_list_fade = b->card_list_fade - 0x10;
     }
-    if (fl_c != 0) {
-        if (b->hud_40E < 0x80) {
-            b->hud_40E = b->hud_40E + 0x10;
+    if (show_info != 0) {
+        if (b->info_fade < 0x80) {
+            b->info_fade = b->info_fade + 0x10;
         }
-    } else if (b->hud_40E != 0) {
-        b->hud_40E = b->hud_40E - 0x10;
+    } else if (b->info_fade != 0) {
+        b->info_fade = b->info_fade - 0x10;
     }
-    if (fl_d != 0) {
-        if (b->hud_40F < 0x80) {
-            b->hud_40F = b->hud_40F + 0x10;
+    if (show_info_detail != 0) {
+        if (b->info_detail_fade < 0x80) {
+            b->info_detail_fade = b->info_detail_fade + 0x10;
         }
-    } else if (b->hud_40F != 0) {
-        b->hud_40F = b->hud_40F - 0x10;
+    } else if (b->info_detail_fade != 0) {
+        b->info_detail_fade = b->info_detail_fade - 0x10;
     }
-    if (fl_e != 0) {
+    if (show_banner != 0) {
         if (b->banner_fade < 0x80) {
             b->banner_fade = b->banner_fade + 0x10;
         }
@@ -1318,7 +1318,7 @@ void battle_update(void)
         b->banner_fade = b->banner_fade - 0x10;
     }
     battle_score_display_update();
-    if (b->hud_407 >= 0x80) {
+    if (b->plate_fade >= 0x80) {
         battle_hp_display_update();
     }
     /* The intro waits for the loads, every living monster's sound group and the models' fade-in. */
@@ -1355,7 +1355,7 @@ void battle_update(void)
         b->timer = 0;
         /* fallthrough */
     case BATTLE_PHASE_ENTER:
-        if (b->hud_407 >= 0x80) {
+        if (b->plate_fade >= 0x80) {
             if (b->timer != 0) {
                 b->timer = b->timer - 1;
                 return;
@@ -1470,7 +1470,7 @@ void battle_update(void)
         b->acting_latch = 0;
         b->phase = BATTLE_PHASE_RESULT_WAIT;
         b->timer = delay + 0x1E;
-        b->fl.hud4 = 0;
+        b->fl.show_plates = 0;
         b->phase_scratch = out;
         return;
     /* 0x80: after the wait, the result popups, the combinations' experience catch-up and the start values of the
@@ -1557,8 +1557,8 @@ void battle_update(void)
     /* 0x82: fade in side 0's experience windows, then count the experience up and apply the level-ups. */
     case BATTLE_PHASE_RESULT_EXP:
             delay = 0;
-            if (b->hud_40A < 0x80) {
-                b->hud_40A = b->hud_40A + 0x10;
+            if (b->result_fade < 0x80) {
+                b->result_fade = b->result_fade + 0x10;
                 return;
             }
             if (battle_marshal_exp_display_step(0) != 0) {
@@ -1592,9 +1592,9 @@ void battle_update(void)
         return;
     /* Every other phase: run the turn once the popups, camera moves and HUD fades it waits for have settled. */
     default:
-        if ((b->phase != BATTLE_PHASE_COMMAND || popups == 0) && (b->phase < BATTLE_PHASE_ATTACK || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
+        if ((b->phase != BATTLE_PHASE_COMMAND || popups == 0) && (b->phase < BATTLE_PHASE_ATTACK || (popups == 0 && anyfx == 0)) && (b->info_fade == 0 || b->info_fade >= 0x80)
             && (ai != 1
-                || (b->hud_hold == 0 && (b->hud_407 == 0 || b->hud_407 >= 0x80) && (b->hud_40C == 0 || b->hud_40C >= 0x80)
+                || (b->hud_hold == 0 && (b->plate_fade == 0 || b->plate_fade >= 0x80) && (b->command_fade == 0 || b->command_fade >= 0x80)
                     && (b->banner_fade == 0 || b->banner_fade >= 0x80)))) {
             battle_turn_step(side, mon);
         }
@@ -1847,7 +1847,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = BATTLE_PHASE_ATTACK_LOAD;
             b->timer = 6;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         }
         /* Turn towards the target while the module loads, then start the effect and roll each target's dodge. */
@@ -1881,7 +1881,7 @@ void battle_turn_step(s32 side, s32 mon)
             if (battle_run_attack_basic(side, mon, b->targets, b->roll_mask) != 0) {
                 b->phase = BATTLE_PHASE_ATTACK_END;
                 b->timer = 6;
-                b->fl.hud4 = 1;
+                b->fl.show_plates = 1;
                 return;
             }
             break;
@@ -2024,7 +2024,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_DAMAGE_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_DAMAGE_LOAD:
             BC_WAIT();
@@ -2055,7 +2055,7 @@ void battle_turn_step(s32 side, s32 mon)
             if (battle_run_special_attack_weaken(side, mon, b->targets, b->roll_mask) != 0) {
                 b->phase = BATTLE_PHASE_SP_DAMAGE_END;
                 b->timer = 0;
-                b->fl.hud4 = 1;
+                b->fl.show_plates = 1;
                 return;
             }
             break;
@@ -2104,7 +2104,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_COMBO_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_COMBO_LOAD:
             BC_WAIT();
@@ -2128,7 +2128,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_special_attack(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_COMBO_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2155,7 +2155,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_HEAL_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_HEAL_LOAD:
             BC_WAIT();
@@ -2171,7 +2171,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_heal_percent(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_HEAL_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2198,7 +2198,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_STATUS_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_STATUS_LOAD:
             BC_WAIT();
@@ -2229,7 +2229,7 @@ void battle_turn_step(s32 side, s32 mon)
             if (battle_run_special_status(side, mon, b->targets, b->roll_mask) != 0) {
                 b->phase = BATTLE_PHASE_SP_STATUS_END;
                 b->timer = 0;
-                b->fl.hud4 = 1;
+                b->fl.show_plates = 1;
                 return;
             }
             break;
@@ -2255,7 +2255,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_REVIVE_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_REVIVE_LOAD:
             BC_WAIT();
@@ -2271,7 +2271,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_revive_plain(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_REVIVE_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2298,7 +2298,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_ATK_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_ATK_LOAD:
             BC_WAIT();
@@ -2314,7 +2314,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_attack(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_ATK_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2341,7 +2341,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_INITIATIVE_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_INITIATIVE_LOAD:
             BC_WAIT();
@@ -2357,7 +2357,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_initiative(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_INITIATIVE_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2384,7 +2384,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_ENERGY_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SP_ENERGY_LOAD:
             BC_WAIT();
@@ -2400,7 +2400,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_energy(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SP_ENERGY_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2621,7 +2621,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_HEAL_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_HEAL_LOAD:
             BC_WAIT();
@@ -2636,7 +2636,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_heal(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_HEAL_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2665,7 +2665,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_REVIVE_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_REVIVE_LOAD:
             BC_WAIT();
@@ -2680,7 +2680,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_revive(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_REVIVE_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2709,7 +2709,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_DAMAGE_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_DAMAGE_LOAD:
             BC_WAIT();
@@ -2724,7 +2724,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_damage(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_DAMAGE_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2753,7 +2753,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_STATUS_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_STATUS_LOAD:
             BC_WAIT();
@@ -2768,7 +2768,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_skill_status(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_STATUS_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2797,7 +2797,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_BUFF_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_BUFF_LOAD:
             BC_WAIT();
@@ -2826,7 +2826,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_buff(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_BUFF_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2855,7 +2855,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_DEBUFF_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_DEBUFF_LOAD:
             BC_WAIT();
@@ -2870,7 +2870,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_run_debuff(side, mon, b->targets) != 0) {
                     b->phase = BATTLE_PHASE_SK_DEBUFF_END;
                     b->timer = 0;
-                    b->fl.hud4 = 1;
+                    b->fl.show_plates = 1;
                     return;
                 }
             }
@@ -2921,7 +2921,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase_mode = mon;
             b->phase = BATTLE_PHASE_SK_COMBO_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
             }
         /* Polymerization whose combination is already known (a trio, or the computer's choice). */
@@ -2938,7 +2938,7 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = BATTLE_PHASE_SK_COMBO_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_SK_COMBO_LOAD:
             BC_WAIT();
@@ -2972,7 +2972,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         case BATTLE_PHASE_SK_COMBO_END:
             if (effect_slot_status(b->fx_slot) == 0) {
-                b->fl.hud4 = 1;
+                b->fl.show_plates = 1;
                 BC_WAIT();
                 battle_queue_advance();
                 b->phase = BATTLE_PHASE_TURN;
@@ -3013,7 +3013,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase_arg = v - 0xA1 + side * 3;
             b->phase = BATTLE_PHASE_SK_SUMMON_LOAD;
             b->timer = 0;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
             }
         case BATTLE_PHASE_SK_SUMMON_LOAD:
@@ -3054,7 +3054,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         case BATTLE_PHASE_SK_SUMMON_END:
             if (effect_slot_status(b->fx_slot) == 0) {
-                b->fl.hud4 = 1;
+                b->fl.show_plates = 1;
                 BC_WAIT();
                 battle_queue_advance();
                 b->phase = BATTLE_PHASE_TURN;
@@ -3073,7 +3073,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->hud_rect[2] = 0x50;
             b->hud_rect[3] = 0x50;
             b->phase = BATTLE_PHASE_INFO;
-            b->fl.hud4 = 0;
+            b->fl.show_plates = 0;
             return;
         case BATTLE_PHASE_INFO:
             handled = 0;
@@ -3095,7 +3095,7 @@ void battle_turn_step(s32 side, s32 mon)
                                 break;
                             case PAD_BUTTON_B:
                                 b->phase = BATTLE_PHASE_COMMAND;
-                                b->fl.hud4 = 1;
+                                b->fl.show_plates = 1;
                                 snd_play(SE_CANCEL);
                                 break;
                             }
@@ -7323,7 +7323,7 @@ void battle_draw_hud(void)
 
     scene = sys_scene_get(-1);
 
-    y1 = 0x18 - ((s32) (g_battle.hud_408 << 7) / 128);
+    y1 = 0x18 - ((s32) (g_battle.top_plate_slide << 7) / 128);
     if (scene == SCENE_TITLE) {
         if (cmenu_draw_ranking_if_any() == 0) {
             battle_draw_image_u8(0, 6, 0, 0x80, 16.0f, 16.0f, 192.0f, 117.0f);
@@ -7358,17 +7358,17 @@ void battle_draw_hud(void)
         if (battle_mask_pop(&mask2, &side2, &mon2) != 0 && b->side[side2].monster[mon2].slot != NULL) {
             block = (TextBlock*) game_arena_base;
             ui_text_block_clear(block);
-            if (b->hud_40C != 0) {
-                battle_menu_row_build(block, side2, mon2, 0, 0, b->hud_40C);
+            if (b->command_fade != 0) {
+                battle_menu_row_build(block, side2, mon2, 0, 0, b->command_fade);
             }
-            if (b->hud_40D != 0) {
-                battle_menu_row_build(block, side2, mon2, 1, 1, b->hud_40D);
+            if (b->card_list_fade != 0) {
+                battle_menu_row_build(block, side2, mon2, 1, 1, b->card_list_fade);
             }
-            if (b->hud_40F != 0) {
-                battle_menu_row_build(block, side2, mon2, 3, 0, b->hud_40F);
-                battle_menu_row_build(block, side2, mon2, 2, 1, (u8) (0x80 - b->hud_40F));
-            } else if (b->hud_40E != 0) {
-                battle_menu_row_build(block, side2, mon2, 2, 1, b->hud_40E);
+            if (b->info_detail_fade != 0) {
+                battle_menu_row_build(block, side2, mon2, 3, 0, b->info_detail_fade);
+                battle_menu_row_build(block, side2, mon2, 2, 1, (u8) (0x80 - b->info_detail_fade));
+            } else if (b->info_fade != 0) {
+                battle_menu_row_build(block, side2, mon2, 2, 1, b->info_fade);
             }
 #ifdef TARGET_PC
             if (battle_menu_shown(b->menu_actor))
@@ -7376,28 +7376,28 @@ void battle_draw_hud(void)
             ui_text_block_draw(block, 0x1D0, 0x80, 0, 1);
         }
         /* The info view, the banner, the HP plates (side 0 at the bottom), the experience windows and the summary. */
-        if (b->hud_40E != 0 || b->hud_40F != 0) {
-            battle_draw_action_hud(b->hud_40E, b->hud_40F);
+        if (b->info_fade != 0 || b->info_detail_fade != 0) {
+            battle_draw_action_hud(b->info_fade, b->info_detail_fade);
         }
         if (b->banner_fade != 0) {
             battle_draw_command_banner(b->banner_fade);
         }
-        if (b->hud_407 != 0) {
-            battle_draw_status_plate(0xE0, 0x178, BATTLE_VIEW_SIDE(0), 0, b->hud_407);
-            battle_draw_status_plate(0x10, 0x178, BATTLE_VIEW_SIDE(0), 1, b->hud_407);
-            battle_draw_status_plate(0x1B0, 0x178, BATTLE_VIEW_SIDE(0), 2, b->hud_407);
-            battle_draw_status_plate(0xE0, y1, BATTLE_VIEW_SIDE(1), 0, b->hud_407);
-            battle_draw_status_plate(0x10, y1, BATTLE_VIEW_SIDE(1), 1, b->hud_407);
-            battle_draw_status_plate(0x1B0, y1, BATTLE_VIEW_SIDE(1), 2, b->hud_407);
+        if (b->plate_fade != 0) {
+            battle_draw_status_plate(0xE0, 0x178, BATTLE_VIEW_SIDE(0), 0, b->plate_fade);
+            battle_draw_status_plate(0x10, 0x178, BATTLE_VIEW_SIDE(0), 1, b->plate_fade);
+            battle_draw_status_plate(0x1B0, 0x178, BATTLE_VIEW_SIDE(0), 2, b->plate_fade);
+            battle_draw_status_plate(0xE0, y1, BATTLE_VIEW_SIDE(1), 0, b->plate_fade);
+            battle_draw_status_plate(0x10, y1, BATTLE_VIEW_SIDE(1), 1, b->plate_fade);
+            battle_draw_status_plate(0x1B0, y1, BATTLE_VIEW_SIDE(1), 2, b->plate_fade);
         }
-        if (b->hud_40A != 0) {
-            battle_draw_marshal_result(0xE0, 0x54, 0, b->hud_40A);
-            battle_draw_mon_result(0xE0, 0x100, 0, 0, b->hud_40A);
-            battle_draw_mon_result(0x10, 0x100, 0, 1, b->hud_40A);
-            battle_draw_mon_result(0x1B0, 0x100, 0, 2, b->hud_40A);
+        if (b->result_fade != 0) {
+            battle_draw_marshal_result(0xE0, 0x54, 0, b->result_fade);
+            battle_draw_mon_result(0xE0, 0x100, 0, 0, b->result_fade);
+            battle_draw_mon_result(0x10, 0x100, 0, 1, b->result_fade);
+            battle_draw_mon_result(0x1B0, 0x100, 0, 2, b->result_fade);
         }
-        if (b->hud_40B != 0) {
-            battle_draw_summary(0xA0, 0x9C, b->hud_40B);
+        if (b->summary_fade != 0) {
+            battle_draw_summary(0xA0, 0x9C, b->summary_fade);
         }
         ui_boxes_draw(-1);
     }
@@ -8445,9 +8445,9 @@ void battle_draw_command_banner(u8 alpha)
     if (!(flags & 0x80)) {
         w = 0x80;
         if (BATTLE_VIEW_SIDE(side)) {
-            w -= b->hud_408;
+            w -= b->top_plate_slide;
         }
-        w = (w * b->hud_407) / 128;
+        w = (w * b->plate_fade) / 128;
     }
     switch (mon) {
     case 1:

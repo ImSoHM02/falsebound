@@ -882,15 +882,15 @@ int game_get_story_clear(void)
     return g_game.story_clear;
 }
 
-int game_set_unk25B(u8 v)
+int game_set_swap_off(u8 v)
 {
-    g_game.unk25B = v;
+    g_game.swap_off = v;
     return 1;
 }
 
-u8 fn_800A6D40(void)
+u8 game_get_swap_off(void)
 {
-    return g_game.unk25B;
+    return g_game.swap_off;
 }
 
 int game_set_sound_a(u8 v)

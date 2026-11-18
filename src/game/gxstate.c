@@ -1071,8 +1071,7 @@ void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio)
 
 /*
  * Draw one prim. The compiler emits the out-of-line copies of the SDK's GXColor4u8,
- * GXEnd, GXTexCoord2f32 and GXPosition3f32 (fn_800A120C, fn_800A1224, fn_800A1228,
- * fn_800A1238) right after it.
+ * GXEnd, GXTexCoord2f32 and GXPosition3f32 right after it.
  */
 void gfx_draw_prim(GfxPrim* prim)
 {

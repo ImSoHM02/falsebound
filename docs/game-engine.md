@@ -1051,7 +1051,7 @@ map. It is the only use of those three clips (6.6).
 
 An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection and map mode 9; at engage frame 90
 `map_engage_step` sets flag `0x400` and `map_update` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
-and `0x3E7` skip the interactive updates. After a battle, `map_engage_step` calls `map_push_units_apart` at engage frame `0x6E` when `mode_type` is 0:
+and `0x3E7` skip the interactive updates. After a battle, `map_engage_step` calls `map_push_units_apart` at engage frame `0x6E` when the options window's SWAP MODE is ON (`GameData.swap_off` 0; OFF makes the two units back off from each other instead):
 the step that pushes the units apart. It still has three development `printf` calls (`0x800064C8`, `0x80006A80`, `0x80006A94`; formats
 `"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
 
@@ -1314,8 +1314,8 @@ is a wait never ends (the computer player waits 1 turn in 12).
   battle was decided by score or no monster is alive (`phase_scratch` not 0, whoever won), `0x8704` + `0x8705` + `0x1041` when side 0 won by
   wiping the enemy out (the pair the map plays for a won mission), `0x8702` + `0x8703` + `0x103A` when side 0 lost that way; then
   0x82 in the same tick.
-- **0x82**: side 0's experience windows (`battle_draw_hud` draws them while `hud_40A` is not 0: the marshal's at (0xE0, 0x54), the
-  monsters' at y 0x100). `hud_40A` fades in by 16 a tick, then every tick moves the displayed experience (the copies in
+- **0x82**: side 0's experience windows (`battle_draw_hud` draws them while `result_fade` is not 0: the marshal's at (0xE0, 0x54), the
+  monsters' at y 0x100). `result_fade` fades in by 16 a tick, then every tick moves the displayed experience (the copies in
   `BattleSide.marshal` and `roster_before`) one counter step towards the new value, and `marshal_grow`/`roster_grow` apply the
   levels it passes: they write the `MarshalRec` and `MonsterRoster` experience and grow their stats (`roster_grow` draws `HSD_Rand`
   three times per level gained), sound `0x9007` per level-up. This is where the battle's experience reaches the save records;
@@ -1374,11 +1374,11 @@ The sub-menus that wait on the pad, all reading only `battle_turn_step`'s `press
 
 - phase 8 (item list, menu row 1; 0xD re-places the camera and falls into 8 the same tick): B (entry 3, always enabled) goes to 5;
 - phases 0x13/0x14 (place the target cursor on own/enemy side) fall into 0x15/0x16 the same tick; 0x15/0x16 (choose a target): B goes to `after_phase`, which is 4 for attack and special (phase 4 re-places the camera and goes to 5 the next tick) and 0xD for an item card (back into the item list, so a second B reaches 5);
-- phase 0x7D (information window, menu row 2, entered from 9): B (entry 6, always enabled) goes to 5 and sets `fl.hud4`; phase 0x7E (its detail page, row 3): B (entry 6) goes to 0x7D. Both read buttons only while no UI box is moving (`ui_box_moving(-1) == 0`).
+- phase 0x7D (information window, menu row 2, entered from 9): B (entry 6, always enabled) goes to 5 and sets `fl.show_plates`; phase 0x7E (its detail page, row 3): B (entry 6) goes to 0x7D. Both read buttons only while no UI box is moving (`ui_box_moving(-1) == 0`).
 
 The command menu's buttons (phase 5, human side): A (0x100) attack, phase 6; Z (0x10) special, 7; X (0x400) cards, 8; L (0x40) 0xA; R (0x20) guard, 0xB; B (0x200) wait, 0xC; Y (0x800) information, 9 (which opens the window, 0x7D). In 0x7D, A goes to the detail page 0x7E, Y switches the side shown and B goes back to 5. Phase 6 sets 0x14 with `next_phase` 0x17 (the attack) and `after_phase` 4; in the target choice A, Y and X pick the target monster 0, 1 and 2 of the chosen side directly (sound 0x900A when that one is not a valid target). The card list's entry (menu group 0, mask 4) is enabled only when `battle_usable_skills` is nonzero, that is when a card with uses left has a valid target: a healing card on a full-HP team leaves X disabled.
 
-So repeated B frames take any sub-menu back to phase 5 by the game's own handlers (at most three: 0x7E, 0x7D, 5 or 0x16, 0xD/8, 5), with no change to the battle state other than the phase, the cursor camera, `fl.hud4` and the cancel sound.
+So repeated B frames take any sub-menu back to phase 5 by the game's own handlers (at most three: 0x7E, 0x7D, 5 or 0x16, 0xD/8, 5), with no change to the battle state other than the phase, the cursor camera, `fl.show_plates` and the cancel sound.
 
 The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both demo sides) works through a priority list, and the first
 rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-8 and only attacks (rule 9; rule 10 when no enemy is alive). All
@@ -1479,13 +1479,13 @@ result (`battle_update` phase 0x80) every living monster gets a result popup of 
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
 
 **Where the HUD puts each side** (`battle_draw_hud`). The HP plates (`battle_draw_status_plate`, 192 by 80, while
-`hud_407` is not 0) are side 0's at the bottom (y 0x178) and side 1's at the top (y `0x18 - hud_408`: pad bits 0x100000/0x200000 slide
-the top row off the screen and back, `hud_408_step`), monster 0 in the middle (x 0xE0), 1 on the left (0x10), 2 on the right (0x1B0),
+`plate_fade` is not 0) are side 0's at the bottom (y 0x178) and side 1's at the top (y `0x18 - top_plate_slide`: pad bits 0x100000/0x200000 slide
+the top row off the screen and back, `top_plate_slide_step`), monster 0 in the middle (x 0xE0), 1 on the left (0x10), 2 on the right (0x1B0),
 the same for both sides. Each plate holds the portrait, the HP numbers and bar and the energy icons (two rows of six); its status
 icons sit in a 28-pixel strip that the plate's `side` places above the plate for side 0 (y - 0x1C) and below it for side 1
 (y + 0x50), and a monster in `acting_latch` gets a highlight. The command banner (`battle_draw_command_banner`: for a basic attack the acting monster's
 passive ability (Battle Art) name, message `0x1AB + id`, not its own name; else the special attack, the card or message 0x43) is centred over the acting monster's plate column (x 0x140, 0x70, 0x210 for monsters 0, 1,
-2) and also placed by side: `y = 0x18 + 80 * w / 128`, mirrored to `0x1C0 - y` for side 0, and for side 1 `w` loses `hud_408` so the
+2) and also placed by side: `y = 0x18 + 80 * w / 128`, mirrored to `0x1C0 - y` for side 0, and for side 1 `w` loses `top_plate_slide` so the
 banner follows the top row's slide. The score is drawn only in the START summary (`battle_draw_summary`, while START is held): side 0
 in the left column, side 1 in the right (`x + side * 0xA0`), each with its marshal's portrait (or the first monster's) and `score_shown`,
 emblem 0x47 between them. The other HUD pieces have fixed places (the command rows at (0x1D0, 0x80), the info view) or follow the 3D
