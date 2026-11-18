@@ -1861,7 +1861,7 @@ gets an end point whose x and z follow the path direction scaled by the distance
 own offset from the path point (`end.y = e.y`), in both the per-frame update and the place pass. b015 and b045 are one family
 (grid start, a 256-mote part, the same draws); b045's start sets three attachment points of the first target, b015's four.
 
-**What each module shows (PC render).** A one-line look of each of the 233 modules, rendered with the battle demo:
+**What each module shows (native render).** A one-line look of each of the 233 modules, rendered with the battle demo:
 each module was started on its own in a running battle (seeds 3 and 5; 5 and 7 for the ones whose battle ended while they ran) with
 the default masks (mask c = the first monster of side 0 as the attacker, mask b = the first monster of side 1 as the target, start argument 0), and shot 12, 30,
 60, 90, 120 and 160 frames after its start. Such a start comes from whichever monsters stand in the demo's battle, not from the
@@ -1891,7 +1891,7 @@ missing draws, and neither shows in a real battle (b000 and b011 rows below). Wh
 * z168's three panes fill one after another: the first Harpie Lady shows by frame 12, the second from about frame 18 to 21 and the
   third from about 25 to 27, and the white flash follows at frame 29.
 
-| Module | Used by | Look (PC render, battle demo) |
+| Module | Used by | Look (native render, battle demo) |
 |---|---|---|
 | b000 | Blue-Eyes White Dragon (Azrael) (0), basic attack | white-blue spark gathers at the attacker, a blue beam into a white-blue burst on the target, glassy blue shells round it (eight model shells that sample the screen copy), then crackling lightning and a fading smoke cloud |
 | b001 | Seiyaryu (1), basic attack | nothing for about 3 s, then an orange fire burst on the target |
@@ -2539,7 +2539,7 @@ Slifer, Ra, 48-50 for the enemy's). Each cut-scene loads module `b177`, `b178` o
 bank `0xB2`-`0xB4` into group 2 or 5), loads the appearance model (card `0x372`-`0x374` = monster `0xB1`-`0xB3`; Ra's also `0x379` =
 `0xB7`, the golden sphere) into model slot 0x10 (and 0x11 or 0x13), starts the module with `effect slot=0 kind=0 id=177..179`
 (argument 1 for the player, 4 for the enemy; masks b = 0x10 or 0x12, c = 0, Ra 0x11 or 0x13) and plays the module's cue slot
-(`0xB1`-`0xB3`) through `evt_run_cues` while it runs. In the PC gallery (outside their cut-scene) b177 flashes white and then shows
+(`0xB1`-`0xB3`) through `evt_run_cues` while it runs. In the native-build gallery (outside their cut-scene) b177 flashes white and then shows
 light rays and floating orbs (ends after 330 ticks), b178 rolls pale pink smoke over the arena, b179 blacks the screen, then grey smoke
 and a swirling zoom blur (both run past 400 ticks).
 
@@ -3101,7 +3101,7 @@ count falling as the type rises (where the town names rise from VILLAGE to CAPIT
 3 FORT, 4 CAPITAL, 5 TOWN, 6 VILLAGE and TERMINAL for 7, 8 or 9. (`map_build_bases` also indexes
 `map_stage_nodes[stage]` without a bound, so a stage above 24 would read past the 25-stage table.)
 
-**The base pictures confirm it** (source level PC render). `Texture/BASE.MRG` (image group 6, the
+**The base pictures confirm it** (native render of the source). `Texture/BASE.MRG` (image group 6, the
 `asset_archive_names` entry 6) holds 18 images of 128 x 96: 0-9 the base pictures by node type, 10-17 the facility pictures (portraits
 and scenes). Each base picture is a render of the base model, and it agrees with the base names and descriptions of the bases that have
 that type and with the type's arena:
@@ -3696,22 +3696,22 @@ frame loop in `main` calls three empty functions (`dbg_nop1`-`dbg_nop3`, `0x8009
 
 What a speedrunner can use or must avoid, ranked by likely value. Each entry's function and line, how to
 trigger it, what it saves and how it was checked are in [speedrun-notes.md](speedrun-notes.md); the status says where it was seen:
-theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
+theory (read in the code or the scripts), native build (the decompiled code compiled for a computer and run there), console (Dolphin).
 
-1. **The outcome RNG is frame-deterministic** (console, PC). `HSD_Rand` starts at 1, is 1,378 steps on at the first frame (`0xC8A65D63`: start-up draws plus retrace steps, 1.4), and from then on
+1. **The outcome RNG is frame-deterministic** (console, native build). `HSD_Rand` starts at 1, is 1,378 steps on at the first frame (`0xC8A65D63`: start-up draws plus retrace steps, 1.4), and from then on
    it steps twice a frame (once per retrace) plus once per draw; no frame took more than 2 retraces in the logged console runs
    (boot, title, demo battle, a map load). The map draws nothing while idle; hovering a base that has a cannon draws 3 values a
    frame (`map_draw_range_ring`). So waiting, pausing or hovering before an action re-rolls it, and identical inputs replay
    identically. State at `0x802849B8`; predictor `tools/rng_predict.py`. The same pad per frame gives a build of the decompiled code and Dolphin the same
    states on every frame outside the console's longer disc waits (the movie's start, the hub's script, a battle's start;
    speedrun-notes.md 6.1).
-2. **The button code** (3.5): 573 gold per code, 13 frames each, no limit (PC).
-3. **A lost mission keeps its earnings** (PC): `map_update` saves the map's gold on a loss as on a win, cards, experience and gifts are
+2. **The button code** (3.5): 573 gold per code, 13 frames each, no limit (native build).
+3. **A lost mission keeps its earnings** (native build): `map_update` saves the map's gold on a loss as on a win, cards, experience and gifts are
    already in `GameData`, and the retry pays every base's capture prize again (`player_node_mask` is rebuilt): a gold and card farm.
-4. **No game time passes outside map play** (PC): battles, script scenes, popups and the pause screen stop the clock (1.4).
+4. **No game time passes outside map play** (native build): battles, script scenes, popups and the pause screen stop the clock (1.4).
 5. **Fleeing** (3.6): certain at a chance of 100 (3 energy with equal armies); the battle is lost, the unit pushed back for 150
-   frames (PC).
-6. **Stats are rolled on frames the player chooses** (PC draw counts): the start team at NEW GAME's hero choice, the enemy army at
+   frames (native build).
+6. **Stats are rolled on frames the player chooses** (native-build draw counts): the start team at NEW GAME's hero choice, the enemy army at
    the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows. Measured
    over 900 frames (phase 2): the start and enemy rolls move a team's HP + ATK + DEF by only about 1 percent, while a battle's
    critical (double damage) can be had by waiting at a command menu (speedrun-notes.md 6.2, 6.3).
@@ -3720,7 +3720,7 @@ theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
 8. **Traders are rolled at map entry** with `(chance + 1) / 101` (7.1); reset and reload to re-roll (theory).
 9. **A walking unit stops at any base it touches** (`enter_node`): free captures on the way, or a detour hazard (theory).
 10. **Defeated units return** at their headquarters after 9,000 map frames at half HP, and HEALING heals a monster at 0 HP (theory).
-11. **Units touch through walls**: contact uses the radii, walls only the centres (PC, with a scratch script on Y21's map).
+11. **Units touch through walls**: contact uses the radii, walls only the centres (native build, with a scratch script on Y21's map).
 12. **Arena 0x63 freezes the game**: a battle point inside a wall cell (both units walking) gives `arena_def_get` NULL; the console
     stops at the battle's start (console, through the title demo); the retail scripts never let an enemy walk on the walled maps.
 13. **Reward gold falls with the army's rating** (3.3): fewer or weaker teams at the end pay more (theory).
@@ -4390,7 +4390,7 @@ These are things the code and the disc do not tell us yet.
 13. (Answered.) Every one of the 233 modules has C now (230 link byte-identical; z069, z121 and z175 stay unlinked with 3
    of their 3,997 functions open, 3.7 and `hard-functions.md`). What each of them looks like on screen is now
    described (3.7 "What each module shows": all 233, rendered with the battle demo, the four split-screen openings with
-   their own monsters). Still open: those looks are from the PC render with the demo's monsters, not the console with each module's
+   their own monsters). Still open: those looks are from the native render with the demo's monsters, not the console with each module's
    own monster; only the modules of question 11 were compared with the console, and the odd pictures listed there (b000's black
    ground, b136's black smoke, b161's black lines, the nearly empty b056/b090/b094) are not checked against it.
 
