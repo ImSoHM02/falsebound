@@ -1,7 +1,7 @@
 /* Effect module z181 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /* z181's constants of the Slifer bodies (z163's are the defaults) */
 #define SLF_DISC_R 240.0f

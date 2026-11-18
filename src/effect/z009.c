@@ -1,7 +1,7 @@
 /* Effect module z009 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxfs9.h>
+#include <effect/lib/fxflame_swordsman.h>
 
 #include "effect/lib/pool_prefix.inc"
 

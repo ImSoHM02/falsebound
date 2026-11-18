@@ -1,5 +1,5 @@
 /* Copied from fx_rings2x2b_place_n1 (z267: the group origins are the two line ends of the work area). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * Two groups of 2 concentric circles of 17 points (see fx_rings2x2b_place) at z267's two line ends: the first group at

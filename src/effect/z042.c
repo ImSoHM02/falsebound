@@ -1,7 +1,7 @@
 /* Effect module z042 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /*
  * Effect module z042 (the special attack of Aqua Madoor, Kairyu-Shin and Octoberser): the camera is moved to a fixed

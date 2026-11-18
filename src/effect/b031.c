@@ -1,7 +1,7 @@
 /* Effect module b031 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxpb31.h>
+#include <effect/lib/fxpoint_stream.h>
 
 #include "effect/lib/pool_prefix.inc"
 

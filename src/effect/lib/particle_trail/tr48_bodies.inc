@@ -1,4 +1,4 @@
-/* The step, place and draw bodies of the 48-particle trail (include/effect/lib/fxtr48.h); every name is #defined to the
+/* The step, place and draw bodies of the 48-particle trail (include/effect/lib/fxparticle_trail.h); every name is #defined to the
  * module's own symbol before the include. */
 static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
 {

@@ -1,4 +1,4 @@
-#include <effect/lib/fxscr9.h>
+#include <effect/lib/fxscreen_ribbon.h>
 
 /*
  * Start state of b009's screen-ribbon effect: loads five textures (the result is 5 when one is missing, else 0),

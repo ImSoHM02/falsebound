@@ -1,8 +1,8 @@
 /* Effect module b105 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb7.h>
-#include <effect/lib/fxb105.h>
+#include <effect/lib/fxbeam_rings.h>
+#include <effect/lib/fxwire_ball.h>
 
 #include "effect/lib/pool_prefix.inc"
 #include "effect/lib/wire_ball/fx_b105_dead.inc"

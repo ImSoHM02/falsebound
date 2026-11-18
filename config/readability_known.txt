@@ -50,7 +50,7 @@ src/game/asset_path.c:allocator:the game's texture-map slot allocator
 include/game/asset_path.h:allocator:the game's texture-map slot allocator
 include/game/sys_init.h:allocator:the game's memory allocator wrappers
 include/game/battle_types.h:register:f29 is a struct member name
-include/effect/lib/fxscr23.h:register:r1/r2/r3 are the effect's ring radii
+include/effect/lib/fxscreen_mesh_sparks.h:register:r1/r2/r3 are the effect's ring radii
 include/effect/lib/fxpath2.h:register:r3 is the effect's ring radius member
 src/effect/lib/beam_rings/fx_b7_disc_place.inc:register:r1/r2 are the disc's radius members
 src/effect/lib/path2/fx_path2_place_a.inc:register:r0/r1/r2 are the ellipsoid's radius members

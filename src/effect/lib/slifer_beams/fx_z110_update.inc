@@ -1,5 +1,5 @@
 /*
- * One frame of z110 (fn_27_1024): fx_slf_update (fxslf.h) with one beam per target, from the source straight to the
+ * One frame of z110 (fn_27_1024): fx_slf_update (fxslifer.h) with one beam per target, from the source straight to the
  * target point (its direction and length kept in the scratch, its matrix (the effect transform aimed along the beam,
  * written out as in fx_beam_aim and fx_beam_mtx) in the work area), then the fourteen place and draw calls, the light
  * and the progress of every set (the streams wrap at 0x4000, the strands at lag * 32 + 0x4000).

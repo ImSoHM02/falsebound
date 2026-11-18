@@ -1,7 +1,7 @@
 /* Effect module b177 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb177.h>
+#include <effect/lib/fxobelisk_summon.h>
 
 #include "effect/lib/pool_head_a.inc"
 

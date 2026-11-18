@@ -1,7 +1,7 @@
 /* Effect module z267 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 #include "effect/lib/pool_prefix.inc"
 

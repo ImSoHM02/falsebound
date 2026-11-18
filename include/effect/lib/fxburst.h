@@ -7,7 +7,7 @@
  * side. Part P (FxBurstP, at +0x30C of the controller) flies 192 glow motes from up to four start points to the
  * target in as many lines. Part Q (FxBurstQ, at +0x21C4) is the b004 family's part B again at other sizes (expanding
  * rings, 192 spark pairs and a group of 32 progress counters that nothing draws). Part R is the 256 + 256 mote
- * cloud of fxdual256.h (at +0x29BC). Each part keeps a stage counter (0xFFFF starts the fade-out, 0x10000 means
+ * cloud of fxtwin_clouds.h (at +0x29BC). Each part keeps a stage counter (0xFFFF starts the fade-out, 0x10000 means
  * over), a frame counter and a light that fades in and out.
  */
 #ifndef EFFECT_LIB_FXBURST_H

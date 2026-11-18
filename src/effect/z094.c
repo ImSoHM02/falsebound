@@ -2,8 +2,8 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
-#include <effect/lib/fxslf.h>
-#include <effect/lib/fxvk.h>
+#include <effect/lib/fxslifer.h>
+#include <effect/lib/fxvolley_kuriboh.h>
 
 #include "effect/lib/pool_prefix.inc"
 

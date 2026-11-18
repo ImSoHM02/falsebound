@@ -1,5 +1,5 @@
 /*
- * One frame of part A of the b007 family (fxb7.h): places and draws the beams, their burst rings and bands, then
+ * One frame of part A of the b007 family (fxbeam_rings.h): places and draws the beams, their burst rings and bands, then
  * advances every flying beam (when its progress passes 0 the band starts at the source; when it passes 0x4000 the beam
  * has arrived: the controller is told the effect is running, the beam's start and band origin are reset to the
  * source), the burst rings of the beams that arrived (a ring point that passes 0x4000 starts again at the beam's

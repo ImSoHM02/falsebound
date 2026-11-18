@@ -1,5 +1,5 @@
 /* Copied from fx_helix64b_place_r1 (z267: 32 points around the source end a). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * The helix of z267 at the source end a: 32 points (see fx_helix64b_place), live from progress 0. The alpha and the

@@ -1,5 +1,5 @@
 /* Copied from fx_model8_draw_r4 (z267: twelve shells, sorted by the ribbon key). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * The twelve model shells of z267 (see fx_model8_draw_r4): one pass over the outer grid with the quads' texture window

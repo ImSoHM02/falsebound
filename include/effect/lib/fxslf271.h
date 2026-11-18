@@ -3,7 +3,7 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * Declarations for effect z271 (the skill cards Raimei and Raigeki): the Slifer skeleton (fxslf.h) without the screen
+ * Declarations for effect z271 (the skill cards Raimei and Raigeki): the Slifer skeleton (fxslifer.h) without the screen
  * halo draw and with other sets: O = 32 orbiting streams of 7 points, S = 32 (stepped by the update, drawn by nothing),
  * the ring block (no rings drawn), D = 12 discs (disc 0 at the target point itself), I = 64 strands of 11 points. Both
  * beams of a target run from the target point up by 150 down to the point. The work area is laid out by the module
@@ -13,7 +13,7 @@
 #define EFFECT_LIB_FXSLF271_H
 
 #include <dolphin/types.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /* The update's scratch area on the stack (0x5990 bytes: the frame's scratch; the strands views reach 0x5514). */
 #define FX_SLF271_SCRATCH 0x5990
@@ -94,7 +94,7 @@ typedef struct FxSlf271DiscsScratch {
 
 /*
  * The main part of z271 (+0x30C of the controller, 0x99C bytes; the fx_init_tex23_p1 state follows it, of which the
- * effect function only sets the target mask). FxSlfWork's fields at other offsets; the names follow fxslf.h.
+ * effect function only sets the target mask). FxSlfWork's fields at other offsets; the names follow fxslifer.h.
  */
 typedef struct FxSlf271Work {
     /* 0x000 */ GameTexBuf* tex[4];

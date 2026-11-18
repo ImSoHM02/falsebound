@@ -1,5 +1,5 @@
 /* Same code as fx_scr9_place, with other field offsets and constants. */
-#include <effect/lib/fxscr9.h>
+#include <effect/lib/fxscreen_ribbon.h>
 
 /*
  * Places the screen ribbon of b009's effect: 3 columns x 33 rows of points in 640 x 480 screen units (x = -320, 0, 320;

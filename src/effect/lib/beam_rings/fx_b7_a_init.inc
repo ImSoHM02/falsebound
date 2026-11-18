@@ -1,5 +1,5 @@
 /*
- * Start state of part A of the b007 family (fxb7.h): loads the four textures (the result is 5 when one is missing),
+ * Start state of part A of the b007 family (fxbeam_rings.h): loads the four textures (the result is 5 when one is missing),
  * takes the controller's source point and direction, clears the ten beams (disc radii 2 and 6), sets the disc colours,
  * gives every point of the burst rings its start progress (-j * 0x4000 / 24: the points follow each other), sets the
  * three rings (rates 4, 3 and 2 times the beam rate), the band and the point light.

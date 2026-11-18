@@ -4,7 +4,7 @@
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
 #endif
-#include <effect/lib/fxb7.h>
+#include <effect/lib/fxbeam_rings.h>
 
 #include "effect/lib/pool_prefix.inc"
 

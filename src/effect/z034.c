@@ -1,8 +1,8 @@
 /* Effect module z034 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
-#include <effect/lib/fxkuri.h>
+#include <effect/lib/fxslifer.h>
+#include <effect/lib/fxkuriboh.h>
 
 #include "effect/lib/pool_prefix.inc"
 

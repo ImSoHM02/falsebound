@@ -1,7 +1,7 @@
 /* Effect module b178 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb178.h>
+#include <effect/lib/fxslifer_summon.h>
 
 #include "effect/lib/pool_prefix.inc"
 

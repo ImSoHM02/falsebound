@@ -25,7 +25,7 @@
 #define fx_tr48_rings_draw fx_tr48_rings_draw_b119
 #define fx_tr48_sparks_place fx_tr48_sparks_place_b119
 #define fx_tr48_sparks_draw fx_tr48_sparks_draw_b119
-#include <effect/lib/fxtr48.h>
+#include <effect/lib/fxparticle_trail.h>
 
 #include "effect/lib/pool_prefix.inc"
 #include "effect/lib/particle_trail/fx_tr48_init_dead.inc"

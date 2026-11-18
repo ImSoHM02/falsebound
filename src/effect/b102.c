@@ -2,7 +2,7 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
-#include <effect/lib/fxvgrid.h>
+#include <effect/lib/fxvolley_grid.h>
 
 #include "effect/lib/pool_prefix.inc"
 

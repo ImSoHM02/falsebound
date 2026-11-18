@@ -1,4 +1,4 @@
-#include <effect/lib/fxscr9.h>
+#include <effect/lib/fxscreen_ribbon.h>
 
 /*
  * Draws the screen ribbon placed by fx_scr9_place: two columns of 32 quads, each cell once with the ribbon's first

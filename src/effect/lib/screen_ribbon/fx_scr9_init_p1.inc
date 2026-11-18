@@ -1,4 +1,4 @@
-#include <effect/lib/fxscr9.h>
+#include <effect/lib/fxscreen_ribbon.h>
 
 /*
  * Start state of b079's screen-ribbon effect (fx_scr9_init with other start values: the shell radii 30 and 20, the

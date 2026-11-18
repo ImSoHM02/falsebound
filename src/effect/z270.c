@@ -28,7 +28,7 @@
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
 
 /*
- * The effect function of z270 (a motes burst played once for every target of the second mask, see fxmz.h): the
+ * The effect function of z270 (a motes burst played once for every target of the second mask, see fxmotes_burst_multi.h): the
  * controller (FxOrb64Ctl), the burst's work area (+0x30C) and the flare part behind it (+0xD00), which is
  * initialised and then only gets the target mask (its draw is not in the module). The start collects the targets,
  * runs the flare init and the burst init. Each frame it takes the first target's attachment point, the attachment

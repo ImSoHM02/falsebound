@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The healing aura of z273 (src/effect/lib/support_aura/fx_heal_*; healing and revival monsters and cards, handbook 4.4), a
- * sibling of the support aura (fxsup.h, same controller FxSupCtl and entry function): drawn round every target of the
+ * sibling of the support aura (fxsupport_aura.h, same controller FxSupCtl and entry function): drawn round every target of the
  * second mask in turn, scaled by the target's model size / 20: a flat disc of 4 bands of 32 quads, a textured wall of 2
  * x 16 quads that rises out of a ring of 17 points, 48 sparkles that rise round the target and 32 streaks that climb in
  * pairs of points. The start argument (fx_arg) picks the colour of the disc and the wall and the sparkle's cell in the
@@ -16,7 +16,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <effect/lib/fxsup.h>
+#include <effect/lib/fxsupport_aura.h>
 
 typedef struct FxHealWork {
     /* 0x000 */ GameTexBuf* tex[4];   /* (unused), wall, sparkle and streak atlas, (unused) */

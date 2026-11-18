@@ -1,4 +1,4 @@
-#include <effect/lib/fxscr9.h>
+#include <effect/lib/fxscreen_ribbon.h>
 #include <effect/lib/fxmb2.h>
 
 /*

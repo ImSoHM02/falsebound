@@ -1,5 +1,5 @@
 /* Copied from fx_motes128d_place_r1 (z267: 64 sparks, positions kept relative to their origin). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * Places z267's 64 sparks: like fx_motes128d_place, but a spark that restarts takes the target end b as its origin and

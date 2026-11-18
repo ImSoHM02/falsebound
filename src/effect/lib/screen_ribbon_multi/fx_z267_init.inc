@@ -1,5 +1,5 @@
 /* Start state of z267 (after fx_scr9_init_p1, with the rings, the helix and twelve model shells). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * Start state of z267's effect: loads five textures (the result is 5 when one is missing, else 0), sets the sizes,

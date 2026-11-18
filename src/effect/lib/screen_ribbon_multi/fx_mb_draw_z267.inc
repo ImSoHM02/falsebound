@@ -1,5 +1,5 @@
 /* Copied from fx_mb_draw_r1 (z267: its work area, sorted by the ribbon key). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * The shell of z267 (see fx_mb_draw_r1): 16 rings of 32 segments around the source point of the frame (src),

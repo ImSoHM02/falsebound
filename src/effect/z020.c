@@ -1,7 +1,7 @@
 /* Effect module z020 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /*
  * Effect module z020 (the special attack of Dark Magician, model 0x22, also used by Magician of Black Chaos and Dark

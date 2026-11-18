@@ -1,5 +1,5 @@
 /*
- * The effect function of the b007 family (fxb7.h), shared by b007, b010 and b011: part A (+0x30C) sends beams from the
+ * The effect function of the b007 family (fxbeam_rings.h), shared by b007, b010 and b011: part A (+0x30C) sends beams from the
  * source (lifted by 4) to the target, part B (after it) answers each hit with sprites, rings and strips at the target,
  * part C (the particle swarm, after part B) circles round attachment points of the first target from frame B7U_CRUN
  * and stops from frame B7U_CSTOP. The start runs the three inits (their results are ignored) and sets the target

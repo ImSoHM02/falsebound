@@ -1,8 +1,8 @@
 /* Effect module b137 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb7.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxbeam_rings.h>
+#include <effect/lib/fxslifer.h>
 #include <effect/lib/fxwb137.h>
 
 #include "effect/lib/pool_prefix.inc"

@@ -1,5 +1,5 @@
 /* Copied from fx_sparks128_draw (z267: 64 sparks, projected through the matrix of the current target). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * Draws z267's 64 glow sprites for the target w->cur while their progress is inside (0, 0x4000): like

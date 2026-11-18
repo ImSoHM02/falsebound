@@ -2,7 +2,7 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxorb64.h>
-#include <effect/lib/fxz298.h>
+#include <effect/lib/fxpolymerization.h>
 
 #include "effect/lib/pool_prefix.inc"
 

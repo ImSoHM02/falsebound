@@ -16,7 +16,7 @@
 #include <effect/lib/fxlib.h>
 
 /* The trail's bodies (src/effect/lib/particle_trail). */
-#include <effect/lib/fxtr48.h>
+#include <effect/lib/fxparticle_trail.h>
 
 #include "effect/lib/pool_prefix.inc"
 #include "effect/lib/particle_trail/fx_tr48_init_dead.inc"

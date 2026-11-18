@@ -1,5 +1,5 @@
 /*
- * Start state of part B of the b007 family (fxb7.h): loads the three textures (the result is 5 when one is missing),
+ * Start state of part B of the b007 family (fxbeam_rings.h): loads the three textures (the result is 5 when one is missing),
  * resets the controller's scale, and gives the five groups their start progress: the sprite clusters
  * -i * 0x6000 / 10, the five rings of a group -m * 0x1800, the strip pairs -i * 0x4000 / 5. Then the rates, sizes and
  * colours of the three kinds and the point light.

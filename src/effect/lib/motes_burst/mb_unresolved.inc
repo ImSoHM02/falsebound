@@ -6,7 +6,7 @@
 #include "effect/lib/flare/fx_flare_step.inc"
 
 /*
- * The effect function of the motes burst modules (b096, b151; a motes burst with ten flares, see fxmb.h and fxflare.h):
+ * The effect function of the motes burst modules (b096, b151; a motes burst with ten flares, see fxmotes_burst.h and fxflare.h):
  * the controller with the two end points, the burst work area at +0x30C (FxMbWork), the flare work area behind it
  * (+0x27AC) and the third part (+0x2860). The start runs the three inits and always reports success (an original quirk:
  * a missing texture is ignored). Each frame it updates the end points, takes the first target's second and third

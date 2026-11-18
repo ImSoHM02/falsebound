@@ -1,7 +1,7 @@
 /* Effect module b125 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxch125.h>
+#include <effect/lib/fxchain_burst.h>
 
 #include "effect/lib/pool_prefix.inc"
 

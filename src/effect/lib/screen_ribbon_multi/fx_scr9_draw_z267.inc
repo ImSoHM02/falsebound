@@ -1,5 +1,5 @@
 /* Copied from fx_scr9_draw: z267's work and scratch, the two layers swapped, both quads drawn. */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * Draws z267's screen ribbon placed by fx_scr9_place_r2: two columns of 32 quads, each cell twice, the first layer

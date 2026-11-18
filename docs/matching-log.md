@@ -964,14 +964,14 @@ the exact bases. Details: `effect-lib.md` "Lane V1".
 ### Lane P2 (2026-10-26): the path family linked
 
 `fx_path2_draw_bc`, `fx_path3_draw_bc` and `fx_pb31_draw_bc` exact, so b031, z037, z048, z071 and z047 link (z037 and b031 after
-their start prototypes left `fxlib.h` / `fxpb31.h`). Levers: ring B's angle first in the test body (IV creation order), `s16 cw`
+their start prototypes left `fxlib.h` / `fxpoint_stream.h`). Levers: ring B's angle first in the test body (IV creation order), `s16 cw`
 (frontend substitution into one CSE temp), the `rem` divisor read from the field again (its divisor temp becomes `tw`'s register),
 pb31's `k` declared first. The same atlas levers made `fx_fs9_a_draw`, `fx_fs9_c_draw` and `fx_s80b_draw` exact and took the spray
 and burst draws to about 99.5%. Details: `effect-lib.md` "Link lane P2".
 
 ### Lane T1 (2026-10-26): the twin trail modules b084 and b119 linked
 
-b084 and b119 share one body set (`src/effect/lib/particle_trail/`, types in `include/effect/lib/fxtr48.h`, names `#define`d to each module's own symbols); both are exact and linked (132 of 233). `.rodata` came first: pool prefix, a stand-in for a stripped start (16, 12, 8, 3, 24, 128, 64), bodies, entry points with the three unused template locals, the module start after `_unresolved` (start exact by layout alone). Body levers: `s32` angle seeds (stop loop code motion of `seed + 0x4000`), `FxPrim1` as the dead point prim and projection slot, `u8` colour locals with the angle first, `a + b - 1` without parentheses, a dead uv variable reused for the spark size, `fx_tr48_set_joints` (eight joints, like `fx_set_target_joints4`), the `ret = 5; if (...) ret = 0;` tail, `state[i]++`, `+=` accumulation, one count variable for the step's three counts. Details: `effect-lib.md` "Lane T1".
+b084 and b119 share one body set (`src/effect/lib/particle_trail/`, types in `include/effect/lib/fxparticle_trail.h`, names `#define`d to each module's own symbols); both are exact and linked (132 of 233). `.rodata` came first: pool prefix, a stand-in for a stripped start (16, 12, 8, 3, 24, 128, 64), bodies, entry points with the three unused template locals, the module start after `_unresolved` (start exact by layout alone). Body levers: `s32` angle seeds (stop loop code motion of `seed + 0x4000`), `FxPrim1` as the dead point prim and projection slot, `u8` colour locals with the angle first, `a + b - 1` without parentheses, a dead uv variable reused for the spark size, `fx_tr48_set_joints` (eight joints, like `fx_set_target_joints4`), the `ret = 5; if (...) ret = 0;` tail, `state[i]++`, `+=` accumulation, one count variable for the step's three counts. Details: `effect-lib.md` "Lane T1".
 
 ### Lane M2 (2026-10-26): the mb trio (b035, b096, b151), not linked
 
@@ -1203,7 +1203,7 @@ try (about 5 minutes each), as the batch said (one renumber edit, or layout only
   1/128, as b078/b106). All real library bodies, no stand-in. That alone made `fx_kuri_chain_place`,
   `fx_kuri_pairs_place` and `fx_grid4x96_draw_r2` exact (the three `no register words` rows).
 - **z034** (Kuriboh): `fx_kuri_step` through `fx_vk_step`'s shape: an `FxWaveCtl* ctl` parameter (prototype in
-  `fxkuri.h`; `_unresolved` passes `arg`) and `fx_beam_mtx(ctl)` for the per-target matrix (the matrix code written out
+  `fxkuriboh.h`; `_unresolved` passes `arg`) and `fx_beam_mtx(ctl)` for the per-target matrix (the matrix code written out
   put `rot` at the wrong stack slot: an inlined helper's locals go after block-scope ones) (~15 min); `_unresolved`
   through `Vec pt[3]` (the 12 bytes the frame needs; b116/b142 precedent) (~5 min); `fx_kuri_init` through
   `fx_chain8_init`'s split-web levers word for word (ring base through `u`, colour ramp through `v`, 32-ring loop on
@@ -1280,7 +1280,7 @@ try (about 5 minutes each), as the batch said (one renumber edit, or layout only
   cannot hoist the load. `hw += f` does not do it (the frontend propagates the constant into the first web and renames the
   second). What does: `x = hw; y = hh;` after the clamp, the screen corners' positive values from `x`/`y` (negatives stay
   `-hw`/`-hh`, hoisted), then `y += f; x += f;`. In the four-ring halo the remaining words are pool offsets only.
-- **z034 link:** `fx_kuri_init`'s prototype moved from `fxkuri.h` into z034.c after the `.init` pragma (a static function stays
+- **z034 link:** `fx_kuri_init`'s prototype moved from `fxkuriboh.h` into z034.c after the `.init` pragma (a static function stays
   in the section current at its first declaration; the link failed with it in the header).
 - **b179 `fn_162_1E90`, ~10 min.** The batch's one-change verdict ("`ang` must be a temp numbered above the outer counter's
   split web") met by `ang = w->grow;` read first and converted for both radii: the angle web becomes a split temp, and split
@@ -1861,7 +1861,7 @@ Process notes taken out of source comments by the readability pass (RD1); the fa
 - fx_fn_update2 (src/effect/lib/funnel/fx_fn_update2.inc): the one-pass loop around the stage >= 2 block: the original loads 0x4000, 0xFFFF and 0 above the stage test, as a loop preheader does (RD11).
 - fx_funnel_helix2 (funnel), fx_b017_helix_place (b017.c), fx_z298_ball_place (z298): the radius is assigned inside the point loop and the compiler's loop code motion hoists it, which gives the original's entry-block schedule; in fx_z298_ball_place the `[1]` arrays are indexed by the shell counter j because the original's `stbx` alpha store keeps j in a register (RD11).
 - fx_wave_ring_z061 (src/effect/lib/wave/fx_wave_ring_z061.inc): the target index is read at the top of the ring body because the original hoists that load into the loop preheader (RD11).
-- fx_find_free_b177_tile (include/effect/lib/fxb177.h): the inlined s16 index is tested with `extsh` (RD11).
+- fx_find_free_b177_tile (include/effect/lib/fxobelisk_summon.h): the inlined s16 index is tested with `extsh` (RD11).
 - done_n of the wave headers (fxwave.h, fxwb137.h, fxwz061.h) and PopupEntry.model_slot (battle_types.h): typed from the access width (`sth` in the init and the update; a plain `lbz`) (RD11).
 - GameState flags at 0xC5 (game.h), the gfx_draw_prim header word (gxstate.h), Model 0x210 (model.h), the scene_def u16 view: evidence is the access instructions (`extrwi`/`rlwimi` per flag, one `rlwimi`/`stb` per member, `lbz`/`stb` inside a byte and `lhz`/`sth` for the straddling field, one `lhz` across both fog bytes) (RD11).
 - Effect module _prolog/_epilog and scene.c's dbg_nop hooks: each a bare `blr` in the retail build (RD11).

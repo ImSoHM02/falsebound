@@ -1,5 +1,5 @@
 /* One frame of z267 (after fx_scr9_step, with one spark pass per target). */
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 /*
  * One frame of z267's effect: follows the source until the effect closes, aims the controller's transform along the
