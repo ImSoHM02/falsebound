@@ -4286,7 +4286,7 @@ s32 battle_mon_load_sounds(s32 side, s32 mon, int force)
     }
     id = as->id;
     if (snd_set_group_bank(side, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
-        snd_load_cues(0, MON_ART(id), force);
+        snd_load_cues(SND_KIND_MONSTER, MON_ART(id), force);
     }
     return 1;
 }
@@ -4311,7 +4311,7 @@ s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
     if (snd_group_loaded(side) == 0) {
         return 0;
     }
-    cue = snd_get_cues(0, MON_ART(am->slot->id));
+    cue = snd_get_cues(SND_KIND_MONSTER, MON_ART(am->slot->id));
     if (cue == NULL) {
         return 0;
     }
@@ -4349,10 +4349,10 @@ s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
     s32 i;
 
     anim = effect_slot_age(b->fx_slot);
-    if (snd_group_loaded(0) == 0) {
+    if (snd_group_loaded(SND_GROUP_COMMON) == 0) {
         return 0;
     }
-    cue = snd_get_cues(1, st->skill[skill].id);
+    cue = snd_get_cues(SND_KIND_ITEM, st->skill[skill].id);
     if (cue == NULL) {
         return 0;
     }
@@ -4361,7 +4361,7 @@ s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
             break;
         }
         if (cue->anim == anim) {
-            snd_play_in_group(0, cue->sound);
+            snd_play_in_group(SND_GROUP_COMMON, cue->sound);
         }
     }
     return 1;

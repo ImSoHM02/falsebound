@@ -382,7 +382,7 @@ u8* evt_cmd_load(u8* pc, int* wait)
         kind -= 7;
         effect_module_load(kind, sub, 0, 0);
         if (kind == 0 && snd_set_group_bank(group, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
-            snd_load_cues(0, sub, 0);
+            snd_load_cues(SND_KIND_MONSTER, sub, 0);
         }
         break;
     }
@@ -1104,7 +1104,7 @@ int evt_run_cues(int i)
         if (snd_group_loaded(group) == 0) {
             return 0;
         }
-        cue = snd_get_cues(0, m->id);
+        cue = snd_get_cues(SND_KIND_MONSTER, m->id);
         if (cue == NULL) {
             return 0;
         }

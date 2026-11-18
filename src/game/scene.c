@@ -1075,7 +1075,7 @@ void scene_switch(int scene, int op)
     fade = 0;
     switch (scene) {
     case SCENE_TITLE:
-        if (snd_group_loaded(0) == 0) {
+        if (snd_group_loaded(SND_GROUP_COMMON) == 0) {
             fade = 1;
         }
         break;
