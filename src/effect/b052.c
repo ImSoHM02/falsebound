@@ -1,7 +1,7 @@
 /* Effect module b052 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+/* _unresolved's writable colour tables sit with the module's constants (docs/effect-lib.md, "Writable colour
  * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

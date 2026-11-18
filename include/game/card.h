@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * Monster ("card"), marshal and skill static tables plus the per-player
- * roster entry. The tables themselves live in .rodata and are accessed through
+ * roster entry. The tables themselves are read-only data, accessed through
  * range-checked getters (monster_def_get, marshal_def_get, skill_def_get, ...).
  *
  * Bitfields follow CodeWarrior rules: the first declared member takes the most
@@ -145,7 +145,7 @@ int port_script_mon(const void* cmd, int off, int byte);
 
 /*
  * One entry of the static monster table, 0xBB entries at 0x80175540
- * (.rodata, 0x2A5E bytes). Read with monster_def_get(id) (returns NULL when id is
+ * (read-only, 0x2A5E bytes). Read with monster_def_get(id) (returns NULL when id is
  * out of range). Everything not listed is unknown (the first entries show the
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */

@@ -16,7 +16,7 @@
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
 #include "effect/lib/ring/fx_shells2_place_r2.inc" /* @text 0x35B0 */
 #include "effect/lib/funnel/fx_fnp_dead_b.inc"
-/* The orb library's start state at its pool place: not called (stripped), its literals stay; the called copy follows
+/* The orb library's start state in its original place: not called (stripped), its literals stay; the called copy follows
  * _unresolved. */
 #define fx_dual128_init fx_dual128_init_lib
 #include "effect/lib/init/fx_dual128_init.inc"

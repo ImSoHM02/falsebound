@@ -23,7 +23,7 @@ static const HSD_CameraDescFrustum cam_desc_hud = { NULL, 0, PROJ_ORTHO, { 0, 64
 
 /*
  * Three more "up" vectors that nothing in the retail binary reads; their users were dropped by the linker.
- * The compiler keeps unreferenced static const objects, which the original .rodata layout needs.
+ * Matching shape: docs/hard-functions.md, cam_up_a.
  */
 static const Vec cam_up_a = { 0.0f, 1.0f, 0.0f };
 static const Vec cam_up_b = { 0.0f, 1.0f, 0.0f };
@@ -43,8 +43,8 @@ f32 cam_hud_depth(u32 priority)
 }
 
 /*
- * Not referenced by the retail binary (the linker dropped it). The float literal pool of the original
- * object contains 16383.899f as a float, which only an unreferenced function can have created here.
+ * Placeholder for code of the original that the linker stripped: only its constant 16383.899f remains. Nothing calls
+ * it. Matching shape: docs/hard-functions.md, cam_dead_depth_unit.
  */
 f32 cam_dead_depth_unit(f32 z)
 {

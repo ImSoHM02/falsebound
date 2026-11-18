@@ -3,7 +3,7 @@
 
 static u8 gUseSerialIO;
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 void SetUseSerialIO(u8 enabled)
 {
     gUseSerialIO = enabled;

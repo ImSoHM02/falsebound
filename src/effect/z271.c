@@ -18,7 +18,7 @@
 #include "effect/lib/slifer/fx_streams64_draw_slf271.inc" /* @text 0x2A08 */
 #include "effect/lib/slifer/fx_discs12_place_slf271.inc" /* @text 0x2F9C */
 #include "effect/lib/slifer/fx_discs12_draw_slf271.inc" /* @text 0x322C */
-/* The halo place of the Slifer library, uncalled in z271 (stripped): its 320/240 sit at this pool place. */
+/* The halo place of the Slifer library, uncalled in z271 (stripped): its 320/240 sit here. */
 #include "effect/lib/slifer/fx_slf_disc_dead.inc"
 #include "effect/lib/slifer/fx_slf_halo_place.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */

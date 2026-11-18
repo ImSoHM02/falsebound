@@ -4,13 +4,8 @@
  * game/sin.c (0x800A99F4-0x800A9AB8): the game's fast sine,
  * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
- * Why two files: the function reaches the table through its own symbol
- * (math_sin_table), not through the unit's pool anchor. The table sits
- * behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
- * signed int-to-float double, then a double 0.0). Defined in the same file,
- * the table either comes first in .rodata (defined before the function) or
- * goes to .data (referenced before its definition). Either way the code
- * addresses it through the pool anchor.
+ * The table is a unit of its own (docs/matching-notes.md,
+ * "game/sin.c").
  */
 #include <game/sin.h>
 
@@ -45,10 +40,8 @@ f32 math_sin(s32 angle)
 }
 
 /*
- * Not referenced by the retail binary (the linker dropped it). Recreates the
- * double 0.0 that ends the unit's .rodata pool (0x80179278), 8 bytes that
- * nothing in main.dol loads. Without it the table would not land at
- * 0x80179280.
+ * Placeholder for code of the original that the linker stripped: only its
+ * double constant 0.0 (0x80179278) remains. Nothing calls it.
  * Matching shape: docs/hard-functions.md, sin16_dead.
  */
 s32 sin16_dead(f32 a)

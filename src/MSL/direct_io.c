@@ -11,7 +11,7 @@ extern void* __memrchr(const void*, int, size_t);
 size_t __fwrite(const void* buffer, size_t memb_size, size_t num_memb,
                 FILE* file);
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
               FILE* file)
 {

@@ -6,8 +6,9 @@
  * Entry points of the Konami sound driver (0x800DAF34-0x800E3264) that the
  * game's interface layer (src/game/sound_if.c) calls. The driver keeps all its
  * state behind one pointer (g_sd, a 0x32A28 byte object at 0x80251760). It
- * holds 8 groups of 0x6020 bytes at the start (one loaded sound bank each), the
- * voice table at +0x30640 (0x40 bytes per voice) and the settings at +0x325B4.
+ * holds 6 stream banks at the start, then 8 group banks of 0x6020 bytes at
+ * +0x540 (one loaded sound bank each), the voice table at +0x30640 (0x40 bytes
+ * per voice) and the volume settings at +0x325B4 (sound/driver_state.h).
  * Signatures follow the definitions in src/sound; where the game's calls
  * differ, the declaration says so.
  */

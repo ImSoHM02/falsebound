@@ -1,7 +1,7 @@
 // Konami sound driver, unit 6: 0x800E25F4-0x800E2CC0 (docs/sound-splits.md).
 // The command dispatcher, the "pack headers loaded" check, the driver initialisation, and the data the driver owns:
 // the sound-effect script lists (read by the interpreter sd_script_run) and the global buffers.
-// In descending address order: -inline deferred,auto emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Sound driver").
 #include <sound/driver_internal.h>
 
 // Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, ending with -1.

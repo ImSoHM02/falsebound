@@ -15,11 +15,10 @@ double __frsqrte(double x);
 
 /*
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so
- * the symbol is not mangled). With -inline off every call stays a bl and the
- * compiler emits the body as a weak function right after the first caller
- * (math_plane_from_points). The linker keeps MSL's strong sqrtf and drops this copy. Its
- * only trace in the retail binary is the pair of double literals 0.5 and 3.0
- * in this unit's .rodata, which this definition reproduces.
+ * the symbol is not mangled). Calls still go to MSL's sqrtf; the compiler emits
+ * this body as a weak copy that the linker drops. Its only trace in the retail
+ * binary is its two double constants 0.5 and 3.0.
+ * Matching shape: docs/hard-functions.md, sqrtf.
  */
 extern inline float sqrtf(float x)
 {
@@ -38,12 +37,8 @@ extern inline float sqrtf(float x)
 }
 
 /*
- * Not referenced by the retail binary (the linker dropped them). The unit's .rodata starts
- * with a zeroed 0x30-byte aggregate and the literals 0.0, the signed int-to-float constant,
- * 320, 10, 633, 0.1, 16383.999 and the unsigned int-to-float constant. They come before any of
- * the functions below loads a literal, so the original file had unreferenced code in front of
- * them. These placeholders only recreate those literals in that order. There are two functions
- * because the conversion constants of a function come after its other literals.
+ * Placeholders for code of the original that the linker stripped: only its constants remain (a
+ * zeroed 0x30-byte matrix, 0.0, 320, 10, 633, 0.1, 16383.999). Nothing calls them.
  * Matching shape: docs/hard-functions.md, math_dead_a.
  */
 f32 math_dead_a(int n, Mtx out)
@@ -375,8 +370,9 @@ f32 math_atan2(f32 y, f32 x)
 }
 
 /*
- * Not referenced by the retail binary (the linker dropped it). Recreates the literals pi,
- * 32768.0 and the double 0.0 that end the unit's .rodata after the last function.
+ * Placeholder for code of the original that the linker stripped: only its constants pi,
+ * 32768.0 and the double 0.0 remain. Nothing calls it.
+ * Matching shape: docs/hard-functions.md, math_dead_angle.
  */
 s32 math_dead_angle(f32 a)
 {

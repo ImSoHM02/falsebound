@@ -1,7 +1,7 @@
 /*
  * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
  *
- * game/sin_table.c (.rodata 0x80179280-0x8017A288): the sine table of
+ * game/sin_table.c (read-only data 0x80179280-0x8017A288): the sine table of
  * math_sin (game/sin.c). No code. 1025 entries, sin(i * pi / 2048)
  * for i = 0..1024 as correctly rounded floats. One zero word pads
  * the object to the 0x1008 bytes the original data range has.

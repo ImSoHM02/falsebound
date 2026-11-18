@@ -178,7 +178,7 @@ typedef struct GfxPos {
     f32 x, y, z;
 } GfxPos;
 
-/* Default colour and texture coordinates the HUD helpers fall back to (read-only objects in .rodata). */
+/* Default colour and texture coordinates the HUD helpers fall back to (read-only objects). */
 typedef struct GfxDefaults {
     GXColor color;
     GfxUV uv0;
@@ -396,7 +396,7 @@ typedef struct DrawQuadUV {
 /*
  * Textured screen-space rectangle that the 2D layer draws (gfx_draw_prim), built
  * on the caller's stack. The layout is only fixed for the textured variant
- * with flags bit 11 set (the one used by every caller found so far).
+ * with flags bit 11 set (the one every known caller uses).
  * Gfx_draw_prim reads other layouts from the same bytes when other flag bits are
  * set (the first word selects the vertex layout, so the struct is really a
  * variable-length record). The first word is a bit field set by assignment

@@ -1,6 +1,6 @@
 // Konami sound driver, unit 1: 0x800DAF34-0x800DDB3C (docs/sound-splits.md).
-// Voice, volume and AX frame callback code. The functions are written in descending address order
-// (-inline deferred,auto emits them in reverse source order).
+// Voice, volume and AX frame callback code. The functions are defined in descending address order
+// (docs/matching-notes.md, "Sound driver").
 #include <sound/driver_internal.h>
 
 extern "C" {

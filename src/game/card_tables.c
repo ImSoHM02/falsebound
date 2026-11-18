@@ -1,8 +1,7 @@
 /*
- * Static card, monster, marshal, skill and stage tables (.rodata 0x8015B230-0x80179210). Data only: a
- * translation unit of its own that follows card_data.c in the original build, compiled without optimisation.
- * At -O0 objects are laid out back to back at their natural alignment, which is what the DOL has; at -O4,p
- * the compiler pads them to 4 or 8 bytes. Types are in game/card.h and game/card_data.h.
+ * Static card, monster, marshal, skill and stage tables (read-only data 0x8015B230-0x80179210). Data only: a
+ * translation unit of its own that follows card_data.c in the original build, with its objects back to back at
+ * their natural alignment (docs/matching-notes.md, "game/card_tables.c"). Types are in game/card.h and game/card_data.h.
  */
 #include <game/card_data.h>
 

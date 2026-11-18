@@ -6,10 +6,9 @@
 #include <string.h>
 #include <game/pad.h>
 /*
- * text_draw_codes (text.c) takes the colour, the code count and the codes first. The original's calls evaluate every
- * float argument before the count and the codes (as in ui.c's ui_text_block_draw). So the console build sees it with
- * the floats first (the same argument registers either way), and the calls are written TEXT_CODES(color, x, y, sx, sy,
- * spacing, count, codes). The PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
+ * Console-only float-first view of text_draw_codes (text.c), written TEXT_CODES(color, x, y, sx, sy, spacing, count,
+ * codes) (docs/matching-notes.md, "Float-first views"). The PC build uses text.h and TEXT_CODES puts the arguments back
+ * in the definition's order.
  */
 #ifndef TARGET_PC
 #define text_draw_codes text_draw_codes_hdr
@@ -29,13 +28,10 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #endif
 
 /*
- * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only
- * so). The alpha of ui_num_printf_alpha is an int in its definition. It is declared u8 here because the original call
- * sites pass the byte without re-extending it. An int prototype adds a narrowing per call. ui_num_printf_alpha takes
- * the alpha second in its definition (ui). The original's calls evaluate the float arguments before alpha and the
- * format (the float literals enter the pool before the string). So the console build declares it with the floats first
- * (the same argument registers either way). The calls are written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt,
- * ...). On PC the int prototypes are used and HUD_TEXT puts the arguments back in the definition's order.
+ * Console-only float-first view of ui_num_printf_alpha, written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt, ...),
+ * with the alpha as a u8 (an int in the definition; docs/matching-notes.md, "Float-first views"). The alpha of
+ * ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h). On PC the int prototypes are used
+ * and HUD_TEXT puts the arguments back in the definition's order.
  */
 #ifdef TARGET_PC
 #define HUD_TEXT(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
@@ -53,8 +49,8 @@ u32 hud_monster_blink_timer;
 u32 hud_marshal_blink_timer;
 
 /*
- * Placeholder: the unit's .rodata ends with +-pi/2, literals of a function that the linker stripped. Nothing calls
- * this; the linker drops it.
+ * Placeholder for a function of the original that the linker stripped: only its constants +-pi/2 remain. Nothing calls
+ * it.
  * Matching shape: docs/hard-functions.md, hud_dead_halfpi.
  */
 f32 hud_dead_halfpi(f32 v)
@@ -527,7 +523,7 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
 /*
  * Placeholder: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of
  * hud_draw_msg_wrapped/hud_draw_msg2_wrapped/hud_draw_msg_fit/hud_draw_msg_centered/ hud_draw_msg_value whose code the
- * linker stripped; only its template is in the original .rodata. Matching shape: docs/hard-functions.md,
+ * linker stripped; only its template remains. Matching shape: docs/hard-functions.md,
  * hud_dead_shadow.
  */
 int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
@@ -691,8 +687,7 @@ void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg)
 }
 
 /*
- * Placeholder: literals 426, 466 and 442 of a stripped function; they sit in the original .rodata after the -32.0 of
- * hud_panel_draw.
+ * Placeholder for a function of the original that the linker stripped: only its constants 426, 466 and 442 remain.
  * Matching shape: docs/hard-functions.md, hud_dead_span.
  */
 f32 hud_dead_span(f32 v)
@@ -1722,8 +1717,8 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
 }
 
 /*
- * Placeholder: four UV rectangles (0x80 bytes of float templates) that no surviving function loads. They sit in the
- * original .rodata between the white template of hud_panel_draw and the templates of hud_draw_unit_marshal.
+ * Placeholder: four UV rectangles (0x80 bytes of float templates) of code the linker stripped; no surviving function
+ * loads them.
  * Matching shape: docs/hard-functions.md, hud_dead_uv.
  */
 void hud_dead_uv(f32* out)
@@ -1844,9 +1839,8 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 }
 
 /*
- * Placeholder: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a stripped
- * status-window sibling. They sit in the original .rodata between the templates of hud_draw_unit_marshal and
- * hud_draw_unit_monster. Matching shape: docs/hard-functions.md, hud_dead_sw.
+ * Placeholder: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a status-window
+ * sibling that the linker stripped. Matching shape: docs/hard-functions.md, hud_dead_sw.
  */
 int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
@@ -1975,8 +1969,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
 }
 
 /*
- * Placeholder: the shadow template ({0, 0, 0x30, 0}) of one more stripped status-window sibling, right after the white
- * template of hud_draw_unit_monster in the original .rodata.
+ * Placeholder: the shadow template ({0, 0, 0x30, 0}) of one more status-window sibling that the linker stripped.
  * Matching shape: docs/hard-functions.md, hud_dead_shadow_c.
  */
 int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)

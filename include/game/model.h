@@ -287,8 +287,8 @@ extern ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 /*
  * Camera slot, 0x6C bytes, two of them at 0x801BA8B4: [0] the 3D scene camera
  * (frustum projection), [1] the orthographic HUD camera. The first 0x40 bytes
- * are a private copy of an HSD_CObjDesc. It is built from a const template in
- * .rodata by cam_init_3d_slot for [0] and cam_init_hud_slot for [1]. The eye
+ * are a private copy of an HSD_CObjDesc. It is built from a const template
+ * by cam_init_3d_slot for [0] and cam_init_hud_slot for [1]. The eye
  * and interest WObj descriptors that the copy points to follow it (+0x18 and +0x1C).
  * cam_select(n) selects slot n and makes its camera current (returns 0 if none).
  */

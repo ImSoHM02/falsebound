@@ -3,9 +3,8 @@
  * icon sprites and icon-font text, window frames, palette helpers), see
  * ui.h.
  *
- * The functions are written in descending address order. The unit is built
- * with -inline off,deferred, which emits functions in reverse source order and
- * creates the local aggregate templates in source order (docs/matching-notes.md).
+ * The functions are defined in descending address order
+ * (docs/matching-notes.md, "game/model.c").
  */
 #include <stdarg.h>
 #include <stdio.h>
@@ -14,11 +13,9 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 /*
- * text_draw_codes (text.c) takes the colour, the code count and the codes first. ui_text_block_draw's calls evaluate
- * every float argument before the count (the count is loaded right before the call). So the console build sees it with
- * the floats first (the same argument registers either way), and the calls are written TEXT_CODES(color, x, y, sx, sy,
- * spacing, count, codes). The PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
- * ui_text_block_draw is the only caller in this unit.
+ * Console-only float-first view of text_draw_codes (text.c), written TEXT_CODES(color, x, y, sx, sy, spacing, count,
+ * codes) (docs/matching-notes.md, "Float-first views"). The PC build uses text.h and TEXT_CODES puts the arguments back
+ * in the definition's order. ui_text_block_draw is the only caller in this unit.
  */
 #ifdef TARGET_PC
 #include <game/text.h>
@@ -32,10 +29,9 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #endif
 #include <game/math.h>
 /*
- * ui_draw_frame (defined below) takes the style and the colour first. ui_text_block_draw's calls evaluate every float
- * argument before the colour pointer, so the console build defines and calls it with the colour last. The argument
- * registers are the same either way, so other units' int-first declaration still fits the calling convention. The
- * calls are written FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
+ * ui_draw_frame (defined below) takes the style and the colour first; the console build defines and calls it with the
+ * colour last (docs/matching-notes.md, "Float-first views"). The calls are written FRAME_BOX(style, color, x, y, w, h);
+ * the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
 #include <game/ui.h>
@@ -98,10 +94,8 @@ static const u8 kana_sjis[] =
     "\x82\x53\x82\x54\x82\x55\x82\x56\x82\x57\x82\x58";
 
 /*
- * Not referenced by the retail binary (the linker dropped it). Recreates the
- * float 2.0 that ends the unit's .rodata pool (0x8017A6BC): nothing in
- * main.dol loads it, so the original file held code around the visible
- * functions that the linker stripped.
+ * Placeholder for code of the original that the linker stripped: only its
+ * constant 2.0 (0x8017A6BC) remains. Nothing calls it.
  * Matching shape: docs/hard-functions.md, hud_dead_two.
  */
 f32 hud_dead_two(f32 v)

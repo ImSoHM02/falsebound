@@ -100,8 +100,7 @@ int text_draw_msg_at(GXColor* color, int msg, f32 x, f32 y)
 
 /*
  * Not in the DOL: the alpha variant of text_draw_msg, stripped by the linker as
- * nothing calls it. Its colour template is the unused one in .rodata between
- * those of text_draw_msg_alpha_at and text_draw_codes_alpha_at, so it is kept here.
+ * nothing calls it. Its colour template remains, so it is kept here.
  * Matching shape: docs/hard-functions.md, text_msg_alpha_dead.
  */
 int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)

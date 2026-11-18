@@ -4,7 +4,7 @@
  * Original work for this project (docs/sound-splits.md).
  *
  * Declarations shared by the Konami sound driver units (src/sound/*.cpp): the SDK headers wrapped for C++ and the
- * driver's own functions. Names are the fn_ addresses; roles are provisional (see the comments).
+ * driver's own functions, each with a comment on its role.
  */
 #ifndef SOUND_DRIVER_INTERNAL_H
 #define SOUND_DRIVER_INTERNAL_H

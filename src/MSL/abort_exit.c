@@ -16,7 +16,7 @@ void (*__stdio_exit)(void);
 static int __atexit_curr_func;
 static int __aborting;
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 void abort(void)
 {
     raise(1);

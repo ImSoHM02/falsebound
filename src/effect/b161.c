@@ -95,8 +95,8 @@ static inline s16 fx_find_free_rkt_beam(FxRktBeam* p, s32 n)
 static B161Work* fx_b161_last;
 
 /*
- * The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
- * statics"). The pragma also sends uninitialised statics to .rodata, which is why it comes after fx_b161_last.
+ * _unresolved's writable colour tables sit with the module's constants (docs/effect-lib.md, "Writable colour
+ * statics"). The pragma also places uninitialised statics there, which is why it comes after fx_b161_last.
  */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

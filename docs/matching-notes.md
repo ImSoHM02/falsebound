@@ -148,3 +148,58 @@ The seven PC port rules in `docs/contributing.md` apply to all new code; matchin
 ## 9. Library phase (done; log: library sections)
 
 SDK (GC/1.2.5n), HSD (GC/1.3.2, a different revision from Melee's) and MSL/TRK/runtime (GC/1.3, `deferred,auto`) are done but for a few functions. The C++ unwinder needs the hidden pragmas `exception_terminate`/`exception_magic` and `extab_padding=[0x25, 0x00]`. Paired-single in a compiled game function is an `asm {}` block with `register` operands (log: `math.c`).
+
+## 10. Unit notes (moved out of the source comments)
+
+What the source headers used to say about how a unit is built. The source keeps a one-line pointer to the entry here. Per-file inline modes: `docs/compiler-id.md`.
+
+### Descending address order
+
+Under `-inline deferred` (alone, `,auto` or `off,deferred`) the compiler emits functions and data in reverse source order, so these units define their functions in descending address order (the unit's last function first) to get the original `.text` order:
+- `game/hub.c`, `game/map.c`, `game/hud.c` (region A, `deferred,auto`): the uninitialised variables are also defined from the highest address down, as `.bss` comes out in reverse order of definition.
+- `game/model.c`, `game/ui.c`, `game/thp.c`, `game/title.c`, `game/event.c` (`off,deferred`; `game/light.c` the same under `deferred`): local aggregate templates (`Vec zero = {...}`) are created at parse time, so they land in reverse function order at the start of `.rodata`, with the float and string literals after them in code order. `off` keeps the SDK and HSD `static inline` accessors (`HSD_JObjSetTranslate/Rotation/Scale` in `model.c`) out of line, emitted after their first user; helpers are defined above their first user and later callees need a prototype.
+- `game/card_menu.c`; the sound driver units ("Sound driver"); the MSL, TRK and runtime units written or adapted for this game (`deferred,auto`, section 9).
+
+### game/hub.c
+
+Only `-inline deferred,auto` gives all 12 functions (`compiler-id.md`, "Region A"). The `static` helpers (`hub_draw_*`, `hub_init_icons`) are inlined into their callers; the compiler also emits them out of line and the linker strips those copies, but they are why the pool has the unsigned int-to-float constant and 1.0f ahead of `hub_draw_hud`'s own literals. In `hub_draw_hud` the separate `q`/`w` scene pointers, assigned in the helper calls, give the original's register order; `hub_draw_options`' unused `sel` colour is kept for its `.rodata` template.
+
+### game/map.c
+
+Region A (`deferred,auto`): descending address order (above). The unit was matched in batches by address order, each batch added above the previous one.
+
+### game/card_menu.c
+
+Descending address order. `cmenu_fusion_rules` (0x8017A9E8, 0x2A bytes) is the first object of the unit's `.rodata` and the anchor the float pool is addressed from; `cmenu_preview_offsets` (0x8017AA14, 0x24 bytes) follows.
+
+### game/main.c
+
+`main.c` matches only when the compiler inlines its two `static inline` helpers (`-inline auto`, or any mode that honours `inline`; only `off` fails). `game/scene.c` has the same overlay-colour helper and is built `-inline deferred`, which expands it too.
+
+### game/model.c
+
+See "Descending address order": the `off,deferred` units listed there share this note.
+
+### game/sin.c
+
+`math_sin` reaches its table through the table's own symbol (`math_sin_table`), not through the unit's pool anchor. The table sits behind the unit's float pool (1.0, -1.0, 0.0, 0.0625, the signed int-to-float double, then a double 0.0). Defined in the same file it would come first in `.rodata` (defined before the function) or go to `.data` (referenced before its definition), and either way be addressed through the anchor; so it is its own unit, `game/sin_table.c`. `sin16_dead` restores the double 0.0 at 0x80179278 so the table lands at 0x80179280.
+
+### game/card_data.c
+
+The mission and unit tables (`card_data_missions.inc`, 0x80159118-0x8015B1FE) are included at the top of the unit, before the first function that uses a float literal: objects and literals are laid out in source order, and the tables come first in `.rodata`.
+
+### game/card_tables.c
+
+A data-only unit built at `-O0`: there objects are laid out back to back at their natural alignment, which is what the DOL has; at `-O4,p` the compiler pads them to 4 or 8 bytes (section 2, "Data-only units").
+
+### Sound driver
+
+The sound driver units (`src/sound/sd_*.cpp`) are built `-inline deferred,auto` and define their functions in descending address order; in `sd_loader.cpp` callbacks therefore come before the functions that register them.
+
+### Float-first views
+
+`ui_num_printf` (colour), `ui_num_printf_alpha` (alpha) and `text_draw_codes` take the colour or alpha (and for `text_draw_codes` the count and codes) before the floats in their definitions. The original's calls evaluate the float arguments first: their literals enter the `.rodata` pool before the format strings (battle.c: 4.0 before `"%2d"`, 6.0 before `"/%4d"`; map.c: 306.0 before `"\x82r"`, 18.0 before `"%4d"`). So the console build declares them with the floats first (`UI_TEXT_FLOAT_FIRST` and the local prototypes); the argument registers are the same either way, as floats and integers are passed separately. The calls are written through `HUD_TEXT`, `TEXT_CODES` (hud.c), `BATTLE_NUM_C/_A` (battle.c) and `MAP_NUM_C/_A` (map.c); on PC the real prototypes are used and the macros put the arguments back in the definition's order. In hud.c the view's alpha is a `u8` (an `int` in the definition): the original call sites pass the byte without re-extending it, and an `int` prototype adds a narrowing per call. `ui_draw_frame_alpha`/`ui_draw_icon_alpha` take a `u8` alpha in their definitions too (both bodies match only so). In ui.c, `ui_text_block_draw`'s calls of `text_draw_codes` evaluate every float before the count (the count is loaded right before the call), and its calls of `ui_draw_frame` every float before the colour pointer: so ui.c defines and calls `ui_draw_frame` with the colour last (`FRAME_BOX`); the argument registers are the same either way, so the other units' int-first declaration still fits the calling convention.
+
+### Placeholders for stripped functions
+
+The `*_dead*` functions in game units (Fakematches in `docs/hard-functions.md`) restore constants, templates or strings of original functions the linker stripped; their comments say only what remains, the function's row says where it sits. `battle.c`'s `effect_dead_neg_one` puts -1.0f between pi (`battle_model_front_point`) and 0.5f (`battle_mon_edge_point`). `battle_mon_fade`'s `battle_status_tint` is a function-local static: its place in `.rodata` is the parse position of that function. `camera.c`'s `cam_up_a/b/c` work because the compiler keeps unreferenced `static const` objects. `battle.c`'s data in front of the code (`.rodata` 0x8017A6C0..0x8017A8C4) holds the file-scope tables and strings, then the aggregate templates of the functions after `battle_popup_draw` in reverse function order; everything the code reaches through the pool anchor (0x8017A6C0, `battle_hud_slot`) has its offset from there.

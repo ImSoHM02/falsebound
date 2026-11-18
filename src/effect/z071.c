@@ -11,7 +11,7 @@
 #include "effect/lib/path3/fx_path3_draw_a.inc" /* @text 0x17C0 */
 #include "effect/lib/path3/fx_path3_place_bc.inc" /* @text 0x1C74 */
 #include "effect/lib/path3/fx_path3_draw_bc.inc" /* @text 0x21B0 */
-/* The library copy of the orb ring start at its pool place (nothing calls it; the linker strips it); the module's own
+/* The library copy of the orb ring start in its original place (nothing calls it; the linker strips it); the module's own
  * copy is defined after _unresolved. */
 #define fx_dual128_init_p1 fx_dual128_init_p1_lib
 #include "effect/lib/init/fx_dual128_init_p1.inc"

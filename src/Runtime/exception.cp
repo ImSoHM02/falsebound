@@ -1,5 +1,5 @@
-// Reconstructed from the GYFEA4 binary. The unit name is provisional: the original holds the out-of-line members of
-// std::exception (0x80059038) and, with them, its vtable (.data), RTTI record (.sdata) and name strings (.rodata).
+// Reconstructed from the GYFEA4 binary. The original unit name is unknown: the original holds the out-of-line members of
+// std::exception (0x80059038) and, with them, its vtable, RTTI record and name strings.
 
 void operator delete(void* ptr) throw();
 

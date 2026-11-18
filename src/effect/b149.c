@@ -4,7 +4,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* The library copy of the funnel start at its pool place (nothing calls it; the linker strips it); the module's own
+/* The library copy of the funnel start in its original place (nothing calls it; the linker strips it); the module's own
  * copy is defined after _unresolved, in .init. */
 #define fx_fnfl_init fx_fnfl_init_lib
 #include "effect/lib/funnel/fx_fnfl_init.inc"

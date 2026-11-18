@@ -3,7 +3,7 @@
 #include "errno.h"
 #include "stdio.h"
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 long _ftell(FILE* file)
 {
     int charsInUndoBuffer = 0;

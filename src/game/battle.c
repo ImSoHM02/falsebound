@@ -1,10 +1,7 @@
 /*
- * The number helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format
- * before the floats in their definitions (ui.h). The original's calls evaluate the float arguments first: their
- * literals enter the .rodata pool before the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build
- * declares them with the floats first. The argument registers are the same either way, as floats and integers are
- * passed separately. The calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...), like HUD_TEXT
- * in hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
+ * Console-only float-first views of ui_num_printf (colour) and ui_num_printf_alpha (alpha), written BATTLE_NUM_C/_A(flags,
+ * x, y, w, h, spacing, colour, fmt, ...) like HUD_TEXT in hud.c (docs/matching-notes.md, "Float-first views"). On PC the
+ * real prototypes are used and the macros put the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
 #define UI_TEXT_FLOAT_FIRST
@@ -161,17 +158,13 @@ typedef struct PopupSort {
 } PopupSort;
 
 /*
- * Layout placeholders for the unit's data in front of the code's own objects. They are to be split into the real
- * objects by the workers who match their users, then replaced by typed definitions.
- *  - .rodata 0x8017A6C0..0x8017A8C4: the file-scope tables and strings (three u8 tables, ten Shift-JIS menu strings,
- *    the command table's constants). Then the aggregate templates of the functions after battle_popup_draw in reverse
- *    function order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
+ * The unit's data in front of the code's own objects:
+ *  - read-only data from 0x8017A6C0: the file-scope tables and strings (three u8 tables, ten Shift-JIS menu strings,
+ *    the command table's constants). The code reaches them from the address of the first table, battle_hud_slot.
  *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
- *    bit mask, flags, name, message index). The first jump tables follow it. It is defined below (`battle_menu`) with
- *    the original's contents.
- * Their bytes are the original's .rodata contents.
+ *    bit mask, flags, name, message index), defined below (`battle_menu`).
  */
-/* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
+/* The display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
 /* Monster pairs that make a combination (two monster ids, the combination that results), battle_pair_combo. */
@@ -7214,7 +7207,7 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
 {
     /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes). Each
        is the blend mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local
-       static (its place in .rodata is the parse position of this function). */
+       static. */
     static const BattleStatusTint battle_status_tint[8] = {
         { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
         { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
@@ -9324,9 +9317,8 @@ s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out)
     return 1;
 }
 
-/* The original's constant pool has -1.0f between pi (battle_model_front_point) and 0.5f (battle_mon_edge_point), from
- * code the linker dropped. Unreferenced here; the linker drops it as well. Matching shape: docs/hard-functions.md,
- * effect_dead_neg_one. */
+/* Placeholder for code of the original that the linker stripped: only its constant -1.0f remains. Nothing calls it.
+ * Matching shape: docs/hard-functions.md, effect_dead_neg_one. */
 f32 effect_dead_neg_one(f32 x);
 f32 effect_dead_neg_one(f32 x)
 {

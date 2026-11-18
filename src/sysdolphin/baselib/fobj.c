@@ -392,8 +392,8 @@ static inline void FObjUpdateAnimInline(HSD_FObj* fobj, void* obj,
     obj_update(obj, fobj->obj_type, &fobjdata);
 }
 
-/* Out-of-line copy: not present in the DOL (dead-stripped), but it is the
- * first user of the 1.0 double constant, which fixes the .sdata2 pool order. */
+/* Out-of-line copy: not present in the DOL (dead-stripped), but in the
+ * original it is the first user of the 1.0 double constant. */
 void FObjUpdateAnim(HSD_FObj* fobj, void* obj, HSD_ObjUpdateFunc obj_update)
 {
     FObjUpdateAnimInline(fobj, obj, obj_update);

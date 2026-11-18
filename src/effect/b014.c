@@ -15,7 +15,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x27D0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2FFC */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3574 */
-/* The ring library body at its pool place: not called (stripped by the linker), its literals stay. */
+/* The ring library body in its original place: not called (stripped by the linker), its literals stay. */
 #include "effect/lib/ring/fx_rings_step.inc"
 #include "effect/lib/ring/fx_coils_step.inc" /* @text 0x3B90 */
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4140 */

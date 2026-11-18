@@ -3,8 +3,10 @@
 
 Scans the comments of every C/C++ source and header under src/ and include/
 and reports "process talk": lane ids, references to the PC port's files, and
-matching vocabulary (objdiff, permuter, allocator, register commentary...).
-How a function was matched belongs in docs/hard-functions.md or
+matching vocabulary (objdiff, permuter, allocator, register commentary...),
+build and layout notes (sections, the literal pool, inline modes, source
+order) and stale progress talk ("in progress", "first batch"). How a function
+was matched belongs in docs/hard-functions.md, docs/matching-notes.md or
 docs/matching-log.md, not in the source.
 
 One comment form is accepted on purpose, for functions with a row in
@@ -90,6 +92,17 @@ PATTERNS = [
      r"cntlzw|blr|bctr|bctrl|mtctr|mflr|mtlr|fmadds|fmsubs|fnmsubs|fmuls|fadds|fsubs|fdivs|frsp|"
      r"fctiwz|fneg|xoris|oris|andi|crxor|srw|slw|sraw|bdnz|extrwi)\b)"),
     ("dump", r"\b(?:compiler )?dumps?\b"),
+    # Build and layout notes: sections, the literal pool, inline modes, source order (how a unit was made to match;
+    # docs/matching-notes.md section 10 holds them).
+    ("section", r"(?<![\w\"])\.(?:rodata|sdata2?|sbss2?)\b"),
+    ("pool", r"\b(?:literal|constant|float|string) pools?\b|\bpool (?:order|offsets?|place|slots?|anchor)\b"),
+    ("register-order", r"\bregister order\b"),
+    ("reverse-order", r"\breversed? (?:address|source|definition) order\b"),
+    ("inline-mode", r"(?<![\w-])-inline\b|\binline (?:deferred|auto|off)\b"),
+    ("build-notes", r"\bbuild notes?\b"),
+    # Progress talk that goes stale.
+    ("progress", r"\b(?:unit|file|module|work|matching) (?:is )?(?:still )?in progress\b|\bfirst batch\b|"
+     r"\bnot yet matched\b|\bto be matched\b|\bthe workers\b"),
     # Process history: dates, confidence ratings, our tools as findings.
     ("date", r"\b20\d\d-\d\d-\d\d\b"),
     ("confidence", r"\bconfidence:"),
@@ -281,6 +294,18 @@ def selftest():
         ("/* added 2026-11-05. Confidence: medium */", {"date", "confidence"}),
         ("/* found by tools/behav_check.py: our C had them swapped */", {"tool-finding"}),
         ("/* D797C copies them; 0x800D797C and fn_800D797C are fine */", {"bare-address"}),
+        ("/* their literals enter the .rodata pool before the strings */", {"section"}),
+        ("// .sbss", {"section"}),
+        ("/* the float pool follows; the pool anchor 0x8017A6C0 */", {"pool"}),
+        ("/* the register order the original has */", {"register-order"}),
+        ("/* written in reverse address order; reverse source order */", {"reverse-order"}),
+        ("/* -inline deferred emits them; built with inline off */", {"inline-mode"}),
+        ("/* Build notes (docs/matching-notes.md): */", {"build-notes"}),
+        ("/* this unit is in progress (first batch: 0x800C204C) */", {"progress"}),
+        ("/* split by the workers who match their users */", {"progress"}),
+        ("/* a command is in progress; the stream read in progress */", set()),
+        ("/* The functions are defined in descending address order (docs/matching-notes.md). */", set()),
+        ("/* static inline helpers, expanded in place; the read-only data at 0x80159118 */", set()),
     ]
     doc_cases = [
         ("No map battle selects arena 19 (lane SL296).", {"lane-id", "lane"}),

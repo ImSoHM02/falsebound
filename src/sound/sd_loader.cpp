@@ -1,7 +1,7 @@
 // Konami sound driver, unit 4: 0x800E16C0-0x800E2494 (docs/sound-splits.md).
 // Volume curve, the two DVD/ARAM streaming state machines (bank loads from grp.pac, stream data from str.pac) and the
-// start-up read of the two pack headers. Written in descending address order (-inline deferred,auto emits functions in
-// reverse source order, callbacks therefore come before the functions that register them).
+// start-up read of the two pack headers. The functions are defined in descending address order, so callbacks come
+// before the functions that register them (docs/matching-notes.md, "Sound driver").
 #include <sound/driver_internal.h>
 
 extern u8* g_sd_stream_buf;   /* the 0x80040 byte DVD read buffer (data starts at +0x20 / +0x40040) */
