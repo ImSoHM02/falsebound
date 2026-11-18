@@ -176,7 +176,7 @@ int evt_start(int index)
     EvtState* g = &evt_state;
     EvtWindow* w = g->win;
     EvtModel* m;
-    u32 u;
+    u32 unused;
     int i;
 
     if (index >= EVT_ID_COUNT) {
@@ -387,10 +387,10 @@ u8* evt_cmd_load(u8* pc, int* wait)
     }
     case 9: {
         int scene = sys_scene_get(1);
-        int v = dbg_var_get(6);
+        int stage = dbg_var_get(6);
 
         if (scene == 6) {
-            map_stage_setup(v | 0x8000);
+            map_stage_setup(stage | 0x8000);
             model_set_default_set(0x27, 0);
             model_play_anim(0x27, 0);
             model_set_dir(0x27, 1);
@@ -404,14 +404,14 @@ u8* evt_cmd_load(u8* pc, int* wait)
 /* Command 1, unload: empties a model slot or releases an image group. */
 u8* evt_cmd_unload(u8* pc, int* wait)
 {
-    u8 a = EVT_U8(pc, 0);
-    u8 b = EVT_U8(pc, 1);
+    u8 kind = EVT_U8(pc, 0);
+    u8 slot = EVT_U8(pc, 1);
     u8* next = pc + 2;
 
     *wait = 0;
-    switch (a) {
+    switch (kind) {
     case 0:
-        model_empty(b, 0x270F);
+        model_empty(slot, 0x270F);
         break;
     case 1:
     case 2:
@@ -419,7 +419,7 @@ u8* evt_cmd_unload(u8* pc, int* wait)
     case 4:
     case 5:
     case 6:
-        asset_release(a - 1, b);
+        asset_release(kind - 1, slot);
         break;
     }
     return next;
@@ -538,12 +538,12 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         break;
     case 6: {
         int slot = arg;
-        int a = model_get_set(slot, 0);
-        int b = model_get_set(slot, 2);
+        int play_set = model_get_set(slot, 0);
+        int default_set = model_get_set(slot, 2);
         int frame = (int) model_get_frame0(slot);
         int last = model_get_anim_length(slot, -1) - 1;
 
-        if (b >= 0 && b != a) {
+        if (default_set >= 0 && default_set != play_set) {
             *wait = 2;
         } else if (last > 0 && frame < last) {
             *wait = 2;
@@ -584,15 +584,15 @@ u8* evt_cmd_picture(u8* pc, int* wait)
     EvtState* g = &evt_state;
     u8 kind = EVT_U8(pc, 1);
     u8 i = EVT_U8(pc, 0);
-    u8 a = EVT_U8(pc, 2);
-    u8 b = EVT_U8(pc, 3);
+    u8 sub = EVT_U8(pc, 2);
+    u8 index = EVT_U8(pc, 3);
     u8* next = pc + 4;
 
     *wait = 0;
     switch (kind) {
     case 0:
         if (i < EVT_SCREEN_COUNT) {
-            g->anim[i] = a;
+            g->anim[i] = sub;
         }
         break;
     case 1:
@@ -605,8 +605,8 @@ u8* evt_cmd_picture(u8* pc, int* wait)
             EvtScreen* s = &g->screen[i];
 
             s->kind = kind - 1;
-            s->sub = a;
-            s->index = b;
+            s->sub = sub;
+            s->index = index;
             s->alpha = 0x80;
             s->goal = 0x80;
         }
@@ -681,11 +681,11 @@ u8* evt_cmd_joint_mask(u8* pc, int* wait)
 /* Command 6, camera: starts the camera animation of a model slot. */
 u8* evt_cmd_camera(u8* pc, int* wait)
 {
-    u8 a = *pc++;
-    u8 b = *pc++;
+    u8 model = *pc++;
+    u8 anim_set = *pc++;
 
     *wait = 0;
-    cam_start_model_cam(a, b, 0.0f, 1.0f);
+    cam_start_model_cam(model, anim_set, 0.0f, 1.0f);
     return pc;
 }
 
@@ -863,14 +863,14 @@ u8* evt_cmd_curtain_alpha(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
-    u8 a = EVT_U8(pc, 1);
-    u8 b = EVT_U8(pc, 2);
+    u8 alpha = EVT_U8(pc, 1);
+    u8 goal = EVT_U8(pc, 2);
     u8* next = pc + 3;
 
     *wait = 0;
     if (i < 2) {
-        g->curtain[i].alpha = a;
-        g->curtain[i].goal = b;
+        g->curtain[i].alpha = alpha;
+        g->curtain[i].goal = goal;
     }
     return next;
 }
@@ -880,14 +880,14 @@ u8* evt_cmd_curtain_color(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
-    u8 r = EVT_U8(pc, 1);
-    u8 gg = EVT_U8(pc, 2);
-    u8 b = EVT_U8(pc, 3);
+    u8 red = EVT_U8(pc, 1);
+    u8 green = EVT_U8(pc, 2);
+    u8 blue = EVT_U8(pc, 3);
     u8* next = pc + 4;
 
     *wait = 0;
     if (i < 2) {
-        g->curtain_color[i] = (r << 24) | (gg << 16) | (b << 8);
+        g->curtain_color[i] = (red << 24) | (green << 16) | (blue << 8);
     }
     return next;
 }
@@ -897,14 +897,14 @@ u8* evt_cmd_picture_alpha(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
-    u8 a = EVT_U8(pc, 1);
-    u8 b = EVT_U8(pc, 2);
+    u8 alpha = EVT_U8(pc, 1);
+    u8 goal = EVT_U8(pc, 2);
     u8* next = pc + 3;
 
     *wait = 0;
     if (i < EVT_SCREEN_COUNT) {
-        g->screen[i].alpha = a;
-        g->screen[i].goal = b;
+        g->screen[i].alpha = alpha;
+        g->screen[i].goal = goal;
     }
     return next;
 }
@@ -925,10 +925,10 @@ u8* evt_cmd_sound_fade(u8* pc, int* wait)
     int vol = EVT_U8(pc, 0);
     u8 mode = pc[1];
     u16 id = EVT_U16(pc, 2);
-    u16 t = EVT_U16(pc, 4);
+    u16 time = EVT_U16(pc, 4);
 
     *wait = 0;
-    snd_fade(id, t, (u8) vol, mode != 0 ? 0x1000 : 0x8000);
+    snd_fade(id, time, (u8) vol, mode != 0 ? 0x1000 : 0x8000);
     return pc + 6;
 }
 
@@ -947,11 +947,11 @@ u8* evt_cmd_call(u8* pc, int* wait)
     EvtState* g = &evt_state;
     u16 off = EVT_U16(pc, 0);
     u8* next = pc + 2;
-    u8 d = g->depth;
+    u8 depth = g->depth;
 
-    if (d < EVT_STACK_DEPTH) {
-        g->depth = d + 1;
-        g->ret[d] = next;
+    if (depth < EVT_STACK_DEPTH) {
+        g->depth = depth + 1;
+        g->ret[depth] = next;
         next = evt_commands + off;
     }
     *wait = 0;
@@ -1005,7 +1005,7 @@ int evt_update(void)
     EvtWindow* w = g->win;
     EvtScreen* s = g->screen;
     int i;
-    int t;
+    int stepped;
 
     if (g->pc == NULL) {
         return 0;
@@ -1013,11 +1013,11 @@ int evt_update(void)
     for (i = 0; i < 2; i++) {
         if (g->curtain[i].alpha != g->curtain[i].goal) {
             if (g->curtain[i].alpha < g->curtain[i].goal) {
-                t = g->curtain[i].alpha + 8;
-                g->curtain[i].alpha = t < g->curtain[i].goal ? t : g->curtain[i].goal;
+                stepped = g->curtain[i].alpha + 8;
+                g->curtain[i].alpha = stepped < g->curtain[i].goal ? stepped : g->curtain[i].goal;
             } else {
-                t = g->curtain[i].alpha - 8;
-                g->curtain[i].alpha = t > g->curtain[i].goal ? t : g->curtain[i].goal;
+                stepped = g->curtain[i].alpha - 8;
+                g->curtain[i].alpha = stepped > g->curtain[i].goal ? stepped : g->curtain[i].goal;
             }
         }
     }
@@ -1030,11 +1030,11 @@ int evt_update(void)
         if (s->kind < 9 && s->sub < 0xFF) {
             if (s->alpha != s->goal) {
                 if (s->alpha < s->goal) {
-                    t = s->alpha + 8;
-                    s->alpha = t < s->goal ? t : s->goal;
+                    stepped = s->alpha + 8;
+                    s->alpha = stepped < s->goal ? stepped : s->goal;
                 } else {
-                    t = s->alpha - 8;
-                    s->alpha = t > s->goal ? t : s->goal;
+                    stepped = s->alpha - 8;
+                    s->alpha = stepped > s->goal ? stepped : s->goal;
                 }
             }
         }
@@ -1046,17 +1046,17 @@ int evt_update(void)
             } else {
                 if (w->face_alpha != w->face_goal) {
                     if (w->face_alpha < w->face_goal) {
-                        t = w->face_alpha + 8;
-                        w->face_alpha = t < w->face_goal ? t : w->face_goal;
+                        stepped = w->face_alpha + 8;
+                        w->face_alpha = stepped < w->face_goal ? stepped : w->face_goal;
                     } else {
-                        t = w->face_alpha - 8;
-                        w->face_alpha = t > w->face_goal ? t : w->face_goal;
+                        stepped = w->face_alpha - 8;
+                        w->face_alpha = stepped > w->face_goal ? stepped : w->face_goal;
                     }
                 }
                 if (w->face_alpha == w->face_goal) {
                     if (w->face_xfade != 0) {
-                        t = w->face_xfade - 8;
-                        w->face_xfade = t > 0 ? t : 0;
+                        stepped = w->face_xfade - 8;
+                        w->face_xfade = stepped > 0 ? stepped : 0;
                     }
                     if (w->face_xfade == 0) {
                         w->old_face = w->face;
@@ -1064,17 +1064,17 @@ int evt_update(void)
                 }
                 if (w->text_alpha != w->text_goal) {
                     if (w->text_alpha < w->text_goal) {
-                        t = w->text_alpha + 8;
-                        w->text_alpha = t < w->text_goal ? t : w->text_goal;
+                        stepped = w->text_alpha + 8;
+                        w->text_alpha = stepped < w->text_goal ? stepped : w->text_goal;
                     } else {
-                        t = w->text_alpha - 8;
-                        w->text_alpha = t > w->text_goal ? t : w->text_goal;
+                        stepped = w->text_alpha - 8;
+                        w->text_alpha = stepped > w->text_goal ? stepped : w->text_goal;
                     }
                 }
                 if (w->text_alpha == w->text_goal) {
                     if (w->text_xfade != 0) {
-                        t = w->text_xfade - 8;
-                        w->text_xfade = t > 0 ? t : 0;
+                        stepped = w->text_xfade - 8;
+                        w->text_xfade = stepped > 0 ? stepped : 0;
                     }
                     if (w->text_xfade == 0) {
                         w->old_text = w->text;
@@ -1373,8 +1373,8 @@ void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
             flush = 1;
         } else {
             for (j = i; j < nt; j++, run++) {
-                int c = text[j] & 0x1FFF;
-                if (nl == c || sp == c) {
+                int code = text[j] & 0x1FFF;
+                if (nl == code || sp == code) {
                     break;
                 }
             }
@@ -1402,9 +1402,9 @@ void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
         }
         run = run > 1 ? run : 1;
         for (j = 0; j < run; j++) {
-            u16 c = text[i];
-            if (nl != (c & 0x1FFF)) {
-                line[len++] = c;
+            u16 code = text[i];
+            if (nl != (code & 0x1FFF)) {
+                line[len++] = code;
             }
             i++;
         }
@@ -1433,7 +1433,7 @@ void evt_draw_msg_line(int framed, int msg, GXColor* color, f32 x, f32 y)
 int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
-    f32 w;
+    f32 width;
     GXColor shadow = { 0, 0, 0, 0 };
 
     shadow.r = color->r >> 4;
@@ -1441,13 +1441,13 @@ int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32
     shadow.b = color->b >> 4;
     shadow.a = color->a;
     shadow2 = shadow;
-    w = 40.0f * sx;
+    width = 40.0f * sx;
     if (count == 0 || codes == NULL) {
         return 0;
     }
-    text_measure(count, codes, &w, NULL, sx, sy, spacing);
-    if (w > 440.0f) {
-        sx *= 440.0f / w;
+    text_measure(count, codes, &width, NULL, sx, sy, spacing);
+    if (width > 440.0f) {
+        sx *= 440.0f / width;
     }
     text_draw_codes(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
     text_draw_codes(color, count, codes, x, y, sx, sy, spacing);
@@ -1458,7 +1458,7 @@ int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32
 int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
-    f32 w;
+    f32 width;
     GXColor shadow = { 0, 0, 0, 0 };
 
     shadow.r = color->r >> 4;
@@ -1466,12 +1466,12 @@ int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, 
     shadow.b = color->b >> 4;
     shadow.a = color->a;
     shadow2 = shadow;
-    w = 40.0f * sx;
+    width = 40.0f * sx;
     if (count == 0 || codes == NULL) {
         return 0;
     }
-    text_measure(count, codes, &w, NULL, sx, sy, spacing);
-    x = x - w / 2.0f;
+    text_measure(count, codes, &width, NULL, sx, sy, spacing);
+    x = x - width / 2.0f;
     text_draw_codes(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
     text_draw_codes(color, count, codes, x, y, sx, sy, spacing);
     return 1;
@@ -1540,31 +1540,31 @@ int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h,
 /* Fills the whole 640 by 480 screen with an RGBA colour. */
 void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
 {
-    DrawRect r;
+    DrawRect rect;
 
     x -= 320.0f;
     y -= 240.0f;
-    r.flags = 7;
-    r.tag = 0x30;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    r.flags |= 0x40000;
-    prim_set_blend_mode((GfxPrim*) &r, 0);
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = (color >> 24) & 0xFF;
-    r.color.g = (color >> 16) & 0xFF;
-    r.color.b = (color >> 8) & 0xFF;
-    r.color.a = color & 0xFF;
-    r.x0 = x;
-    r.y0 = y;
-    r.z0 = 633.0f;
-    r.x1 = x + w;
-    r.y1 = y + h;
-    r.z1 = 633.0f;
-    gfx_draw_prim((GfxPrim*) &r);
+    rect.flags = 7;
+    rect.tag = 0x30;
+    rect.layers = 1;
+    rect.extra = 0;
+    rect.vtx_prog_lo = 0x99B;
+    rect.vtx_prog_hi = 0;
+    rect.next = 0;
+    rect.flags |= 0x40000;
+    prim_set_blend_mode((GfxPrim*) &rect, 0);
+    prim_set_mtx((GfxPrim*) &rect, 2);
+    rect.color.r = (color >> 24) & 0xFF;
+    rect.color.g = (color >> 16) & 0xFF;
+    rect.color.b = (color >> 8) & 0xFF;
+    rect.color.a = color & 0xFF;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.z0 = 633.0f;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    rect.z1 = 633.0f;
+    gfx_draw_prim((GfxPrim*) &rect);
 }
 
 /* Whether a script runs. */

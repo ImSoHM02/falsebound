@@ -920,17 +920,17 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 int movie_draw(s32 slot)
 {
     /* Matching shape: docs/hard-functions.md, movie_draw. */
-    int v[2];
+    int res[2];
     if (!movie_draw_frame(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
     }
     gfx_cmd_color_update(1);
     gfx_cmd_alpha_update(1);
     gfx_set_z_mode(3);
-    v[0] = tex_slot_capture(slot, 1, 1);
-    v[1] = -1;
-    gfx_set_z_mode(v[1]);
-    gfx_cmd_alpha_update(v[1]);
-    gfx_cmd_color_update(v[1]);
-    return v[0];
+    res[0] = tex_slot_capture(slot, 1, 1);
+    res[1] = -1;
+    gfx_set_z_mode(res[1]);
+    gfx_cmd_alpha_update(res[1]);
+    gfx_cmd_color_update(res[1]);
+    return res[0];
 }

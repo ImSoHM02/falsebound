@@ -85,10 +85,10 @@ void game_fill_words(u32* dst, u32 value, u32 count)
 int text_draw_msg_alpha_at(u8 alpha, int msg, f32 x, f32 y)
 {
     GXColor color;
-    GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
 
-    tmp.a = alpha;
-    color = tmp;
+    base.a = alpha;
+    color = base;
     return text_draw_msg_layer(0, &color, msg, x, y, -1.0f, -1.0f, 0.0f);
 }
 
@@ -107,10 +107,10 @@ int text_draw_msg_at(GXColor* color, int msg, f32 x, f32 y)
 int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
-    GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
 
-    tmp.a = alpha;
-    color = tmp;
+    base.a = alpha;
+    color = base;
     return text_draw_msg_layer(0, &color, msg, x, y, sx, sy, spacing);
 }
 
@@ -133,10 +133,10 @@ int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx
 int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y)
 {
     GXColor color;
-    GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
 
-    tmp.a = alpha;
-    color = tmp;
+    base.a = alpha;
+    color = base;
     return text_draw_codes_layer(0, &color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
@@ -150,10 +150,10 @@ int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y)
 int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
-    GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
+    GXColor base = { 0x80, 0x80, 0x80, 0x00 };
 
-    tmp.a = alpha;
-    color = tmp;
+    base.a = alpha;
+    color = base;
     return text_draw_codes_layer(0, &color, count, codes, x, y, sx, sy, spacing);
 }
 
@@ -342,7 +342,7 @@ int text_get_message(int max, u16* out, int index)
 /* Expands one node of a message into glyph codes. Returns the number of halfwords the node takes. */
 int text_expand_node(u16* node, int max, int* count, u16* out)
 {
-    int c;
+    int pos;
     int used = 1;
     u16 head = node[0];
 
@@ -361,10 +361,10 @@ int text_expand_node(u16* node, int max, int* count, u16* out)
         }
         used = 2;
     } else {
-        c = *count;
-        if (c < max) {
-            *count = c + 1;
-            out[c] = head & 0x3FFF;
+        pos = *count;
+        if (pos < max) {
+            *count = pos + 1;
+            out[pos] = head & 0x3FFF;
         }
     }
     return used;
@@ -396,7 +396,7 @@ int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
     va_list args;
     int n = 0;
     int len;
-    u8 c;
+    u8 ch;
     int i;
     u8* p;
     int size;
@@ -414,12 +414,12 @@ int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
         size = 0;
         code = -1;
         p = (u8*) buf + i;
-        c = p[0];
+        ch = p[0];
 
-        if (c >= 0x20 && c <= 0x7E) {
+        if (ch >= 0x20 && ch <= 0x7E) {
             size = 1;
         }
-        if ((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
+        if ((ch >= 0x81 && ch <= 0x9F) || (ch >= 0xE0 && ch <= 0xFC)) {
             u8 c1 = p[1];
             if ((c1 >= 0x40 && c1 <= 0x7E) || (c1 >= 0x80 && c1 <= 0xFC)) {
                 size = 2;
@@ -430,11 +430,11 @@ int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
             continue;
         }
         if (size == 1) {
-            code = c - 0x20;
+            code = ch - 0x20;
         } else {
             tp = sjis_ascii;
             for (j = 0; j < sizeof(sjis_ascii); j += 2, tp += 2) {
-                if (c == tp[0] && p[1] == tp[1]) {
+                if (ch == tp[0] && p[1] == tp[1]) {
                     break;
                 }
             }
@@ -455,27 +455,27 @@ int text_draw_box(int x, int y, int w, int h, GXColor* color)
 {
     static const GXColor col_default = { 0x40, 0x20, 0x20, 0x80 };
     TextState* ts = &text_state;
-    DrawRect r;
+    DrawRect rect;
 
     if (color == NULL) {
         color = (GXColor*) &col_default;
     }
-    r.flags = 7;
-    r.tag = 0x30;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    prim_set_blend_mode((GfxPrim*) &r, 0);
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color = *color;
-    r.x0 = (f32) x - 320.0f;
-    r.y0 = (f32) y - 240.0f;
-    r.z0 = ts->depth;
-    r.x1 = (f32) (x + w) - 320.0f;
-    r.y1 = (f32) (y + h) - 240.0f;
-    r.z1 = ts->depth;
-    gfx_draw_prim((GfxPrim*) &r);
+    rect.flags = 7;
+    rect.tag = 0x30;
+    rect.layers = 1;
+    rect.extra = 0;
+    rect.vtx_prog_lo = 0x99B;
+    rect.vtx_prog_hi = 0;
+    rect.next = 0;
+    prim_set_blend_mode((GfxPrim*) &rect, 0);
+    prim_set_mtx((GfxPrim*) &rect, 2);
+    rect.color = *color;
+    rect.x0 = (f32) x - 320.0f;
+    rect.y0 = (f32) y - 240.0f;
+    rect.z0 = ts->depth;
+    rect.x1 = (f32) (x + w) - 320.0f;
+    rect.y1 = (f32) (y + h) - 240.0f;
+    rect.z1 = ts->depth;
+    gfx_draw_prim((GfxPrim*) &rect);
     return 1;
 }

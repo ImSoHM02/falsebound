@@ -146,11 +146,11 @@ void hud_xform_reset(HudXform* t)
 /* Builds the transform's matrix: the camera view times its scale, rotation and position. */
 void hud_xform_build(HudXform* t)
 {
-    Mtx tmp;
+    Mtx srt;
 
     cam_copy_view_mtx(t->m);
-    math_build_srt(tmp, &t->scale, &t->rot, &t->pos);
-    PSMTXConcat(t->m, tmp, t->m);
+    math_build_srt(srt, &t->scale, &t->rot, &t->pos);
+    PSMTXConcat(t->m, srt, t->m);
 }
 
 /* Projects a world point to screen coordinates around the screen centre with camera 0. Returns the view depth. */
@@ -170,35 +170,35 @@ f32 map_world_to_screen(Vec* world, Vec* out)
 f32 vec_distance(Vec* a, Vec* b)
 {
     f32 sx;
-    f32 d;
+    f32 diff;
     f32 sy;
     f32 sz;
 
     sx = b->x - a->x;
     sx *= sx;
-    d = b->y - a->y;
-    sy = d * d;
-    d = b->z - a->z;
-    sz = d * d;
-    d = sx + sy;
-    d = sz + d;
-    return sqrtf(d);
+    diff = b->y - a->y;
+    sy = diff * diff;
+    diff = b->z - a->z;
+    sz = diff * diff;
+    diff = sx + sy;
+    diff = sz + diff;
+    return sqrtf(diff);
 }
 
 /* Point halfway between a and b. */
 void vec_midpoint(Vec* a, Vec* b, Vec* out)
 {
-    Vec d;
+    Vec half;
 
-    d.x = b->x - a->x;
-    d.y = b->y - a->y;
-    d.z = b->z - a->z;
-    d.x /= 2.0f;
-    d.y /= 2.0f;
-    d.z /= 2.0f;
-    out->x = a->x + d.x;
-    out->y = a->y + d.y;
-    out->z = a->z + d.z;
+    half.x = b->x - a->x;
+    half.y = b->y - a->y;
+    half.z = b->z - a->z;
+    half.x /= 2.0f;
+    half.y /= 2.0f;
+    half.z /= 2.0f;
+    out->x = a->x + half.x;
+    out->y = a->y + half.y;
+    out->z = a->z + half.z;
 }
 
 /* Whether two circles on the ground plane (x and z) with the given radii overlap. */
@@ -208,9 +208,9 @@ int vec_circles_touch(Vec* a, Vec* b, f32 r1, f32 r2)
     f32 dx = b->x - a->x;
     f32 sz = dz * dz;
     f32 sx = dx * dx;
-    f32 d = sqrtf(sz + sx);
+    f32 dist = sqrtf(sz + sx);
 
-    if (d < r1 + r2) {
+    if (dist < r1 + r2) {
         return 1;
     }
     return 0;
@@ -221,11 +221,11 @@ void vec_place_at_dist(Vec* a, Vec* b, Vec* out, f32 dist)
 {
     f32 dx = a->x - b->x;
     f32 dz = a->z - b->z;
-    f32 d = sqrtf(dx * dx + dz * dz);
+    f32 len = sqrtf(dx * dx + dz * dz);
 
-    if (d != 0.0f) {
-        out->x = dist * (dx / d) + b->x;
-        out->z = dist * (dz / d) + b->z;
+    if (len != 0.0f) {
+        out->x = dist * (dx / len) + b->x;
+        out->z = dist * (dz / len) + b->z;
     }
 }
 
@@ -290,15 +290,15 @@ int hud_mon_order(int x)
 /* Moves a one n-th of the way to b and counts *n down; at 0 it snaps a onto b. Returns 1 while still moving. */
 int vec_step_toward(Vec* a, Vec* b, s32* n)
 {
-    s32 c = *n;
+    s32 steps = *n;
 
-    if (c != 0) {
+    if (steps != 0) {
         f32 dx = b->x - a->x;
         f32 dy = b->y - a->y;
         f32 dz = b->z - a->z;
-        dx /= (f32) c;
-        dy /= (f32) c;
-        dz /= (f32) c;
+        dx /= (f32) steps;
+        dy /= (f32) steps;
+        dz /= (f32) steps;
         a->x = a->x + dx;
         a->y = a->y + dy;
         a->z = a->z + dz;
@@ -461,16 +461,16 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
     limit = w * 2;
     lim1 = limit - 1;
     while (i < len) {
-        int c = buf[i] & 0x1FFF;
+        int code = buf[i] & 0x1FFF;
 
-        if (nl == c) {
+        if (nl == code) {
             lines[n].count = width;
             i++;
             n++;
             width = 0;
             lines[n].start = i;
             word = 0;
-        } else if (sp == c) {
+        } else if (sp == code) {
             if (width > limit) {
                 i -= word;
                 lines[n].count = width - word;
@@ -575,16 +575,16 @@ void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* co
     limit = w * 2;
     lim1 = limit - 1;
     while (i < len) {
-        int c = buf[i] & 0x1FFF;
+        int code = buf[i] & 0x1FFF;
 
-        if (nl == c) {
+        if (nl == code) {
             lines[n].count = width;
             i++;
             n++;
             width = 0;
             lines[n].start = i;
             word = 0;
-        } else if (sp == c) {
+        } else if (sp == code) {
             if (width > limit) {
                 i -= word;
                 lines[n].count = width - word;
@@ -964,7 +964,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     HudQuad4 q;
     Mtx m;
     Vec rot;
-    Vec c;
+    Vec corner;
     GfxOT* ot;
     f32 hw;
     f32 hh;
@@ -993,34 +993,34 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     rot.x = 0.0f;
     rot.z = r->angle;
     math_mtx_euler(m, &rot);
-    c.z = 633.0f;
-    c.x = -hw;
-    c.y = -hh;
-    PSMTXMultVec(m, &c, &c);
-    c.x += r->s.x;
-    c.y += r->s.y;
-    q.v[0].pos = c;
-    c.x = hw;
-    c.y = -hh;
-    c.z = 633.0f;
-    PSMTXMultVec(m, &c, &c);
-    c.x += r->s.x;
-    c.y += r->s.y;
-    q.v[1].pos = c;
-    c.x = hw;
-    c.y = hh;
-    c.z = 633.0f;
-    PSMTXMultVec(m, &c, &c);
-    c.x += r->s.x;
-    c.y += r->s.y;
-    q.v[2].pos = c;
-    c.x = -hw;
-    c.y = hh;
-    c.z = 633.0f;
-    PSMTXMultVec(m, &c, &c);
-    c.x += r->s.x;
-    c.y += r->s.y;
-    q.v[3].pos = c;
+    corner.z = 633.0f;
+    corner.x = -hw;
+    corner.y = -hh;
+    PSMTXMultVec(m, &corner, &corner);
+    corner.x += r->s.x;
+    corner.y += r->s.y;
+    q.v[0].pos = corner;
+    corner.x = hw;
+    corner.y = -hh;
+    corner.z = 633.0f;
+    PSMTXMultVec(m, &corner, &corner);
+    corner.x += r->s.x;
+    corner.y += r->s.y;
+    q.v[1].pos = corner;
+    corner.x = hw;
+    corner.y = hh;
+    corner.z = 633.0f;
+    PSMTXMultVec(m, &corner, &corner);
+    corner.x += r->s.x;
+    corner.y += r->s.y;
+    q.v[2].pos = corner;
+    corner.x = -hw;
+    corner.y = hh;
+    corner.z = 633.0f;
+    PSMTXMultVec(m, &corner, &corner);
+    corner.x += r->s.x;
+    corner.y += r->s.y;
+    q.v[3].pos = corner;
     q.v[0].uv.u = r->s.u0;
     q.v[0].uv.v = r->s.v0;
     q.v[1].uv.u = r->s.u1;
@@ -1040,7 +1040,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
 /* Steps a full-screen fade in or out and draws it. */
 void hud_draw_fade(HubFade* fade)
 {
-    DrawRect r;
+    DrawRect rect;
 
     gfx_get_ot();
     if (fade->flags & FADE_IN) {
@@ -1054,55 +1054,55 @@ void hud_draw_fade(HubFade* fade)
             fade->flags &= ~FADE_OUT;
         }
     }
-    r.flags = 7;
-    r.tag = 0x30;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = fade->rgb[0];
-    r.color.g = fade->rgb[1];
-    r.color.b = fade->rgb[2];
-    r.color.a = fade->alpha;
-    r.x0 = -320.0f;
-    r.y0 = -240.0f;
-    r.z0 = 633.0f;
-    r.x1 = 320.0f;
-    r.y1 = 240.0f;
-    r.z1 = 633.0f;
-    prim_set_blend_mode((GfxPrim*) &r, 0);
-    gfx_draw_prim((GfxPrim*) &r);
+    rect.flags = 7;
+    rect.tag = 0x30;
+    rect.layers = 1;
+    rect.extra = 0;
+    rect.vtx_prog_lo = 0x99B;
+    rect.vtx_prog_hi = 0;
+    rect.next = 0;
+    prim_set_mtx((GfxPrim*) &rect, 2);
+    rect.color.r = fade->rgb[0];
+    rect.color.g = fade->rgb[1];
+    rect.color.b = fade->rgb[2];
+    rect.color.a = fade->alpha;
+    rect.x0 = -320.0f;
+    rect.y0 = -240.0f;
+    rect.z0 = 633.0f;
+    rect.x1 = 320.0f;
+    rect.y1 = 240.0f;
+    rect.z1 = 633.0f;
+    prim_set_blend_mode((GfxPrim*) &rect, 0);
+    gfx_draw_prim((GfxPrim*) &rect);
 }
 
 /* Tints the whole screen with a colour, then draws texture slot 3 over it. */
 void hud_draw_tint(GXColor* color)
 {
-    DrawRect r;
+    DrawRect rect;
     DrawQuad q;
 
     gfx_get_ot();
-    r.flags = 7;
-    r.tag = 0x30;
-    r.layers = 1;
-    r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
-    r.vtx_prog_hi = 0;
-    r.next = 0;
-    prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = color->r;
-    r.color.g = color->g;
-    r.color.b = color->b;
-    r.color.a = color->a;
-    r.x0 = -320.0f;
-    r.y0 = -240.0f;
-    r.z0 = 633.0f;
-    r.x1 = 320.0f;
-    r.y1 = 240.0f;
-    r.z1 = 633.0f;
-    prim_set_blend_mode((GfxPrim*) &r, 3);
-    gfx_draw_prim((GfxPrim*) &r);
+    rect.flags = 7;
+    rect.tag = 0x30;
+    rect.layers = 1;
+    rect.extra = 0;
+    rect.vtx_prog_lo = 0x99B;
+    rect.vtx_prog_hi = 0;
+    rect.next = 0;
+    prim_set_mtx((GfxPrim*) &rect, 2);
+    rect.color.r = color->r;
+    rect.color.g = color->g;
+    rect.color.b = color->b;
+    rect.color.a = color->a;
+    rect.x0 = -320.0f;
+    rect.y0 = -240.0f;
+    rect.z0 = 633.0f;
+    rect.x1 = 320.0f;
+    rect.y1 = 240.0f;
+    rect.z1 = 633.0f;
+    prim_set_blend_mode((GfxPrim*) &rect, 3);
+    gfx_draw_prim((GfxPrim*) &rect);
     q.flags = 0x807;
     q.tag = 0x48;
     q.layers = 1;
@@ -1136,7 +1136,7 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
 {
     HudQuad2 q;
     Mtx m;
-    Vec tmp;
+    Vec pos;
     f32 depth;
     GfxOT* ot;
     int i;
@@ -1161,13 +1161,13 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
     if (w->flags & 0x10000000) {
         math_mtx_euler(m, &w->rot);
         for (i = 0; i < w->count; i++) {
-            tmp.x = w->parts[i].pos.x;
-            tmp.y = w->parts[i].pos.y;
-            tmp.z = w->parts[i].pos.z;
-            PSMTXMultVec(m, &tmp, &tmp);
-            w->parts[i].pos.x = tmp.x;
-            w->parts[i].pos.y = tmp.y;
-            w->parts[i].pos.z = tmp.z;
+            pos.x = w->parts[i].pos.x;
+            pos.y = w->parts[i].pos.y;
+            pos.z = w->parts[i].pos.z;
+            PSMTXMultVec(m, &pos, &pos);
+            w->parts[i].pos.x = pos.x;
+            w->parts[i].pos.y = pos.y;
+            w->parts[i].pos.z = pos.z;
         }
     }
     scale = 0.1f;
@@ -1250,9 +1250,9 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
     GfxOT* ot;
     f32 depth[3];
     int i;
-    Vec* a;
-    Vec* b;
-    f32 d;
+    Vec* p0;
+    Vec* p1;
+    f32 seg_len;
     f32 dy;
     f32 dx;
     f32 dz;
@@ -1297,16 +1297,16 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            b = &t->pts[i + 1];
-            a = &t->pts[i];
-            dx = b->x - a->x;
-            dy = b->y - a->y;
-            dz = b->z - a->z;
+            p1 = &t->pts[i + 1];
+            p0 = &t->pts[i];
+            dx = p1->x - p0->x;
+            dy = p1->y - p0->y;
+            dz = p1->z - p0->z;
             sx = dx * dx;
             sy = dy * dy;
             sz = dz * dz;
-            d = sqrtf(sx + sy + sz);
-            q.v[1].uv.v = t->phase + d / t->length;
+            seg_len = sqrtf(sx + sy + sz);
+            q.v[1].uv.v = t->phase + seg_len / t->length;
         }
         if (math_prim_to_view(&t->pts[i], view, (GfxPrim*) &q, depth)) {
             gfx_submit((GfxPrim*) &q, NULL, 0);
@@ -1324,7 +1324,7 @@ void hud_draw_trail(HudTrail* t)
     u8* cursor;
     GfxOT* ot;
     int i;
-    f32 d;
+    f32 seg_len;
     f32 dy;
     f32 dx;
     f32 dz;
@@ -1380,8 +1380,8 @@ void hud_draw_trail(HudTrail* t)
             sx = dx * dx;
             sy = dy * dy;
             sz = dz * dz;
-            d = sqrtf(sx + sy + sz);
-            q.v[1].uv.v = t->phase + d / t->length;
+            seg_len = sqrtf(sx + sy + sz);
+            q.v[1].uv.v = t->phase + seg_len / t->length;
         }
         q.v[0].pos.x = t->pts[i].x;
         q.v[0].pos.y = t->pts[i].y;

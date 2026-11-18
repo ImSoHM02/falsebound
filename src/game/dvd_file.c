@@ -129,12 +129,12 @@ DvdRequest* dvd_request_pick(void)
 {
     s32 best_priority = 0x80000000; /* INT_MIN */
     DvdRequest* best = NULL;
-    DvdRequest* r;
+    DvdRequest* req;
 
-    for (r = game_dvd.head; r != NULL; r = r->next) {
-        if (best == NULL || r->priority > best_priority) {
-            best_priority = r->priority;
-            best = r;
+    for (req = game_dvd.head; req != NULL; req = req->next) {
+        if (best == NULL || req->priority > best_priority) {
+            best_priority = req->priority;
+            best = req;
         }
     }
     return best;
@@ -299,14 +299,14 @@ DvdRequest* dvd_request_find(s32 key, int by_category)
     DvdLoader* g = &game_dvd;
     BOOL level;
     int shift;
-    DvdRequest* r;
+    DvdRequest* req;
 
     level = OSDisableInterrupts();
     shift = by_category ? 28 : 0;
-    for (r = g->head; r != NULL; r = r->next) {
-        if (r->entry >= 0 && (key < 0 || key == (r->id >> shift))) {
+    for (req = g->head; req != NULL; req = req->next) {
+        if (req->entry >= 0 && (key < 0 || key == (req->id >> shift))) {
             OSRestoreInterrupts(level);
-            return r;
+            return req;
         }
     }
     OSRestoreInterrupts(level);

@@ -974,7 +974,7 @@ s32 model_get_index(s32 slot)
 s32 model_update(s32 slot)
 {
     ModelSlot* m;
-    ModelAnim* a;
+    ModelAnim* anim;
     ModelXform* xf;
     f32 scale;
     f32 least;
@@ -997,17 +997,17 @@ s32 model_update(s32 slot)
         return 0;
     }
     if (m->jobj != NULL) {
-        a = &m->anim;
+        anim = &m->anim;
         xf = &m->xform;
         if (m->pose_overridden) {
-            model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
+            model_select_anim(m, anim->set[0], anim->chan[0].frame, 0.0f);
             model_jobj_anim_all(m);
             m->pose_overridden = 0;
             m->bounds_dirty = 1;
         }
         if (!m->paused) {
-            model_tick_anim(m, a, m->stepping);
-            if (a->dir == 1) {
+            model_tick_anim(m, anim, m->stepping);
+            if (anim->dir == 1) {
                 m->stepping = 1;
             }
         }
@@ -1640,7 +1640,7 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
     f32 step1;
     f32 zero = 0.0f;
     s32 wrapped;
-    HSD_JObj* tmp;
+    HSD_JObj* blend_jobj;
 
     dt = (f32) sys_frame_retraces_get();
     if (advance != 0) {
@@ -1742,13 +1742,13 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
             }
             if (a->set[1] >= 0) {
                 g_model_building = NULL;
-                tmp = model_build_joints(m->scene_data);
-                if (tmp != NULL) {
-                    model_attach_anim(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
-                    HSD_JObjAnimAll(tmp);
-                    model_jobj_blend_tree(m->jobj != NULL ? m->jobj->child : NULL, tmp != NULL ? tmp->child : NULL, a->chan[0].weight,
+                blend_jobj = model_build_joints(m->scene_data);
+                if (blend_jobj != NULL) {
+                    model_attach_anim(blend_jobj, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
+                    HSD_JObjAnimAll(blend_jobj);
+                    model_jobj_blend_tree(m->jobj != NULL ? m->jobj->child : NULL, blend_jobj != NULL ? blend_jobj->child : NULL, a->chan[0].weight,
                                 a->chan[1].weight);
-                    HSD_JObjUnref(tmp);
+                    HSD_JObjUnref(blend_jobj);
                 }
             }
         }
@@ -2029,19 +2029,19 @@ s32 model_blob_shadow(s32 slot)
         p.hdr.flags |= 0x40000;
         prim_set_blend_mode(&p.hdr, 0);
         {
-            GXColor c = { 0, 0, 0, 0x80 };
-            p.v[0].color = c;
+            GXColor color = { 0, 0, 0, 0x80 };
+            p.v[0].color = color;
         }
         p.v[0].pos.x = (bounds[0].x + bounds[1].x) / 2.0f;
         p.v[0].pos.y = 0.0f;
         p.v[0].pos.z = (bounds[0].z + bounds[1].z) / 2.0f;
         {
-            GXColor c = { 0, 0, 0, 0 };
-            p.v[1].color = c;
+            GXColor color = { 0, 0, 0, 0 };
+            p.v[1].color = color;
         }
         {
-            GXColor c = { 0, 0, 0, 0 };
-            p.v[2].color = c;
+            GXColor color = { 0, 0, 0, 0 };
+            p.v[2].color = color;
         }
         p.v[2].pos.x = p.v[0].pos.x + rx;
         p.v[2].pos.y = 0.0f;
@@ -2583,7 +2583,7 @@ s32 model_play_set(s32 slot, s32 set)
 s32 model_cross_fade(s32 slot, s32 set, s32 duration)
 {
     ModelSlot* m;
-    ModelAnim* a;
+    ModelAnim* anim;
     ModelAnimChan* back;
     s8* set0;
     s8* set1;
@@ -2603,27 +2603,27 @@ s32 model_cross_fade(s32 slot, s32 set, s32 duration)
     if (m->no_anim) {
         return 0;
     }
-    a = &m->anim;
-    back = &a->chan[1];
-    set0 = &a->set[0];
-    set1 = &a->set[1];
+    anim = &m->anim;
+    back = &anim->chan[1];
+    set0 = &anim->set[0];
+    set1 = &anim->set[1];
     set = model_resolve_set(m, set);
     length = m->anim_length[set];
     if (length != 0) {
         frames = length;
-        *back = a->chan[0];
+        *back = anim->chan[0];
         *set1 = *set0;
         *set0 = set;
-        if (a->dir == -1) {
-            a->chan[0].frame = frames;
+        if (anim->dir == -1) {
+            anim->chan[0].frame = frames;
         } else {
-            a->chan[0].frame = 0.0f;
+            anim->chan[0].frame = 0.0f;
         }
-        a->chan[0].weight = 0.0f;
-        back->weight = 1.0f - a->chan[0].weight;
-        a->fade_len = duration;
-        a->fade_pos = 0;
-        a->hold_frames = 0;
+        anim->chan[0].weight = 0.0f;
+        back->weight = 1.0f - anim->chan[0].weight;
+        anim->fade_len = duration;
+        anim->fade_pos = 0;
+        anim->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {
@@ -2642,8 +2642,8 @@ s32 model_swap_anim_default(s32 slot)
 s32 model_swap_anim(s32 slot, s32 duration)
 {
     ModelSlot* m;
-    ModelAnim* a;
-    ModelAnimChan tmp;
+    ModelAnim* anim;
+    ModelAnimChan front;
     s8 set;
     ModelAnimChan* back;
     s8* set0;
@@ -2659,20 +2659,20 @@ s32 model_swap_anim(s32 slot, s32 duration)
     if (m->no_anim) {
         return 0;
     }
-    a = &m->anim;
-    set0 = &a->set[0];
-    back = &a->chan[1];
-    set1 = &a->set[1];
+    anim = &m->anim;
+    set0 = &anim->set[0];
+    back = &anim->chan[1];
+    set1 = &anim->set[1];
     if (*set0 >= 0 && (set = *set1) >= 0) {
-        tmp = *back;
-        *back = a->chan[0];
-        a->chan[0] = tmp;
+        front = *back;
+        *back = anim->chan[0];
+        anim->chan[0] = front;
         *set1 = *set0;
         *set0 = set;
-        a->fade_pos = (u8) ((f32) (a->fade_pos * duration) / (f32) a->fade_len);
-        a->fade_len = duration;
-        a->fade_pos = a->fade_len - a->fade_pos;
-        a->hold_frames = 0;
+        anim->fade_pos = (u8) ((f32) (anim->fade_pos * duration) / (f32) anim->fade_len);
+        anim->fade_len = duration;
+        anim->fade_pos = anim->fade_len - anim->fade_pos;
+        anim->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {
@@ -2685,7 +2685,7 @@ s32 model_swap_anim(s32 slot, s32 duration)
 s32 model_play_anim(s32 slot, s32 set)
 {
     ModelSlot* m;
-    ModelAnim* a;
+    ModelAnim* anim;
     s8* set0;
     s8* set1;
     u32 length;
@@ -2704,22 +2704,22 @@ s32 model_play_anim(s32 slot, s32 set)
     if (m->no_anim) {
         return 0;
     }
-    a = &m->anim;
-    set0 = &a->set[0];
-    set1 = &a->set[1];
+    anim = &m->anim;
+    set0 = &anim->set[0];
+    set1 = &anim->set[1];
     set = model_resolve_set(m, set);
     length = m->anim_length[set];
     if (length != 0) {
         frames = length;
         *set1 = -1;
         *set0 = set;
-        if (a->dir == -1) {
-            a->chan[0].frame = frames;
+        if (anim->dir == -1) {
+            anim->chan[0].frame = frames;
         } else {
-            a->chan[0].frame = 0.0f;
+            anim->chan[0].frame = 0.0f;
         }
-        a->chan[0].weight = 1.0f;
-        a->hold_frames = 0;
+        anim->chan[0].weight = 1.0f;
+        anim->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {

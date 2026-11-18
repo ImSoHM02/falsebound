@@ -796,22 +796,22 @@ int light_shadow_prepass(void)
         PSVECNormalize(&lightpos, &dir);
         n = 0;
         for (q = 0; q < 40; q++) {
-            f32 t;
+            f32 ray_t;
 
             if (!(flags[q] & 1)) {
                 continue;
             }
-            t = 0.0f;
+            ray_t = 0.0f;
             if (j) {
                 PSVECSubtract(&lightpos, &pos[q], &dir);
                 PSVECNormalize(&dir, &dir);
             }
             if (dir.y) {
-                t = pos[q].y / dir.y;
+                ray_t = pos[q].y / dir.y;
             }
-            shadow_vec.x = -(dir.x * t);
+            shadow_vec.x = -(dir.x * ray_t);
             shadow_vec.y = -pos[q].y;
-            shadow_vec.z = -(dir.z * t);
+            shadow_vec.z = -(dir.z * ray_t);
             if (light_shadow_cull_dist > 0.0f) {
                 f32 d1;
                 f32 d2;
@@ -849,7 +849,7 @@ int light_shadow_prepass(void)
         n = 0;
         for (q = 0; q < 40; q++) {
             HSD_JObj* jobj;
-            f32 r;
+            f32 radius_q;
 
             if (!(flags[q] & 2)) {
                 continue;
@@ -858,15 +858,15 @@ int light_shadow_prepass(void)
             if (jobj == NULL || model_get_alpha(q) <= 0) {
                 continue;
             }
-            r = model_get_radius_bounds(q);
-            if (r > 0.0f) {
+            radius_q = model_get_radius_bounds(q);
+            if (radius_q > 0.0f) {
                 if (!j) {
-                    r *= 1.2f;
+                    radius_q *= 1.2f;
                 }
-                HSD_ViewingRectAddSphere(&rect, &pos[q], r);
+                HSD_ViewingRectAddSphere(&rect, &pos[q], radius_q);
                 HSD_ShadowAddObject(light->shadow, jobj);
                 n++;
-                radius[q] = r;
+                radius[q] = radius_q;
                 flags[q] |= 4;
             }
         }
