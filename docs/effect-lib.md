@@ -68,7 +68,7 @@ and `r0`/`g0`/`b0`.. for colour bytes, `u0`/`u1`/`v0`/`v1` for texture bounds, a
 types are `Fx<Body><Role>` (`FxOrbit64cPlaceR2Work`). Locals that a module's own macros
 use keep the name the macros expect.
 
-Folder names. The library folders say what their bodies draw; the function names inside keep their old prefixes (`fx_gr45_*` in `spark_grid384/`), so a folder's old name is the prefix of its bodies. The family headers in `include/effect/lib/` follow their folder (`fxgr45.h` became `fxspark_grid384.h`, `fxmb.h` `fxmotes_burst.h`); `ra`, `scr`, `part` and `grid150` had no header of their own (`fxra.h` keeps its name: Ra is the monster). Old and new folder names:
+Folder names. The library folders say what their bodies draw; the function names inside keep their old prefixes (`fx_gr45_*` in `spark_grid384/`), so a folder's old name is the prefix of its bodies. The family headers in `include/effect/lib/` follow their folder (`fxgr45.h` became `fxspark_grid384.h`, `fxmb.h` `fxmotes_burst.h`); `scr`, `part` and `grid150` have no header of their own, and `fxra.h` keeps its name (Ra is the monster). Prim headers in the bodies use the `GFX_PRIM_*`, `GFX_VTX_PROG_*` and `GFX_PRIM_SIZE_*` constants of `include/game/gxstate.h` (handbook 2.4). Old and new folder names:
 
 | Old | New |
 |---|---|
