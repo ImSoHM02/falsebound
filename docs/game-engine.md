@@ -2248,9 +2248,11 @@ flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased (`SAVE
 **The card flows and their messages.** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
 changes it, so a card in slot B is never looked at. `card_screen_start(mode)` starts one of three flows: 1 the card check of NEW GAME
 (title, NEW GAME, STORY: `save_flow_check`), 2 LOAD GAME (`save_flow_load`), 3-5 a save (`save_flow_save(mode - 3)`; 3 and 4 from
-the hub (`HUBFLAG_SAVE_A`, `HUBFLAG_SAVE_B`), 5 from the title's state 0xB, which it enters when Joey's story is cleared and a ranking
+the hub (`HUBFLAG_SAVE_A`, `HUBFLAG_SAVE_B`), 5 from the title's state `TITLE_CARD_B` (0xB), which it enters when Joey's story is cleared and a ranking
 exists; the debug menu starts modes 2 and 3 too). Every step stores the text id it wants in `SaveCtx.message` and the flow copies the
-one to show into `shown_message` (the ids are named `SAVE_MSG_*` in save.h), which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
+one to show into `shown_message` (the ids are named `SAVE_MSG_*` in save.h), which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B). The three flows step through one
+set of menu states in `SaveCtx.state` (`SAVE_STATE_*` in save.h: mount, open, read, space check, format, create, write, the
+questions, the error message, the result and the three closing states that report done, cancelled or erased).
 
 * Save: mount (`CARDProbeEx`, a sector size other than 0x2000 gives 0x63F; `CARDMountAsync`; `CARDCheckAsync`), `CARDOpen` (found:
   the overwrite question 0x644 with No selected; not found: the space check), `CARDFreeBlocks` (at least 0x6000 bytes and 1 free file,
