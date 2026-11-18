@@ -34,6 +34,19 @@
  * is tested as "active" everywhere) and add their own state after +0x3C.
  * Field meanings are inferred from the single consumer.
  */
+/* Bits of the flags word that starts every HUD record (Sprite2D, HubBar, HudTrail, HudSparks), as the draw functions
+   in hud.c read them. */
+#define HUD_LINEAR 0x8000          /* Sprite2D: the texture is filtered (linear min and mag filter) */
+#define HUD_BIT_LINEAR 15
+#define HUD_SCREEN 0x80000         /* Sprite2D, HubBar: drawn at once in screen space (else queued, a bar through the
+                                      view matrix) */
+#define HUD_BAR_MIRROR 0x100000    /* HubBar in screen space: a mirrored copy below it */
+#define HUD_SPARK_IN_VIEW 0x100000 /* HudSparks: set while drawing, the current particle projected into the view */
+#define HUD_SPARKS_GROW 0x8000000  /* HudSparks: particles grow with age */
+#define HUD_TRAIL_SCROLL 0x10000000 /* HudTrail: the texture scrolls along the ribbon */
+#define HUD_SPARKS_ROTATE 0x10000000 /* HudSparks: rotate the particles once by rot */
+#define HUD_FROZEN 0x20000000      /* HudTrail, HudSparks: no scroll or ageing (draw_count not counted) */
+
 typedef struct Sprite2D {
     /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit
                                       0 on widgets: active */

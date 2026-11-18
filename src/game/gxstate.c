@@ -607,7 +607,7 @@ void gfx_fill_backdrop(void)
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
-    q.hdr.flags |= 0x50000;
+    q.hdr.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_Z_WRITE;
 #ifdef TARGET_PC
     q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else

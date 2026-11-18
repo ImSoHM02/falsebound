@@ -40,6 +40,12 @@
 /* bit 31: set with HUBFLAG_SAVE_B after the last mission: when the save screen is done, play the ending movie (mode
    9) */
 #define HUBFLAG_ENDING 0x80000000
+#define HUBBIT_START_MISSION 0
+#define HUBBIT_OPEN_CARDS 10
+#define HUBBIT_TO_TITLE 11
+#define HUBBIT_SAVE_A 18
+#define HUBBIT_SAVE_B 19
+#define HUBBIT_ENDING 31
 
 /* Window flag bits (HubScene.info_flags and HubScene.opt_flags): active, fade in, fade out. */
 #define HUBWIN_ACTIVE 0x00000001
@@ -47,11 +53,19 @@
 #define HUBWIN_CLOSING 0x00008000 /* bit 15: alpha counts down to 0, then bit 0 clears */
 #define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
 #define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
+#define HUBWIN_BIT_ACTIVE 0
+#define HUBWIN_BIT_OPEN_SOUND 1
+#define HUBWIN_BIT_CANCEL_SOUND 2
+#define HUBWIN_BIT_OPENING 14
+#define HUBWIN_BIT_CLOSING 15
 
 /* Bits of HubFade.flags (also MapScene.fade_flags). */
 #define FADE_ACTIVE 0x00000001 /* bit 0: the overlay is drawn */
 #define FADE_IN     0x00004000 /* bit 14: alpha counts down to 0, then bits 14 and 0 clear */
 #define FADE_OUT    0x00008000 /* bit 15: alpha counts up to 0x80, then bit 15 clears */
+#define FADE_BIT_ACTIVE 0
+#define FADE_BIT_IN 14
+#define FADE_BIT_OUT 15
 
 /* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
@@ -94,6 +108,13 @@ typedef struct HudPanel {
     /* 0x4C */ u16 msg[6];
 } HudPanel; /* size 0x58 */
 GAME_STATIC_ASSERT(assert_sizeof_HudPanel, sizeof(HudPanel) == 0x58);
+/* Bits of HudPanel.flags. */
+#define HUD_PANEL_SHOWN 1
+#define HUD_PANEL_BIT_SHOWN 0
+#define HUD_PANEL_BIT_ROW 20                          /* bit of row 0 */
+#define HUD_PANEL_ROW_LIT(i) (1 << ((i) + HUD_PANEL_BIT_ROW)) /* the row stays at full alpha (the old panel hides it) */
+#define HUD_PANEL_SWAP 0x80000000                     /* refill the hidden panel and swap the two */
+#define HUD_PANEL_BIT_SWAP 31
 
 /* One command of a script (ScriptCmd of map_types.h) seen as the hub interpreter reads it. */
 typedef struct HubCmd {

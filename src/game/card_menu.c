@@ -1814,7 +1814,7 @@ int cmenu_draw_preview_shadow(int idx, u8 alpha)
         return 0;
     }
     img = desc->image;
-    q.flags = 0x806;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.tag = 0x70;
     q.layers = 3;
     q.extra = 0;

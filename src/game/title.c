@@ -1342,7 +1342,7 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     }
     x -= 320.0f;
     y -= 240.0f;
-    q.flags = 0x8807;
+    q.flags = GFX_PRIM_TEX_LAYERS | GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     q.tag = 0x90;
     q.layers = 1;
     q.extra = 0;

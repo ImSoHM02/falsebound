@@ -1222,7 +1222,7 @@ s32 model_draw_queue(ModelDrawReq* req, s32 sorted, Vec* pos)
         }
         prio = 4.0f * math_view_depth(0, pos);
     } else {
-        cmd.hdr.flags |= 0x20000;
+        cmd.hdr.flags |= GFX_PRIM_OVERLAY;
     }
     gfx_submit(&cmd.hdr, gfx_get_ot(), prio);
     return 1;
@@ -1588,7 +1588,7 @@ void model_pass_clear_quad(s32 restore)
         q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
         q.vtx_prog_hi = 0;
         q.next = 0;
-        q.flags |= 0x50000;
+        q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_Z_WRITE;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 2, 0);
         prim_set_mtx((GfxPrim*) &q, 2);
         {

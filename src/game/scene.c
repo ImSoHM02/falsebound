@@ -787,7 +787,7 @@ void disc_error_draw(int disc)
 #else
         q.hdr.next = NULL;
 #endif
-        q.hdr.flags |= 0x40000;
+        q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 2);
         {
@@ -847,7 +847,7 @@ void pause_overlay_draw(void)
 #else
     q.hdr.next = NULL;
 #endif
-    q.hdr.flags |= 0x40000;
+    q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_blend_mode(&q.hdr, 0);
     prim_set_mtx(&q.hdr, 2);
     {
@@ -1435,7 +1435,7 @@ void scene_draw_3d(void)
                         static const GfxUV uv3 = { 0.0f, 1.0f };
                         GfxQuad4Prim p;
 
-                        p.hdr.flags = 0x806;
+                        p.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
                         p.hdr.count_m1 = 3;
                         p.hdr.tag = 0x70;
                         p.hdr.tex_layers = 0;
@@ -1490,7 +1490,7 @@ void scene_draw_3d(void)
 
                     ot = gfx_get_ot();
                     angle = 0;
-                    p.hdr.flags = 0x806;
+                    p.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
                     p.hdr.tag = 0x70;
                     p.hdr.count_m1 = 3;
                     p.hdr.tex_layers = 0;
@@ -1500,7 +1500,7 @@ void scene_draw_3d(void)
 #else
                     p.hdr.next = NULL;
 #endif
-                    p.hdr.flags |= 0x20000;
+                    p.hdr.flags |= GFX_PRIM_OVERLAY;
                     prim_set_main_tex(&p.hdr, 0);
                     p.color = tc;
                     p.v[0].uv = uv0;

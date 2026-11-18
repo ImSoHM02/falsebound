@@ -521,6 +521,13 @@ typedef struct MapPopup {
     /* 0x1F */ u8 pad1F;
 } MapPopup;
 GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
+/* Bits of MapPopup.flags (masks; MAP_POPUP_BIT_* are the bit numbers TestBit takes). */
+#define MAP_POPUP_OPEN 1          /* the window is shown */
+#define MAP_POPUP_FADE_IN 0x4000  /* alpha rises to 0x80 */
+#define MAP_POPUP_FADE_OUT 0x8000 /* alpha falls to 0, then the window closes */
+#define MAP_POPUP_BIT_OPEN 0
+#define MAP_POPUP_BIT_FADE_IN 14
+#define MAP_POPUP_BIT_FADE_OUT 15
 
 /*
  * Core of the map scene state (the identified head of the object at

@@ -256,7 +256,7 @@ int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 
     if (h < 0.0f) {
         h = 0.0f;
     }
-    q.flags = 0x807;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
@@ -454,7 +454,7 @@ int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cel
     if (h < 0.0f) {
         h = 24.0f;
     }
-    q.flags = 0x807;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
@@ -692,7 +692,7 @@ int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, 
         MTXRotRad(m, 'z', rot);
         PSMTXMultVecArray(m, pts, pts, 4);
     }
-    p.hdr.flags = 0x806;
+    p.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     pts[0].x += x;
     pts[0].y += y;
     pts[1].x += x;
@@ -787,7 +787,7 @@ int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
     img = desc->image;
     x = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
     y = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
-    q.hdr.flags = 0x807;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
     q.hdr.tag = 0x48;
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
@@ -815,7 +815,7 @@ int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
     q.p1.x = (f32) (x + img->width);
     q.p1.y = (f32) (y + img->height);
     gfx_draw_prim(&q.hdr);
-    p.hdr.flags = 0x806;
+    p.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     p.hdr.count_m1 = 3;
     p.hdr.tag = 0x70;
     p.hdr.tex_layers = 0;
@@ -1230,7 +1230,7 @@ void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color)
         x = (int) ((f32) x - 320.0f);
         y = (int) ((f32) y - 240.0f);
         gfx_set_line_width(0x30, 5);
-        q.flags = 0x802;
+        q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_LINE_STRIP;
         q.tag = 0x48;
         q.layers = 1;
         q.extra = 0;

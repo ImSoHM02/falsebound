@@ -89,7 +89,7 @@ void hub_enter(s32 arg)
     hub_panel_cur = 0;
     hud_panel_init(&hub_panel[0], 0x1AA, 0xE4, 0x80);
     hud_panel_init(&hub_panel[1], 0x1AA, 0xE4, 0);
-    hub_panel[0].flags |= 1;
+    hub_panel[0].flags |= HUD_PANEL_SHOWN;
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         h->fade.flags = FADE_ACTIVE;
         h->fade.draw_count = 0;
@@ -106,7 +106,7 @@ void hub_enter(s32 arg)
     ui_frame_set_palette(1, 0, 0x386C, 0xDAFA, 0xFFFF);
     ui_frame_set_palette(2, 0, 0x386C, 0xDAFA, 0xFFFF);
     ui_font_set_palette(0, 0, 0x800C, 0xFFFF);
-    h->bg.flags = 0x80000;
+    h->bg.flags = HUD_SCREEN;
     h->bg.draw_count = 0;
     h->bg.blend = 0;
     h->bg.group = 0;
@@ -160,7 +160,7 @@ void hub_draw_hud(void)
     h->bg.image = asset_get_image(h->bg.group, h->bg.index, h->bg.sub);
     hub_draw_bg(h);
     hub_draw_icons(q = &g_hub);
-    if (TestBit(hub_panel[1 - hub_panel_cur].flags, 0x1F)) {
+    if (TestBit(hub_panel[1 - hub_panel_cur].flags, HUD_PANEL_BIT_SWAP)) {
         s32* pi = hub_panel[0].icon;
         s32* pl = hub_panel[0].len;
         u16* pm = hub_panel[0].msg;
@@ -174,40 +174,40 @@ void hub_draw_hud(void)
             hud_panel_set_row(&hub_panel[idx], 1, 0, 0xAA);
             if (hub_panel[0].len[1] == hub_panel[1].len[1] && hub_panel[0].icon[1] == hub_panel[1].icon[1]
                 && hub_panel[0].msg[1] == hub_panel[1].msg[1]) {
-                hub_panel[0].flags |= 0x200000;
-                hub_panel[1].flags |= 0x200000;
+                hub_panel[0].flags |= HUD_PANEL_ROW_LIT(1);
+                hub_panel[1].flags |= HUD_PANEL_ROW_LIT(1);
             }
             hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 3, 1, 0xA9);
             if (hub_panel[0].len[3] == hub_panel[1].len[3] && hub_panel[0].icon[3] == hub_panel[1].icon[3]
                 && hub_panel[0].msg[3] == hub_panel[1].msg[3]) {
-                hub_panel[0].flags |= 0x800000;
-                hub_panel[1].flags |= 0x800000;
+                hub_panel[0].flags |= HUD_PANEL_ROW_LIT(3);
+                hub_panel[1].flags |= HUD_PANEL_ROW_LIT(3);
             }
         } else if (h->mode != 1 && h->mode != 4) {
             if (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) {
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 0, 0, 0xAB);
                 if (hub_panel[0].len[0] == hub_panel[1].len[0] && hub_panel[0].icon[0] == hub_panel[1].icon[0]
                     && hub_panel[0].msg[0] == hub_panel[1].msg[0]) {
-                    hub_panel[0].flags |= 0x100000;
-                    hub_panel[1].flags |= 0x100000;
+                    hub_panel[0].flags |= HUD_PANEL_ROW_LIT(0);
+                    hub_panel[1].flags |= HUD_PANEL_ROW_LIT(0);
                 }
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 1, 3, 0xAC);
                 if (hub_panel[0].len[1] == hub_panel[1].len[1] && hub_panel[0].icon[1] == hub_panel[1].icon[1]
                     && hub_panel[0].msg[1] == hub_panel[1].msg[1]) {
-                    hub_panel[0].flags |= 0x200000;
-                    hub_panel[1].flags |= 0x200000;
+                    hub_panel[0].flags |= HUD_PANEL_ROW_LIT(1);
+                    hub_panel[1].flags |= HUD_PANEL_ROW_LIT(1);
                 }
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 2, 4, 0xAD);
                 if (hub_panel[0].len[2] == hub_panel[1].len[2] && hub_panel[0].icon[2] == hub_panel[1].icon[2]
                     && hub_panel[0].msg[2] == hub_panel[1].msg[2]) {
-                    hub_panel[0].flags |= 0x400000;
-                    hub_panel[1].flags |= 0x400000;
+                    hub_panel[0].flags |= HUD_PANEL_ROW_LIT(2);
+                    hub_panel[1].flags |= HUD_PANEL_ROW_LIT(2);
                 }
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 4, 0xA, 0xAE);
                 if (hub_panel[0].len[4] == hub_panel[1].len[4] && hub_panel[0].icon[4] == hub_panel[1].icon[4]
                     && hub_panel[0].msg[4] == hub_panel[1].msg[4]) {
-                    hub_panel[0].flags |= 0x1000000;
-                    hub_panel[1].flags |= 0x1000000;
+                    hub_panel[0].flags |= HUD_PANEL_ROW_LIT(4);
+                    hub_panel[1].flags |= HUD_PANEL_ROW_LIT(4);
                 }
             }
         }
@@ -216,26 +216,26 @@ void hub_draw_hud(void)
         ((HudPanel*)((u8*)hub_panel + hub_panel_cur * 0x58))->flags |= 1;
     }
     if (!step_up_u8(&hub_panel[hub_panel_cur].alpha, 0x80, 0x10)) {
-        hub_panel[hub_panel_cur].flags &= ~0x100000;
-        hub_panel[hub_panel_cur].flags &= ~0x200000;
-        hub_panel[hub_panel_cur].flags &= ~0x400000;
-        hub_panel[hub_panel_cur].flags &= ~0x800000;
-        hub_panel[hub_panel_cur].flags &= ~0x1000000;
-        hub_panel[hub_panel_cur].flags &= ~0x2000000;
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(0);
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(1);
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(2);
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(3);
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(4);
+        hub_panel[hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(5);
     }
     if (!step_down_u8(&hub_panel[1 - hub_panel_cur].alpha, 0, 0x10)) {
-        hub_panel[1 - hub_panel_cur].flags &= ~0x100000;
-        hub_panel[1 - hub_panel_cur].flags &= ~0x200000;
-        hub_panel[1 - hub_panel_cur].flags &= ~0x400000;
-        hub_panel[1 - hub_panel_cur].flags &= ~0x800000;
-        hub_panel[1 - hub_panel_cur].flags &= ~0x1000000;
-        hub_panel[1 - hub_panel_cur].flags &= ~0x2000000;
-        hub_panel[1 - hub_panel_cur].flags &= ~1;
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(0);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(1);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(2);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(3);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(4);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(5);
+        hub_panel[1 - hub_panel_cur].flags &= ~HUD_PANEL_SHOWN;
     }
-    if (TestBit(hub_panel[1 - hub_panel_cur].flags, 0)) {
+    if (TestBit(hub_panel[1 - hub_panel_cur].flags, HUD_PANEL_BIT_SHOWN)) {
         hud_panel_draw(&hub_panel[1 - hub_panel_cur]);
     }
-    if (TestBit(hub_panel[hub_panel_cur].flags, 0)) {
+    if (TestBit(hub_panel[hub_panel_cur].flags, HUD_PANEL_BIT_SHOWN)) {
         hud_panel_draw(&hub_panel[hub_panel_cur]);
     }
     ui_draw_frame_alpha(1, 410.0f, 416.0f, 146.0f, 48.0f, h->ui_alpha);
@@ -247,13 +247,13 @@ void hub_draw_hud(void)
     } else {
         step_down_u8(&h->ui_alpha, 0, 0x10);
     }
-    if (TestBit(h->info_flags, 0)) {
+    if (TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
         hub_draw_info(w = &g_hub);
     }
-    if (TestBit(h->opt_flags, 0)) {
+    if (TestBit(h->opt_flags, HUBWIN_BIT_ACTIVE)) {
         hub_draw_options();
     }
-    if (TestBit(h->fade.flags, 0)) {
+    if (TestBit(h->fade.flags, FADE_BIT_ACTIVE)) {
         hud_draw_fade(&h->fade);
     }
     if (h->mode == 4) {
@@ -269,12 +269,12 @@ static void hub_draw_info(HubScene* hw)
 {
     GXColor icol = { 0x80, 0x80, 0x80, 0x00 };
 
-    if (TestBit(hw->info_flags, 14) && !step_up_u8(&hw->info_alpha, 0x80, 0x10)) {
-        hw->info_flags &= ~0x4000;
+    if (TestBit(hw->info_flags, HUBWIN_BIT_OPENING) && !step_up_u8(&hw->info_alpha, 0x80, 0x10)) {
+        hw->info_flags &= ~HUBWIN_OPENING;
     }
-    if (TestBit(hw->info_flags, 15) && !step_down_u8(&hw->info_alpha, 0, 0x10)) {
-        hw->info_flags &= ~0x8000;
-        hw->info_flags &= ~1;
+    if (TestBit(hw->info_flags, HUBWIN_BIT_CLOSING) && !step_down_u8(&hw->info_alpha, 0, 0x10)) {
+        hw->info_flags &= ~HUBWIN_CLOSING;
+        hw->info_flags &= ~HUBWIN_ACTIVE;
     }
     ui_draw_frame_alpha(1, (f32)hw->info_x, (f32)hw->info_y, (f32)hw->info_w, (f32)hw->info_h, hw->info_alpha);
     icol.a = hw->info_alpha;
@@ -295,7 +295,7 @@ static void hub_init_icons(HubScene* hub)
     hub->unk78 = 0;
     hub->icon_mask = 0;
     hub->blink = 0;
-    hub->icon.flags = 0x80000;
+    hub->icon.flags = HUD_SCREEN;
     hub->icon.draw_count = 0;
     hub->icon.blend = 0;
     hub->icon.group = 0;
@@ -349,19 +349,19 @@ void hub_update(void)
 {
     HubScene* h = &g_hub;
 
-    if (TestBit(h->flags, 0xB)) {
+    if (TestBit(h->flags, HUBBIT_TO_TITLE)) {
         dbg_var_set(8, 1);
         scene_request_replace(8, 0);
         h->flags &= ~HUBFLAG_TO_TITLE;
         return;
     }
-    if (TestBit(h->flags, 0xA)) {
+    if (TestBit(h->flags, HUBBIT_OPEN_CARDS)) {
         dbg_var_set(1, 0);
         scene_request_push(1, 0);
         h->flags &= ~HUBFLAG_OPEN_CARDS;
         return;
     }
-    if (TestBit(h->flags, 0)) {
+    if (TestBit(h->flags, HUBBIT_START_MISSION)) {
         snd_play(BGM_FADE_TRACK);
         dbg_var_set(6, h->stage);
         mission_setup_player();
@@ -375,11 +375,11 @@ void hub_update(void)
         hub_update_menu();
     } else if (h->mode == 1) {
         int card_res;
-        if (TestBit(h->flags, 0x12)) {
+        if (TestBit(h->flags, HUBBIT_SAVE_A)) {
             card_screen_start(3);
             h->flags &= ~HUBFLAG_SAVE_A;
         }
-        if (TestBit(h->flags, 0x13)) {
+        if (TestBit(h->flags, HUBBIT_SAVE_B)) {
             card_screen_start(4);
             h->flags &= ~HUBFLAG_SAVE_B;
         }
@@ -387,10 +387,10 @@ void hub_update(void)
         if (card_res >= 4 || card_res < 2) {
             return;
         }
-        if (TestBit(h->flags, 0x1F)) {
+        if (TestBit(h->flags, HUBBIT_ENDING)) {
             h->mode = 9;
         } else {
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
             h->mode = 0;
         }
     } else if (h->mode == 9) {
@@ -464,7 +464,7 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
             g_hub_script.pc = g_hub_script.entry_a;
             g_hub_script.sp = 0;
             g_hub_script.cmd = (HubCmd*) map_script_cmd(g_hub_script.pc);
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
     }
 }
@@ -746,28 +746,28 @@ void hub_update_menu(void)
 
     if (h->mode == 0 && (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && !(game_get_flags() & GAME_FLAG_WAITING)) {
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A)) {
-            if (TestBit(h->info_flags, 0)) {
+            if (TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
                 snd_play(SE_PAGE);
-                h->info_flags |= 0x8000;
+                h->info_flags |= HUBWIN_CLOSING;
             } else {
                 snd_play(SE_DECIDE);
                 h->flags |= HUBFLAG_OPEN_CARDS;
             }
         }
-        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_Y) && !TestBit(h->info_flags, 0)) {
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_Y) && !TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
             snd_play(SE_DECIDE);
             h->mode = 2;
-            h->opt_flags |= 1;
-            h->opt_flags &= ~0x8000;
-            h->opt_flags |= 0x4000;
-            h->opt_flags |= 2;
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            h->opt_flags |= HUBWIN_ACTIVE;
+            h->opt_flags &= ~HUBWIN_CLOSING;
+            h->opt_flags |= HUBWIN_OPENING;
+            h->opt_flags |= HUBWIN_OPEN_SOUND;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
-        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_Z) && !TestBit(h->info_flags, 0)) {
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_Z) && !TestBit(h->info_flags, HUBWIN_BIT_ACTIVE)) {
             snd_play(SE_DECIDE);
             h->mode = 1;
             h->flags |= HUBFLAG_SAVE_A;
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START)) {
             if (hub_army_ready()) {
@@ -775,9 +775,9 @@ void hub_update_menu(void)
                 h->flags |= HUBFLAG_START_MISSION;
             } else {
                 snd_play(SE_ERROR);
-                h->info_flags |= 1;
-                h->info_flags &= ~0x8000;
-                h->info_flags |= 0x4000;
+                h->info_flags |= HUBWIN_ACTIVE;
+                h->info_flags &= ~HUBWIN_CLOSING;
+                h->info_flags |= HUBWIN_OPENING;
             }
         }
     }
@@ -853,17 +853,17 @@ void hub_update_menu(void)
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A)) {
             snd_play(SE_DECIDE);
             h->mode = 0;
-            h->opt_flags |= 0x8000;
-            h->opt_flags &= ~0x4000;
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            h->opt_flags |= HUBWIN_CLOSING;
+            h->opt_flags &= ~HUBWIN_OPENING;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
         if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_B)) {
             snd_play(SE_CANCEL);
             h->mode = 0;
-            h->opt_flags |= 0x8000;
-            h->opt_flags &= ~0x4000;
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
-            h->opt_flags |= 4;
+            h->opt_flags |= HUBWIN_CLOSING;
+            h->opt_flags &= ~HUBWIN_OPENING;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
+            h->opt_flags |= HUBWIN_CANCEL_SOUND;
         }
     }
 }
@@ -885,7 +885,7 @@ void hub_init_options(void)
     h->opt_h = 0x145;
     h->opt_swap_off = 0;
     for (i = 0; i < 2; i++) {
-        h->bar[i].flags = 0x180000;
+        h->bar[i].flags = HUD_SCREEN | HUD_BAR_MIRROR;
         h->bar[i].draw_count = 0;
         h->bar[i].blend = 0;
         h->bar[i].c[0][1] = h->bar[i].c[1][1] = 0x20;
@@ -932,28 +932,28 @@ void hub_draw_options(void)
     f32 w3;
     f32 bar_w;
 
-    if (TestBit(h->opt_flags, 14) && !step_up_u8(&h->opt_alpha, 0x80, 0x10)) {
-        h->opt_flags &= ~0x4000;
+    if (TestBit(h->opt_flags, HUBWIN_BIT_OPENING) && !step_up_u8(&h->opt_alpha, 0x80, 0x10)) {
+        h->opt_flags &= ~HUBWIN_OPENING;
     }
-    if (TestBit(h->opt_flags, 15) && !step_down_u8(&h->opt_alpha, 0, 0x10)) {
-        h->opt_flags &= ~0x8000;
-        h->opt_flags &= ~1;
+    if (TestBit(h->opt_flags, HUBWIN_BIT_CLOSING) && !step_down_u8(&h->opt_alpha, 0, 0x10)) {
+        h->opt_flags &= ~HUBWIN_CLOSING;
+        h->opt_flags &= ~HUBWIN_ACTIVE;
     }
-    if (TestBit(h->opt_flags, 1)) {
+    if (TestBit(h->opt_flags, HUBWIN_BIT_OPEN_SOUND)) {
         h->saved_se_vol = snd_get_vol_a();
         h->saved_bgm_vol = snd_get_vol_b();
         h->saved_stereo = snd_get_stereo();
         h->opt_stereo = 1 - h->saved_stereo;
         h->opt_swap_off = h->saved_swap_off = game_get_swap_off();
-        h->opt_flags &= ~2;
+        h->opt_flags &= ~HUBWIN_OPEN_SOUND;
     }
-    if (TestBit(h->opt_flags, 2)) {
+    if (TestBit(h->opt_flags, HUBWIN_BIT_CANCEL_SOUND)) {
         snd_set_vol_a(h->saved_se_vol);
         snd_set_vol_b(h->saved_bgm_vol);
         snd_set_stereo(h->saved_stereo);
         h->opt_stereo = 1 - h->saved_stereo;
         game_set_swap_off(h->saved_swap_off);
-        h->opt_flags &= ~4;
+        h->opt_flags &= ~HUBWIN_CANCEL_SOUND;
     }
     vol_b = snd_get_vol_b();
     vol_a = snd_get_vol_a();
@@ -1043,11 +1043,11 @@ void hub_draw_intro_text(void)
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         if (h->timer == 0x78) {
             h->mode = 0;
-            hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+            hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
         }
     } else if (h->timer == 0x5A) {
         h->mode = 0;
-        hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
+        hub_panel[1 - hub_panel_cur].flags |= HUD_PANEL_SWAP;
     }
     shadow.a = h->text_alpha;
     text.a = h->text_alpha;

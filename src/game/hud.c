@@ -875,7 +875,7 @@ void hud_draw_bar(HubBar* bar, MtxPtr view)
     q.v[1].color = *(GXColor*) bar->c[1];
     q.v[2].color = *(GXColor*) bar->c[2];
     q.v[3].color = *(GXColor*) bar->c[3];
-    if (bar->flags & 0x80000) {
+    if (bar->flags & HUD_SCREEN) {
         prim_set_mtx((GfxPrim*) &q, 2);
         q.v[0].pos.x = bar->v[0].x;
         q.v[0].pos.y = bar->v[0].y;
@@ -890,7 +890,7 @@ void hud_draw_bar(HubBar* bar, MtxPtr view)
         q.v[3].pos.y = bar->v[3].y;
         q.v[3].pos.z = 633.0f;
         gfx_draw_prim((GfxPrim*) &q);
-        if (bar->flags & 0x100000) {
+        if (bar->flags & HUD_BAR_MIRROR) {
             q.v[0].pos.x = bar->v[0].x;
             q.v[0].pos.y = bar->v[3].y + (bar->v[3].y - bar->v[0].y);
             q.v[0].pos.z = 633.0f;
@@ -931,7 +931,7 @@ void hud_draw_sprite(Sprite2D* s)
     q.next = 0;
     if (s->image != NULL) {
         q.flags |= GFX_PRIM_Z_ALWAYS;
-        prim_set_tex((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
+        prim_set_tex((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> HUD_BIT_LINEAR) & 1, (s->flags >> HUD_BIT_LINEAR) & 1);
     } else {
         q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
@@ -950,7 +950,7 @@ void hud_draw_sprite(Sprite2D* s)
     q.v[1].pos.x = s->x + s->w;
     q.v[1].pos.y = s->y + s->h;
     q.v[1].pos.z = 633.0f;
-    if (s->flags & 0x80000) {
+    if (s->flags & HUD_SCREEN) {
         gfx_draw_prim((GfxPrim*) &q);
     } else {
         gfx_submit((GfxPrim*) &q, ot, 0);
@@ -972,7 +972,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     ot = gfx_get_ot();
     hw = r->s.w / 2.0f;
     hh = r->s.h / 2.0f;
-    q.flags = 0x806;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.tag = 0x70;
     q.layers = 3;
     q.extra = 0;
@@ -981,7 +981,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     q.next = 0;
     if (r->s.image != NULL) {
         q.flags |= GFX_PRIM_Z_ALWAYS;
-        prim_set_tex((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
+        prim_set_tex((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> HUD_BIT_LINEAR) & 1, (r->s.flags >> HUD_BIT_LINEAR) & 1);
         prim_set_blend_mode((GfxPrim*) &q, r->s.blend);
     }
     prim_set_mtx((GfxPrim*) &q, 2);
@@ -1029,7 +1029,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     q.v[2].uv.v = r->s.v1;
     q.v[3].uv.u = r->s.u0;
     q.v[3].uv.v = r->s.v1;
-    if (r->s.flags & 0x80000) {
+    if (r->s.flags & HUD_SCREEN) {
         gfx_draw_prim((GfxPrim*) &q);
     } else {
         gfx_submit((GfxPrim*) &q, ot, 0);
@@ -1158,7 +1158,7 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
     q.v[0].uv = w->uv0;
     q.v[1].uv = w->uv1;
     prim_set_tex((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
-    if (w->flags & 0x10000000) {
+    if (w->flags & HUD_SPARKS_ROTATE) {
         math_mtx_euler(m, &w->rot);
         for (i = 0; i < w->count; i++) {
             pos.x = w->parts[i].pos.x;
@@ -1181,9 +1181,9 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
         dy = scale * w->sy;
         if (w->parts[i].age >= 0) {
             if (math_world_to_view(&w->parts[i].pos, view, &q.v[0].pos, &depth)) {
-                w->flags |= 0x100000;
+                w->flags |= HUD_SPARK_IN_VIEW;
             }
-            if (w->flags & 0x8000000) {
+            if (w->flags & HUD_SPARKS_GROW) {
                 dx += 0.01f * (w->sx * w->grow * (f32) w->parts[i].age);
                 dy += 0.01f * (w->sy * w->grow * (f32) w->parts[i].age);
             }
@@ -1192,16 +1192,16 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
             q.v[1].pos.z = q.v[0].pos.z;
             q.v[0].pos.x -= dx;
             q.v[0].pos.y += dy;
-            if ((w->flags & 0x100000) && w->parts[i].age >= 0) {
+            if ((w->flags & HUD_SPARK_IN_VIEW) && w->parts[i].age >= 0) {
                 gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth));
             }
-            w->flags &= ~0x100000;
+            w->flags &= ~HUD_SPARK_IN_VIEW;
         }
-        if (!(w->flags & 0x20000000)) {
+        if (!(w->flags & HUD_FROZEN)) {
             w->parts[i].age++;
         }
     }
-    if (!(w->flags & 0x20000000)) {
+    if (!(w->flags & HUD_FROZEN)) {
         w->draw_count++;
     }
 }
@@ -1277,9 +1277,9 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
     q.color.g = t->color.g;
     q.color.b = t->color.b;
     q.color.a = t->color.a;
-    if (t->flags & 0x10000000) {
+    if (t->flags & HUD_TRAIL_SCROLL) {
         prim_set_tex((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
-        if (!(t->flags & 0x20000000)) {
+        if (!(t->flags & HUD_FROZEN)) {
             t->phase += 0.1f;
         }
         if (t->phase >= 1.0f) {
@@ -1295,7 +1295,7 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
         q.v[1].uv.v = t->v1;
     }
     for (i = 0; i < t->count - 1; i++) {
-        if (t->flags & 0x10000000) {
+        if (t->flags & HUD_TRAIL_SCROLL) {
             q.v[0].uv.v = t->phase;
             p1 = &t->pts[i + 1];
             p0 = &t->pts[i];
@@ -1349,9 +1349,9 @@ void hud_draw_trail(HudTrail* t)
     q.color.g = t->color.g;
     q.color.b = t->color.b;
     q.color.a = t->color.a;
-    if (t->flags & 0x10000000) {
+    if (t->flags & HUD_TRAIL_SCROLL) {
         prim_set_tex((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
-        if (!(t->flags & 0x20000000)) {
+        if (!(t->flags & HUD_FROZEN)) {
             t->phase += 0.1f;
         } else {
             t->phase = 0.0f;
@@ -1369,7 +1369,7 @@ void hud_draw_trail(HudTrail* t)
         q.v[1].uv.v = t->v1;
     }
     for (i = 0; i < t->count - 1; i++) {
-        if (t->flags & 0x10000000) {
+        if (t->flags & HUD_TRAIL_SCROLL) {
             q.v[0].uv.v = t->phase;
             pp[0] = t->pts;
             pp[1] = &pp[0][i + 1];
@@ -1408,7 +1408,7 @@ void hud_draw_billboards(HudBillboards* w, MtxPtr view)
     int k;
 
     ot = gfx_get_ot();
-    q.flags = 0x886;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.tag = 0x78;
     q.layers = 3;
     q.extra = 0;
@@ -1454,7 +1454,7 @@ void hud_frame_init(HudFrame* f, int x, int y, int w, int h)
     f->iy = f->jy = y;
     f->iw = f->jw = w;
     f->ih = f->jh = h;
-    f->trail.flags = 0x10000000;
+    f->trail.flags = HUD_TRAIL_SCROLL;
     f->trail.draw_count = 0;
     f->trail.blend = 0;
     f->trail.width = 0x30;
@@ -1528,7 +1528,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
     f32 by1;
 
     /* Templates of the sprite, the separator trail and the HP bar. */
-    spr.s.flags = 0x88000;
+    spr.s.flags = HUD_SCREEN | HUD_LINEAR;
     spr.s.draw_count = 0;
     spr.s.blend = 0;
     spr.s.u0 = 0.0f;
@@ -1539,7 +1539,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
     spr.s.color[1] = 0x80;
     spr.s.color[2] = 0x80;
     spr.s.color[3] = alpha;
-    tr.flags = 0x30000000;
+    tr.flags = HUD_TRAIL_SCROLL | HUD_FROZEN;
     tr.draw_count = 0;
     tr.blend = 1;
     tr.width = 0xC;
@@ -1568,7 +1568,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
     pts[1].x = fx1;
     pts[1].y = fy0;
     pts[1].z = 0.0f;
-    bar.flags = 0x180000;
+    bar.flags = HUD_SCREEN | HUD_BAR_MIRROR;
     bar.draw_count = 0;
     bar.blend = 0;
     bar.c[1][1] = 0x20;
@@ -2021,7 +2021,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     va = 48.0f / th;
     ub = 160.0f / tw;
     vb = 64.0f / th;
-    q.flags = 0x806;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.tag = 0x70;
     q.layers = 3;
     q.extra = 0;
@@ -2116,7 +2116,7 @@ void hud_draw_picture_framed(int frame, u8 group, AssetSub index, int x, int y, 
 {
     Sprite2D s;
 
-    s.flags = 0x88000;
+    s.flags = HUD_SCREEN | HUD_LINEAR;
     s.draw_count = 0;
     s.blend = 0;
     s.image = asset_get_image(group, index, 0);
@@ -2146,7 +2146,7 @@ void hud_draw_system_icon(int x, int y, u8 alpha)
     f32 w;
     f32 h;
 
-    s.flags = 0x80000;
+    s.flags = HUD_SCREEN;
     s.draw_count = 0;
     s.blend = 0;
     img = asset_get_image(0, 0, 7);

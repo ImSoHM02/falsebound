@@ -690,7 +690,7 @@ void map_enter(int resume)
         map_menu_panel_cur = 0;
         hud_panel_init(&map_menu_panels[0], 0x1AA, 0xF4, 0x80);
         hud_panel_init(&map_menu_panels[1], 0x1AA, 0xF4, 0);
-        map_menu_panels[0].flags |= 1;
+        map_menu_panels[0].flags |= HUD_PANEL_SHOWN;
         popup_reset();
         map_radar_init();
         g->radar_flags |= 1;
@@ -799,8 +799,8 @@ void map_enter(int resume)
     g->pointer_mark.w = 20.0f;
     g->pointer_mark.h = 64.0f;
     map_menu_outline_init();
-    map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
-    g->pointer_link.flags = 0x10000000;
+    map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
+    g->pointer_link.flags = HUD_TRAIL_SCROLL;
     g->pointer_link.draw_count = 0;
     g->pointer_link.blend = 0;
     g->pointer_link.width = 0x40;
@@ -1028,7 +1028,7 @@ void map_draw_hud(void)
         hud_draw_msg_window((HudMsgRef*) &g->msg_window_flags);
     }
     /* The button plates: refill the hidden panel for the mode, phase and hovered thing, then swap the two. */
-    if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0x1F)) {
+    if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, HUD_PANEL_BIT_SWAP)) {
         map_menu_panel_clear();
         if (!TestBit(g->flags, MAPBIT_ACTIVE)) {
             if (g->mode == MAPMODE_PLAY) {
@@ -1192,7 +1192,7 @@ void map_draw_hud(void)
             }
         }
         map_menu_panels[map_menu_panel_cur = 1 - map_menu_panel_cur].flags &= 0x7FFFFFFF;
-        map_menu_panels[map_menu_panel_cur].flags |= 1;
+        map_menu_panels[map_menu_panel_cur].flags |= HUD_PANEL_SHOWN;
     }
     /* The rest, bottom to top: plates, the engagement overlay, gauges, the clock, popups, the fade and the briefing. */
     map_draw_menu_panels();
@@ -1202,13 +1202,13 @@ void map_draw_hud(void)
     if (g->mode != MAPMODE_INTRO && g->mode != MAPMODE_END && g->mode != MAPMODE_ENGAGE && g->mode != MAPMODE_DEBUG) {
         map_clock_tick();
     }
-    if (TestBit(g->popup[1].flags, 0)) {
+    if (TestBit(g->popup[1].flags, MAP_POPUP_BIT_OPEN)) {
         map_draw_event_popup();
     }
     if (TestBit(g->fade_flags, 0)) {
         hud_draw_fade((HubFade*) &g->fade_flags);
     }
-    if (TestBit(g->popup[0].flags, 0)) {
+    if (TestBit(g->popup[0].flags, MAP_POPUP_BIT_OPEN)) {
         map_draw_briefing();
     }
     g->draw_count++;
@@ -1287,8 +1287,8 @@ void map_update(void)
         return;
     }
     if (TestBit(g->flags, MAPBIT_ACTIVE)) {
-        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
-            g->popup[1].flags |= 0x8000;
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, MAP_POPUP_BIT_OPEN) && !TestBit(g->popup[1].flags, MAP_POPUP_BIT_FADE_IN)) {
+            g->popup[1].flags |= MAP_POPUP_FADE_OUT;
         }
     } else {
         game_set_flags(game_get_flags() & ~GAME_FLAG_YIELD);
@@ -1376,7 +1376,7 @@ int map_base_arena(u8 type);
     g->sel_player = (P);                                      \
     g->sel_enemy = (E);                                       \
     g->sel_node = (N);                                        \
-    map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;       \
+    map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;       \
     g->pointer.flags &= ~0x400;                               \
     g_map_camera.cycle_index = 0;                             \
     g_map_camera.timer = 0xF;                                 \
@@ -1668,9 +1668,9 @@ void map_script_step(void)
         return;
     case SCRIPT_OP_BRIEFING:
         cmd = ctx->cmd;
-        if (TestBit(g->popup[0].flags, 0) == 0) {
-            g->popup[0].flags |= 1;
-            g->popup[0].flags |= 0x4000;
+        if (TestBit(g->popup[0].flags, MAP_POPUP_BIT_OPEN) == 0) {
+            g->popup[0].flags |= MAP_POPUP_OPEN;
+            g->popup[0].flags |= MAP_POPUP_FADE_IN;
             g->popup[0].mode = ARG_W(2);
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             ctx->wait = 10;
@@ -1687,7 +1687,7 @@ void map_script_step(void)
         cmd = ctx->cmd;
         if (ctx->mode == SCRIPT_MODE_SETUP) {
             game_set_flags(game_get_flags() | GAME_FLAG_SETUP_GOTO);
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
         }
         ctx->pc = map_script_offset_to_index(ARG_W(2));
         return;
@@ -1901,9 +1901,9 @@ void map_script_step(void)
             monster_set_owned(0, ARG_W(2), 1);
             if (ARG_B(6) != 0) {
                 g->flags |= MAPFLAG_ACTIVE;
-                map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
-                g->popup[1].flags |= 1;
-                g->popup[1].flags |= 0x4000;
+                map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
+                g->popup[1].flags |= MAP_POPUP_OPEN;
+                g->popup[1].flags |= MAP_POPUP_FADE_IN;
                 g->popup[1].mode = 0;
                 g->popup[1].value = ARG_W(2);
                 game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
@@ -1946,7 +1946,7 @@ void map_script_step(void)
         if (ARG_B(2) == 0) {
             g->flags |= MAPFLAG_END_MISSION;
         } else {
-            if (TestBit(g->popup[0].flags, 0) == 0) {
+            if (TestBit(g->popup[0].flags, MAP_POPUP_BIT_OPEN) == 0) {
                 int i;
                 u16 spent;
 
@@ -1958,9 +1958,9 @@ void map_script_step(void)
                     snd_play(BGM_WIN_B);
                 }
                 g->flags |= MAPFLAG_CLEARED;
-                g->popup[0].flags |= 1;
+                g->popup[0].flags |= MAP_POPUP_OPEN;
                 g->popup[0].mode = 1;
-                g->popup[0].flags |= 0x4000;
+                g->popup[0].flags |= MAP_POPUP_FADE_IN;
                 g->popup[0].value = script->node[7].clear_gold10 * 10;
                 spent = map_army_rating();
                 if (g->popup[0].value > spent) {
@@ -1992,7 +1992,7 @@ void map_script_step(void)
         if (ARG_B(2) != 0) {
             g->input_guard = 0;
             g->phase = MAP_PHASE_TOP;
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
@@ -2015,7 +2015,7 @@ void map_script_step(void)
             g->radar_flags |= 1;
             if (TestBit(g->flags, MAPBIT_ENGAGE_BLOCK) == 0) {
                 g->mode = MAPMODE_PLAY;
-                map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+                map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             }
             evt_stop();
         }
@@ -2798,7 +2798,7 @@ void map_input(void)
             || PAD_cfec(1, PAD_TRIGGER_L) != 0 || PAD_cfec(1, PAD_TRIGGER_R) != 0 || PAD_cfec(1, PAD_BUTTON_START) != 0 || PAD_cfec(2, PAD_BUTTON_UP) != 0
             || PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_BUTTON_LEFT) != 0 || PAD_cfec(2, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0
             || PAD_cfec(2, PAD_STICK_DOWN) != 0 || PAD_cfec(2, PAD_STICK_LEFT) != 0 || PAD_cfec(2, PAD_STICK_RIGHT) != 0) {
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
         }
         switch (g->mode) {
         /* Mode 0: the free pointer, the unit info window and its skill rows. Phase 0 also feeds the button code. */
@@ -3766,8 +3766,8 @@ void map_input(void)
         /* Mode 3: A closes the briefing once the script waits for it (GameData.flags 0x100). */
         case MAPMODE_INTRO:
             PAD_CLEAR_cfec();
-            if ((game_get_flags() & GAME_FLAG_CAN_CLOSE) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, 0)) {
-                g->popup[0].flags |= 0x8000;
+            if ((game_get_flags() & GAME_FLAG_CAN_CLOSE) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, MAP_POPUP_BIT_OPEN)) {
+                g->popup[0].flags |= MAP_POPUP_FADE_OUT;
                 game_set_flags(game_get_flags() & ~GAME_FLAG_CAN_CLOSE);
                 ctx->pc++;
             }
@@ -4379,8 +4379,8 @@ void map_menu_panel_set_row(int row, int icon, u16 msg)
     hud_panel_set_row(&map_menu_panels[1 - map_menu_panel_cur], row, icon, msg);
     if (map_menu_panels[0].len[row] == map_menu_panels[1].len[row] && map_menu_panels[0].icon[row] == map_menu_panels[1].icon[row]
         && map_menu_panels[0].msg[row] == map_menu_panels[1].msg[row]) {
-        map_menu_panels[0].flags |= 1 << (row + 20);
-        map_menu_panels[1].flags |= 1 << (row + 20);
+        map_menu_panels[0].flags |= HUD_PANEL_ROW_LIT(row);
+        map_menu_panels[1].flags |= HUD_PANEL_ROW_LIT(row);
     }
 }
 
@@ -4394,25 +4394,25 @@ void map_draw_menu_panels(void)
     GXColor color;
 
     if (step_up_u8(&map_menu_panels[map_menu_panel_cur].alpha, 0x80, 0x10) == 0) {
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x100000;
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x200000;
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x400000;
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x800000;
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x1000000;
-        map_menu_panels[map_menu_panel_cur].flags &= ~0x2000000;
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(0);
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(1);
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(2);
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(3);
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(4);
+        map_menu_panels[map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(5);
     }
     if (step_down_u8(&map_menu_panels[1 - map_menu_panel_cur].alpha, 0, 0x10) == 0) {
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x100000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x200000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x400000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x800000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x1000000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~0x2000000;
-        map_menu_panels[1 - map_menu_panel_cur].flags &= ~1;
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(0);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(1);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(2);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(3);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(4);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_ROW_LIT(5);
+        map_menu_panels[1 - map_menu_panel_cur].flags &= ~HUD_PANEL_SHOWN;
     }
-    if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0)) {
+    if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, HUD_PANEL_BIT_SHOWN)) {
         for (i = 0; i < 6; i++) {
-            if (map_menu_panels[1 - map_menu_panel_cur].len[i] != 0 && !TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, i + 0x14)) {
+            if (map_menu_panels[1 - map_menu_panel_cur].len[i] != 0 && !TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, i + HUD_PANEL_BIT_ROW)) {
                 ui_draw_frame_alpha(0, (f32) map_menu_panels[1 - map_menu_panel_cur].x, (f32) (map_menu_panels[1 - map_menu_panel_cur].y + i * 0x20),
                             (f32) (map_menu_panels[1 - map_menu_panel_cur].len[i] * 0xC + 0x38), 32.0f, map_menu_panels[1 - map_menu_panel_cur].alpha);
                 hud_draw_msg_fit(map_menu_panels[1 - map_menu_panel_cur].x + 0x28, map_menu_panels[1 - map_menu_panel_cur].y + 4 + i * 0x20, 6, 0x18,
@@ -4423,10 +4423,10 @@ void map_draw_menu_panels(void)
             }
         }
     }
-    if (TestBit(map_menu_panels[map_menu_panel_cur].flags, 0)) {
+    if (TestBit(map_menu_panels[map_menu_panel_cur].flags, HUD_PANEL_BIT_SHOWN)) {
         for (i = 0; i < 6; i++) {
             if (map_menu_panels[map_menu_panel_cur].len[i] != 0) {
-                if (TestBit(map_menu_panels[map_menu_panel_cur].flags, i + 0x14)) {
+                if (TestBit(map_menu_panels[map_menu_panel_cur].flags, i + HUD_PANEL_BIT_ROW)) {
                     alpha = 0x80;
                 } else {
                     alpha = map_menu_panels[map_menu_panel_cur].alpha;
@@ -5291,7 +5291,7 @@ int map_unit_check_contact(int unit)
             g->sel_player = unit;
             g->sel_enemy = i;
             g->sel_node = 0xFF;
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
@@ -5381,7 +5381,7 @@ int map_unit_arrive(int side, s32 unit)
                 fac = 1;
             }
             game_set_terrain_bonus(node->type | (((1 - side) << 4) | (fac << 5)));
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
@@ -5485,17 +5485,17 @@ int map_base_event(int kind, int base)
     if (kind == 1) {
         snd_play(SE_UI_08);
         g->flags |= MAPFLAG_ACTIVE;
-        map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
-        g->popup[1].flags |= 1;
-        g->popup[1].flags |= 0x4000;
+        map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
+        g->popup[1].flags |= MAP_POPUP_OPEN;
+        g->popup[1].flags |= MAP_POPUP_FADE_IN;
         g->popup[1].mode = 3;
         g->popup[1].id[2] = base;
     } else if (!TestBit(g->player_node_mask, base)) {
         snd_play(SE_REWARD);
         g->flags |= MAPFLAG_ACTIVE;
-        map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
-        g->popup[1].flags |= 1;
-        g->popup[1].flags |= 0x4000;
+        map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
+        g->popup[1].flags |= MAP_POPUP_OPEN;
+        g->popup[1].flags |= MAP_POPUP_FADE_IN;
         g->popup[1].mode = 1;
         g->popup[1].value = g_map_nodes.node[base].value;
         g->gold += g->popup[1].value;
@@ -5509,9 +5509,9 @@ int map_base_event(int kind, int base)
     } else {
         snd_play(SE_REWARD);
         g->flags |= MAPFLAG_ACTIVE;
-        map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
-        g->popup[1].flags |= 1;
-        g->popup[1].flags |= 0x4000;
+        map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
+        g->popup[1].flags |= MAP_POPUP_OPEN;
+        g->popup[1].flags |= MAP_POPUP_FADE_IN;
         g->popup[1].mode = 2;
         g->popup[1].id[2] = base;
     }
@@ -5612,7 +5612,7 @@ void map_hover_update(u8 hi, u8 lo, u8 out_step, u8 step)
         }
     }
     if (g->prev_side != g->hover_side || g->prev_count != g->hover_count) {
-        map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+        map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
     }
 }
 
@@ -5733,7 +5733,7 @@ void map_cannon_update(void)
         }
     }
 done:
-    if (!TestBit(g->popup[1].flags, 0) && TestBit(g->flags, MAPBIT_ACTIVE)) {
+    if (!TestBit(g->popup[1].flags, MAP_POPUP_BIT_OPEN) && TestBit(g->flags, MAPBIT_ACTIVE)) {
         for (base = 0; base < 8; base++) {
             if (TestBit(g_map_units[MAP_SIDE_BASES][base].flags, MAPUNIT_ACTIVE)) {
                 if (map_sphere_visible((Vec*) &g_map_units[MAP_SIDE_BASES][base].x, g_map_units[MAP_SIDE_BASES][base].radius) != 0) {
@@ -6191,7 +6191,7 @@ void map_draw_pointer_arrow(HudXform* t)
 /* Initialises the map clock: the dial sprite, the hand sprites and the gauge bar below it. */
 void map_clock_init(void)
 {
-    g_map.clock[0].s.flags = 0x80000;
+    g_map.clock[0].s.flags = HUD_SCREEN;
     g_map.clock[0].s.draw_count = 0;
     g_map.clock[0].s.blend = 0;
     g_map.clock[0].s.group = 0;
@@ -6212,7 +6212,7 @@ void map_clock_init(void)
     g_map.clock[0].s.h = 64.0f;
     g_map.clock[0].angle = 0.0f;
 
-    g_map.clock[1].s.flags = 0x80000;
+    g_map.clock[1].s.flags = HUD_SCREEN;
     g_map.clock[1].s.draw_count = 0;
     g_map.clock[1].s.blend = 0;
     g_map.clock[1].s.group = 0;
@@ -6233,7 +6233,7 @@ void map_clock_init(void)
     g_map.clock[1].s.h = 64.0f;
     g_map.clock[1].angle = 0.0f;
 
-    g_map.clock[2].s.flags = 0x80000;
+    g_map.clock[2].s.flags = HUD_SCREEN;
     g_map.clock[2].s.draw_count = 0;
     g_map.clock[2].s.blend = 0;
     g_map.clock[2].s.group = 0;
@@ -6253,7 +6253,7 @@ void map_clock_init(void)
     g_map.clock[2].s.w = 260.0f;
     g_map.clock[2].s.h = 64.0f;
 
-    g_map.clock_bar.flags = 0x180000;
+    g_map.clock_bar.flags = HUD_SCREEN | HUD_BAR_MIRROR;
     g_map.clock_bar.draw_count = 0;
     g_map.clock_bar.blend = 0;
     g_map.clock_bar.c[0][0] = 0x80;
@@ -6328,14 +6328,14 @@ void map_draw_event_popup(void)
     MapScene* g = &g_map;
     GXColor color = { 0x80, 0x80, 0x80, 0 };
 
-    if (TestBit(g->popup[1].flags, 14) && step_up_u8(&g->popup[1].alpha, 0x80, 0x10) == 0) {
-        g->popup[1].flags &= ~0x4000;
+    if (TestBit(g->popup[1].flags, MAP_POPUP_BIT_FADE_IN) && step_up_u8(&g->popup[1].alpha, 0x80, 0x10) == 0) {
+        g->popup[1].flags &= ~MAP_POPUP_FADE_IN;
     }
-    if (TestBit(g->popup[1].flags, 15) && step_down_u8(&g->popup[1].alpha, 0, 0x10) == 0) {
-        g->popup[1].flags &= ~0x8000;
-        g->popup[1].flags &= ~1;
+    if (TestBit(g->popup[1].flags, MAP_POPUP_BIT_FADE_OUT) && step_down_u8(&g->popup[1].alpha, 0, 0x10) == 0) {
+        g->popup[1].flags &= ~MAP_POPUP_FADE_OUT;
+        g->popup[1].flags &= ~MAP_POPUP_OPEN;
         g->flags &= ~MAPFLAG_ACTIVE;
-        map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+        map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
     }
     if (g->popup[1].mode < 2) {
         ui_draw_frame_alpha(1, (f32) g->popup[1].x, (f32) g->popup[1].y, (f32) g->popup[1].w, (f32) g->popup[1].h, g->popup[1].alpha);
@@ -6378,13 +6378,13 @@ void map_draw_briefing(void)
     int i;
     int n;
 
-    if (TestBit(g_map.popup[0].flags, 14) && step_up_u8(&g->popup[0].alpha, 0x80, 0x10) == 0) {
-        g->popup[0].flags &= ~0x4000;
+    if (TestBit(g_map.popup[0].flags, MAP_POPUP_BIT_FADE_IN) && step_up_u8(&g->popup[0].alpha, 0x80, 0x10) == 0) {
+        g->popup[0].flags &= ~MAP_POPUP_FADE_IN;
         g->popup[0].timer = 0;
     }
-    if (TestBit(g->popup[0].flags, 15) && step_down_u8(&g->popup[0].alpha, 0, 0x10) == 0) {
-        g->popup[0].flags &= ~0x8000;
-        g->popup[0].flags &= ~1;
+    if (TestBit(g->popup[0].flags, MAP_POPUP_BIT_FADE_OUT) && step_down_u8(&g->popup[0].alpha, 0, 0x10) == 0) {
+        g->popup[0].flags &= ~MAP_POPUP_FADE_OUT;
+        g->popup[0].flags &= ~MAP_POPUP_OPEN;
     }
     ui_draw_frame_alpha(1, (f32) g->popup[0].x, (f32) g->popup[0].y, (f32) g->popup[0].w, (f32) g->popup[0].h, g->popup[0].alpha);
     text_col.a = g->popup[0].alpha;
@@ -6412,7 +6412,7 @@ void map_draw_briefing(void)
     } else {
         hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0x12, 0xF, 0x16, &text_col, 0x8A);
         n = g->popup[0].value / 50;
-        if (!TestBit(g->popup[0].flags, 14)) {
+        if (!TestBit(g->popup[0].flags, MAP_POPUP_BIT_FADE_IN)) {
             for (i = 0; i < n; i++) {
                 if (i * 2 < g->popup[0].timer) {
                     ui_draw_icon(0x49, &text_col, (f32) (g->popup[0].x + 0x2C + ((i % 10) * 32 + i / 10 * 16)),
@@ -6427,7 +6427,7 @@ void map_draw_briefing(void)
         ui_draw_frame_alpha(2, (f32) (g->popup[0].x + 0x14), (f32) (g->popup[0].y + 0xA3), 380.0f, 91.0f, g->popup[0].alpha);
         text_col.b = 0x80;
         hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0x8D, 0xF, 0x16, &text_col, 0x8B);
-        if (!TestBit(g->popup[0].flags, 14)) {
+        if (!TestBit(g->popup[0].flags, MAP_POPUP_BIT_FADE_IN)) {
             for (i = 0; i < 3; i++) {
                 if (g->popup[0].id[i] != 0xFF && i * 10 < g->popup[0].timer) {
                     ui_draw_icon_alpha(skill_icon(g->popup[0].id[i]), (f32) (g->popup[0].x + 0x28), (f32) (g->popup[0].y + 0xB5 + i * 0x1A), 24.0f, 24.0f,
@@ -6437,7 +6437,7 @@ void map_draw_briefing(void)
             }
         }
     }
-    if (!TestBit(g->popup[0].flags, 14)) {
+    if (!TestBit(g->popup[0].flags, MAP_POPUP_BIT_FADE_IN)) {
         g->popup[0].timer++;
     }
 }
@@ -6462,7 +6462,7 @@ void map_radar_init(void)
     g_map.radar_w = 0x6A;
     g_map.radar_h = 0x6A;
 
-    g_map.radar_sprite[0].s.flags = 0x80000;
+    g_map.radar_sprite[0].s.flags = HUD_SCREEN;
     g_map.radar_sprite[0].s.draw_count = 0;
     g_map.radar_sprite[0].s.blend = 0;
     g_map.radar_sprite[0].s.group = 2;
@@ -6482,7 +6482,7 @@ void map_radar_init(void)
     g_map.radar_sprite[0].s.w = 90.0f;
     g_map.radar_sprite[0].s.h = 90.0f;
 
-    g_map.radar_sprite[1].s.flags = 0x80000;
+    g_map.radar_sprite[1].s.flags = HUD_SCREEN;
     g_map.radar_sprite[1].s.draw_count = 0;
     g_map.radar_sprite[1].s.blend = 0;
     g_map.radar_sprite[1].s.group = 0;
@@ -6509,7 +6509,7 @@ void map_radar_init(void)
     g_map.radar_sprite[1].s.w = 8.0f;
     g_map.radar_sprite[1].s.h = 8.0f;
 
-    g_map.radar_sprite[2].s.flags = 0x80000;
+    g_map.radar_sprite[2].s.flags = HUD_SCREEN;
     g_map.radar_sprite[2].s.draw_count = 0;
     g_map.radar_sprite[2].s.blend = 0;
     g_map.radar_sprite[2].s.group = 0;
@@ -6529,7 +6529,7 @@ void map_radar_init(void)
     g_map.radar_sprite[2].s.w = 8.0f;
     g_map.radar_sprite[2].s.h = 8.0f;
 
-    g_map.radar_sprite[3].s.flags = 0x80000;
+    g_map.radar_sprite[3].s.flags = HUD_SCREEN;
     g_map.radar_sprite[3].s.draw_count = 0;
     g_map.radar_sprite[3].s.blend = 0;
     g_map.radar_sprite[3].s.group = 0;
@@ -6550,7 +6550,7 @@ void map_radar_init(void)
     g_map.radar_sprite[3].s.w = 8.0f;
     g_map.radar_sprite[3].s.h = 8.0f;
 
-    g_map.radar_sprite[4].s.flags = 0x80000;
+    g_map.radar_sprite[4].s.flags = HUD_SCREEN;
     g_map.radar_sprite[4].s.draw_count = 0;
     g_map.radar_sprite[4].s.blend = 1;
     g_map.radar_sprite[4].s.group = 0;
@@ -6748,7 +6748,7 @@ void map_status_init(void)
     g->stat_anim[2] = 280.0f;
     g->stat_anim[3] = 162.0f;
 
-    g->stat_icon.flags = 0x80000;
+    g->stat_icon.flags = HUD_SCREEN;
     g->stat_icon.draw_count = 0;
     g->stat_icon.blend = 0;
     g->stat_icon.group = 0;
@@ -6768,7 +6768,7 @@ void map_status_init(void)
     g->stat_icon.w = 48.0f;
     g->stat_icon.h = 48.0f;
 
-    g->stat_sprite.flags = 0x80000;
+    g->stat_sprite.flags = HUD_SCREEN;
     g->stat_sprite.draw_count = 0;
     g->stat_sprite.blend = 0;
     g->stat_sprite.group = 1;
@@ -6788,7 +6788,7 @@ void map_status_init(void)
     g->stat_sprite.w = 72.0f;
     g->stat_sprite.h = 72.0f;
 
-    g->stat_portrait.s.flags = 0x88000;
+    g->stat_portrait.s.flags = HUD_SCREEN | HUD_LINEAR;
     g->stat_portrait.s.draw_count = 0;
     g->stat_portrait.s.blend = 0;
     g->stat_portrait.s.group = 1;
@@ -6808,7 +6808,7 @@ void map_status_init(void)
     g->stat_portrait.s.w = 270.0f;
     g->stat_portrait.s.h = 438.0f;
 
-    g->stat_bar.flags = 0x180000;
+    g->stat_bar.flags = HUD_SCREEN | HUD_BAR_MIRROR;
     g->stat_bar.draw_count = 0;
     g->stat_bar.blend = 0;
     g->stat_bar.c[0][1] = g->stat_bar.c[1][1] = 0x20;
@@ -6821,7 +6821,7 @@ void map_status_init(void)
         g->stat_bar.v[i].y = 0.0f;
     }
 
-    g->stat_trail.flags = 0x30000000;
+    g->stat_trail.flags = HUD_TRAIL_SCROLL | HUD_FROZEN;
     g->stat_trail.draw_count = 0;
     g->stat_trail.blend = 1;
     g->stat_trail.width = 0xC;
@@ -6848,7 +6848,7 @@ void map_status_init(void)
     g->stat_trail_pts[1].y = -180.0f;
     g->stat_trail_pts[1].z = 0.0f;
 
-    g->stat_trail2.flags = 0x10000000;
+    g->stat_trail2.flags = HUD_TRAIL_SCROLL;
     g->stat_trail2.draw_count = 0;
     g->stat_trail2.blend = 1;
     g->stat_trail2.width = 0x30;
@@ -6913,7 +6913,7 @@ void map_status_update(void)
             g->stat_flags &= ~0x200;
             g->input_guard--;
             g->stat_flags &= ~1;
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             g->stat_anim[0] = 16.0f;
             g->stat_anim[1] = 480.0f;
             g->stat_anim[2] = 280.0f;
@@ -7148,7 +7148,7 @@ void map_draw_base_status(u8 alpha)
     u8 node_type;
 
     base = &g_map_units[MAP_SIDE_BASES][g->sel_unit];
-    spr.flags = 0x88000;
+    spr.flags = HUD_SCREEN | HUD_LINEAR;
     spr.draw_count = 0;
     spr.blend = 0;
     spr.u0 = 0.0f;
@@ -7528,7 +7528,7 @@ void map_sel_panel_init(void)
     g->unkA78 = 0;
     g->sel_step = 0;
 
-    g->sel_side_icon.flags = 0x80000;
+    g->sel_side_icon.flags = HUD_SCREEN;
     g->sel_side_icon.draw_count = 0;
     g->sel_side_icon.blend = 0;
     g->sel_side_icon.group = 5;
@@ -7548,7 +7548,7 @@ void map_sel_panel_init(void)
     g->sel_side_icon.w = 128.0f;
     g->sel_side_icon.h = 96.0f;
 
-    g->sel_unit_icon.flags = 0x80000;
+    g->sel_unit_icon.flags = HUD_SCREEN;
     g->sel_unit_icon.draw_count = 0;
     g->sel_unit_icon.blend = 0;
     g->sel_unit_icon.group = 5;
@@ -7568,7 +7568,7 @@ void map_sel_panel_init(void)
     g->sel_unit_icon.w = 80.0f;
     g->sel_unit_icon.h = 60.0f;
 
-    g->sel_drag.flags = 0x80000;
+    g->sel_drag.flags = HUD_SCREEN;
     g->sel_drag.draw_count = 0;
     g->sel_drag.blend = 0;
     g->sel_drag.group = 5;
@@ -7588,7 +7588,7 @@ void map_sel_panel_init(void)
     g->sel_drag.w = 128.0f;
     g->sel_drag.h = 96.0f;
 
-    g->sel_row.flags = 0x80000;
+    g->sel_row.flags = HUD_SCREEN;
     g->sel_row.draw_count = 0;
     g->sel_row.blend = 0;
     g->sel_row.group = 5;
@@ -7608,7 +7608,7 @@ void map_sel_panel_init(void)
     g->sel_row.w = 56.0f;
     g->sel_row.h = 40.0f;
 
-    g->sel_tag.flags = 0x80000;
+    g->sel_tag.flags = HUD_SCREEN;
     g->sel_tag.draw_count = 0;
     g->sel_tag.blend = 0;
     g->sel_tag.group = 0;
@@ -7628,7 +7628,7 @@ void map_sel_panel_init(void)
     g->sel_tag.w = 64.0f;
     g->sel_tag.h = 24.0f;
 
-    g->sel_trail.flags = 0x10000000;
+    g->sel_trail.flags = HUD_TRAIL_SCROLL;
     g->sel_trail.draw_count = 0;
     g->sel_trail.blend = 1;
     g->sel_trail.width = 0x30;
@@ -7949,7 +7949,7 @@ void map_draw_unit_info(void)
             g->info_cursor.ih = g->info_cursor.jh;
             g->input_guard++;
             g->info_flags = 0;
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= HUD_PANEL_SWAP;
             g->phase = MAP_PHASE_CARD_ROWS;
         }
     }
@@ -8189,7 +8189,7 @@ void map_draw_info_box(void)
 /* Builds the outline ribbon of the menu: a trail through seven points around a rectangle. */
 void map_menu_outline_init(void)
 {
-    g_map.outline.flags = 0x10000000;
+    g_map.outline.flags = HUD_TRAIL_SCROLL;
     g_map.outline.draw_count = 0;
     g_map.outline.blend = 0;
     g_map.outline.width = 0x30;
@@ -8291,7 +8291,7 @@ void map_base_menu_init(void)
     g_map.win_anim_x = 136.0f;
     g_map.win_anim_y = 156.0f;
 
-    g_map.trail.flags = 0x30000000;
+    g_map.trail.flags = HUD_TRAIL_SCROLL | HUD_FROZEN;
     g_map.trail.draw_count = 0;
     g_map.trail.blend = 1;
     g_map.trail.width = 0xC;
@@ -8319,7 +8319,7 @@ void map_base_menu_init(void)
     g_map.trail_pts[1].z = 0.0f;
     hud_frame_init(&g_map.cursor, g_map.win_x + 8, g_map.win_y + 8, 0x78, 0x18);
 
-    g_map.unit_icon.flags = 0x80000;
+    g_map.unit_icon.flags = HUD_SCREEN;
     g_map.unit_icon.draw_count = 0;
     g_map.unit_icon.blend = 0;
     g_map.unit_icon.group = 5;
@@ -8337,7 +8337,7 @@ void map_base_menu_init(void)
     g_map.unit_icon.w = 56.0f;
     g_map.unit_icon.h = 40.0f;
 
-    g_map.portrait.flags = 0x80000;
+    g_map.portrait.flags = HUD_SCREEN;
     g_map.portrait.draw_count = 0;
     g_map.portrait.blend = 0;
     g_map.portrait.group = 1;
@@ -8357,7 +8357,7 @@ void map_base_menu_init(void)
     g_map.portrait.w = 76.0f;
     g_map.portrait.h = 76.0f;
 
-    g_map.menu_sprite.flags = 0x80000;
+    g_map.menu_sprite.flags = HUD_SCREEN;
     g_map.menu_sprite.draw_count = 0;
     g_map.menu_sprite.blend = 0;
     g_map.menu_sprite.group = 1;
@@ -8375,7 +8375,7 @@ void map_base_menu_init(void)
     g_map.menu_sprite.w = 56.0f;
     g_map.menu_sprite.h = 56.0f;
 
-    g_map.hp_bar.flags = 0x180000;
+    g_map.hp_bar.flags = HUD_SCREEN | HUD_BAR_MIRROR;
     g_map.hp_bar.draw_count = 0;
     g_map.hp_bar.blend = 0;
     g_map.hp_bar.c[0][1] = g_map.hp_bar.c[1][1] = 0x20;
@@ -9659,7 +9659,7 @@ void map_engage_init(void)
 
     g->unk10E8 = 0;
     g->engage_frame = 0;
-    g->sprite[4].s.flags = 0x88000;
+    g->sprite[4].s.flags = HUD_SCREEN | HUD_LINEAR;
     g->sprite[4].s.draw_count = 0;
     g->sprite[4].s.blend = 1;
     g->sprite[4].s.group = 0;
@@ -9682,7 +9682,7 @@ void map_engage_init(void)
     g_map.sprite[4].s.w = 1410.0f;
     g_map.sprite[4].s.h = 1140.0f;
     g_map.sprite[4].angle = -15.0f;
-    g_map.sprite[0].s.flags = 0x88000;
+    g_map.sprite[0].s.flags = HUD_SCREEN | HUD_LINEAR;
     g_map.sprite[0].s.draw_count = 0;
     g_map.sprite[0].s.blend = 0;
     g_map.sprite[0].s.group = 0;
@@ -9700,7 +9700,7 @@ void map_engage_init(void)
     g_map.sprite[0].s.y = -190.0f;
     g_map.sprite[0].s.w = 256.0f;
     g_map.sprite[0].s.h = 192.0f;
-    g_map.sprite[2].s.flags = 0x88000;
+    g_map.sprite[2].s.flags = HUD_SCREEN | HUD_LINEAR;
     g_map.sprite[2].s.draw_count = 0;
     g_map.sprite[2].s.blend = 0;
     g_map.sprite[2].s.group = 0;
@@ -9718,7 +9718,7 @@ void map_engage_init(void)
     g_map.sprite[2].s.y = -90.0f;
     g_map.sprite[2].s.w = 96.0f;
     g_map.sprite[2].s.h = 96.0f;
-    g_map.sprite[1].s.flags = 0x88000;
+    g_map.sprite[1].s.flags = HUD_SCREEN | HUD_LINEAR;
     g_map.sprite[1].s.draw_count = 0;
     g_map.sprite[1].s.blend = 0;
     g_map.sprite[1].s.group = 4;
@@ -9736,7 +9736,7 @@ void map_engage_init(void)
     g_map.sprite[1].s.y = -90.0f;
     g_map.sprite[1].s.w = 256.0f;
     g_map.sprite[1].s.h = 192.0f;
-    g_map.sprite[3].s.flags = 0x88000;
+    g_map.sprite[3].s.flags = HUD_SCREEN | HUD_LINEAR;
     g_map.sprite[3].s.draw_count = 0;
     g_map.sprite[3].s.blend = 0;
     g_map.sprite[3].s.group = 4;
@@ -10051,7 +10051,7 @@ static void timer_bar(int x, int off, int y, u16 timer, u8 alpha)
     HubBar bar;
     int k;
 
-    bar.flags = 0x180000;
+    bar.flags = HUD_SCREEN | HUD_BAR_MIRROR;
     bar.draw_count = 0;
     bar.blend = 0;
     bar.c[0][0] = bar.c[1][0] = 0x20;
@@ -10188,7 +10188,7 @@ void map_spark_a_init(void)
     f32 zero;
 
     g->fx.spark_a.parts = g->fx.spark_a_parts;
-    g->fx.spark_a.flags = 0x38000000;
+    g->fx.spark_a.flags = HUD_SPARKS_ROTATE | HUD_FROZEN | HUD_SPARKS_GROW;
     g->fx.spark_a.draw_count = 0;
     g->fx.spark_a.count = 0x40;
     g->fx.spark_a.blend = 0;
@@ -10233,7 +10233,7 @@ void map_spark_b_init(void)
     f32 zero;
 
     g->fx.spark_b.parts = g->fx.spark_b_parts;
-    g->fx.spark_b.flags = 0x38000000;
+    g->fx.spark_b.flags = HUD_SPARKS_ROTATE | HUD_FROZEN | HUD_SPARKS_GROW;
     g->fx.spark_b.draw_count = 0;
     g->fx.spark_b.count = 0x80;
     g->fx.spark_b.blend = 1;
@@ -10280,7 +10280,7 @@ void map_spark_c_init(void)
     f32 height;
 
     g->fx.spark_c.parts = g->fx.spark_c_parts;
-    g->fx.spark_c.flags = 0x30000000;
+    g->fx.spark_c.flags = HUD_SPARKS_ROTATE | HUD_FROZEN;
     g->fx.spark_c.draw_count = 0;
     g->fx.spark_c.count = 0x80;
     g->fx.spark_c.blend = 0;
