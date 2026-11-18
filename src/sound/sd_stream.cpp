@@ -169,12 +169,12 @@ static inline void snd_stream_mark(u32 mask)
 
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
-            SndStream* t = &g_sd->stream[i];
-            if (t->flags != 0) {
-                t->state |= 0x20;
-                g_sd->voice[t->voice[0]].state |= 0x20;
-                if (t->flags & SND_SF_STEREO) {
-                    g_sd->voice[t->voice[1]].state |= 0x20;
+            SndStream* st = &g_sd->stream[i];
+            if (st->flags != 0) {
+                st->state |= 0x20;
+                g_sd->voice[st->voice[0]].state |= 0x20;
+                if (st->flags & SND_SF_STEREO) {
+                    g_sd->voice[st->voice[1]].state |= 0x20;
                 }
             }
         }
@@ -189,7 +189,7 @@ int sd_stream_start(int bank, int sound)
     AXVPB* vp;
     AXPBADPCM* ad;
     SndSound* snd;
-    SndVoice* v;
+    SndVoice* voice;
     SndStream* s;
     int i;
     int en;
@@ -208,21 +208,21 @@ int sd_stream_start(int bank, int sound)
     s = &g_sd->stream[bank];
     s->voice[sound] = vi;
     s->pitch = snd->sample_rate;
-    v = &g_sd->voice[vi];
-    v->flags = s->flags;
-    v->state |= 0x80;
-    v->age = 0;
-    v->owner = bank;
-    v->slot = sound;
-    v->excl_class = snd->excl_class;
-    v->mix_vol = snd->volume;
-    v->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
-    v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
-    v->vol = 0x7F;
-    v->vol_delta = 0;
-    v->sound_id = 0;
-    v->seq_key = 0;
-    vp = v->vpb;
+    voice = &g_sd->voice[vi];
+    voice->flags = s->flags;
+    voice->state |= 0x80;
+    voice->age = 0;
+    voice->owner = bank;
+    voice->slot = sound;
+    voice->excl_class = snd->excl_class;
+    voice->mix_vol = snd->volume;
+    voice->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
+    voice->span = g_sd->stereo == 0 ? 0x7F : snd->span;
+    voice->vol = 0x7F;
+    voice->vol_delta = 0;
+    voice->sound_id = 0;
+    voice->seq_key = 0;
+    vp = voice->vpb;
     ad = &vp->pb.adpcm;
     vp->pb.addr.loopFlag = (s->mono != 0) ? (u16)1 : snd->loop_flag;
     vp->pb.addr.format = snd->format;
@@ -248,9 +248,9 @@ int sd_stream_start(int bank, int sound)
     vp->pb.adpcmLoop.loop_pred_scale = s->mono != 0 ? 0 : snd->loop_pred_scale;
     vp->pb.adpcmLoop.loop_yn1 = s->mono != 0 ? 0 : snd->loop_yn1;
     vp->pb.adpcmLoop.loop_yn2 = s->mono != 0 ? 0 : snd->loop_yn2;
-    vp->pb.mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
+    vp->pb.mix.vL = (voice->mix_vol * (0x80 - voice->pan) * 4) & 0xFFFC;
     vp->pb.mix.vDeltaL = 0;
-    vp->pb.mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
+    vp->pb.mix.vR = (voice->mix_vol * voice->pan * 4) & 0xFFFC;
     vp->pb.mix.vDeltaR = 0;
     vp->pb.mix.vAuxAL = 0;
     vp->pb.mix.vDeltaAuxAL = 0;
@@ -262,7 +262,7 @@ int sd_stream_start(int bank, int sound)
     vp->pb.mix.vDeltaAuxBR = 0;
     vp->pb.mix.vAuxBS = 0;
     vp->pb.mix.vDeltaAuxBS = 0;
-    vp->pb.mix.vS = v->span;
+    vp->pb.mix.vS = voice->span;
     vp->pb.mix.vDeltaS = 0;
     vp->pb.mix.vAuxAS = 0;
     vp->pb.mix.vDeltaAuxAS = 0;
@@ -270,7 +270,7 @@ int sd_stream_start(int bank, int sound)
     vp->pb.ve.currentDelta = 0;
     vp->pb.mixerCtrl = 3;
     vp->pb.state = 0;
-    v->vpb->sync = 0x16121E;
+    voice->vpb->sync = 0x16121E;
     prev = s->state & 0xC0000000;
     s->state &= 0x3FFFFFBF;
     s->state |= 0x80;
@@ -328,13 +328,13 @@ static inline void snd_streams_restart(u32 m)
     for (i = 0; i < 6; i++) {
         if (m & 1) {
             s = &g_sd->stream[i];
-            SndVoice* v = &g_sd->voice[s->voice[0]];
-            v->vpb->pb.state = 1;
-            v->vpb->sync |= 4;
+            SndVoice* voice = &g_sd->voice[s->voice[0]];
+            voice->vpb->pb.state = 1;
+            voice->vpb->sync |= 4;
             if (s->flags & SND_SF_STEREO) {
-                v = &g_sd->voice[s->voice[1]];
-                v->vpb->pb.state = 1;
-                v->vpb->sync |= 4;
+                voice = &g_sd->voice[s->voice[1]];
+                voice->vpb->pb.state = 1;
+                voice->vpb->sync |= 4;
             }
         }
         m >>= 1;
@@ -362,15 +362,15 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
             if (g_sd->stream[i].flags != 0) {
-                SndStream* t = &g_sd->stream[i];
-                u32 b = bits & 0xF0000;
-                t->pitch_flags &= ~0xF0000;
-                t->pitch_flags |= b;
-                t->pitch_target = p;
-                t->pitch_fixed = t->pitch << 8;
-                t->pitch_delta = ((p - t->pitch) << 8) / steps;
-                if (t->pitch_delta == 0) {
-                    sd_fade_finish(SND_VF_STREAM_MASK, i, 0, b);
+                SndStream* st = &g_sd->stream[i];
+                u32 fade_bits = bits & 0xF0000;
+                st->pitch_flags &= ~0xF0000;
+                st->pitch_flags |= fade_bits;
+                st->pitch_target = p;
+                st->pitch_fixed = st->pitch << 8;
+                st->pitch_delta = ((p - st->pitch) << 8) / steps;
+                if (st->pitch_delta == 0) {
+                    sd_fade_finish(SND_VF_STREAM_MASK, i, 0, fade_bits);
                 }
             }
         }
@@ -487,10 +487,10 @@ int sd_script_run(u16 arg, int id)
             case 16:
                 {
                     int slot = p[0];
-                    int t = p[1];
+                    int fade_time = p[1];
                     int vol = p[2];
                     p += 3;
-                    sd_streams_fade(m, slot, t, vol, 0x4000, 2);
+                    sd_streams_fade(m, slot, fade_time, vol, 0x4000, 2);
                 }
                 break;
             case 17:
@@ -514,10 +514,10 @@ int sd_script_run(u16 arg, int id)
             case 16:
                 {
                     int slot = p[0];
-                    int t = p[1];
+                    int fade_time = p[1];
                     int vol = p[2];
                     p += 3;
-                    sd_streams_fade(m, slot, t, vol, 0x1000, 1);
+                    sd_streams_fade(m, slot, fade_time, vol, 0x1000, 1);
                 }
                 break;
             case 17:
@@ -553,10 +553,10 @@ int sd_script_run(u16 arg, int id)
             break;
         }
         case 16: {
-            u32 a = p[0];
-            int b = p[1];
-            int c = p[2];
-            int d = p[3];
+            u32 fade_mask = p[0];
+            int fade_slot = p[1];
+            int fade_time = p[2];
+            int fade_vol = p[3];
             type = p[4];
             u32 cmd;
             p += 5;
@@ -576,7 +576,7 @@ int sd_script_run(u16 arg, int id)
                 ok = 0;
                 break;
             }
-            sd_streams_fade(a, b, c, d, cmd, 2);
+            sd_streams_fade(fade_mask, fade_slot, fade_time, fade_vol, cmd, 2);
             break;
         }
         case 17: {
@@ -662,7 +662,7 @@ int sd_stream_place(int stream, int offset, int size)
 int sd_streams_set_volume(u32 mask, int slot, int volume)
 {
     SndStream* s;
-    SndVoice* v;
+    SndVoice* voice;
     SndFade* f;
     int master;
     int i;
@@ -703,13 +703,13 @@ int sd_streams_set_volume(u32 mask, int slot, int volume)
                         break;
                     }
                     for (j = 0; j < 2; j++) {
-                        v = &g_sd->voice[s->voice[j]];
-                        if (v->vpb != 0) {
+                        voice = &g_sd->voice[s->voice[j]];
+                        if (voice->vpb != 0) {
                             AXPBVE ve;
                             ve.currentVolume = (master * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(s->flags, i)) / 1024 *
-                                               sd_volume_curve(v->vol) / 1024;
+                                               sd_volume_curve(voice->vol) / 1024;
                             ve.currentDelta = 0;
-                            AXSetVoiceVe(v->vpb, &ve);
+                            AXSetVoiceVe(voice->vpb, &ve);
                         }
                     }
                 }
@@ -753,9 +753,9 @@ int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
             if (mask & 1) {
                 if (g_sd->stream[i].flags != 0) {
                     SndFade* f = &g_sd->stream[i].fade[slot];
-                    u32 c = cmd & 0xF000;
+                    u32 fade_bits = cmd & 0xF000;
                     f->cmd &= ~0xF000;
-                    f->cmd |= c;
+                    f->cmd |= fade_bits;
                     f->target = volume;
                     f->fixed = f->cur << 16;
                     f->delta = ((volume - f->cur) << 16) / steps;
@@ -763,13 +763,13 @@ int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
                     switch (mode) {
                     case 1:
                         f->timer = 0;
-                        if (f->delta == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, c) == 0) {
+                        if (f->delta == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, fade_bits) == 0) {
                             ok = 0;
                         }
                         break;
                     case 2:
                         f->timer = steps;
-                        if (f->timer == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, c) == 0) {
+                        if (f->timer == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, fade_bits) == 0) {
                             ok = 0;
                         }
                         break;
@@ -854,15 +854,15 @@ int sd_streams_pause(u32 mask)
             if (s->flags != 0) {
                 s->state |= 0x200;
                 if (s->voice[0] != -1) {
-                    SndVoice* v = &g_sd->voice[s->voice[0]];
-                    v->state |= 0x200;
-                    v->vpb->pb.state = 0;
-                    v->vpb->sync |= 4;
+                    SndVoice* voice = &g_sd->voice[s->voice[0]];
+                    voice->state |= 0x200;
+                    voice->vpb->pb.state = 0;
+                    voice->vpb->sync |= 4;
                     if (s->flags & SND_SF_STEREO) {
-                        v = &g_sd->voice[s->voice[1]];
-                        v->state |= 0x200;
-                        v->vpb->pb.state = 0;
-                        v->vpb->sync |= 4;
+                        voice = &g_sd->voice[s->voice[1]];
+                        voice->state |= 0x200;
+                        voice->vpb->pb.state = 0;
+                        voice->vpb->sync |= 4;
                     }
                 }
             } else {
@@ -966,17 +966,17 @@ int sd_streams_pause_script(u32 mask)
         if (mask & 1) {
             SndStream* s = &g_sd->stream[i];
             if (s->flags != 0) {
-                SndVoice* v;
+                SndVoice* voice;
                 s->state |= 0x10;
-                v = &g_sd->voice[s->voice[0]];
-                v->state |= 0x10;
-                v->vpb->pb.state = 0;
-                v->vpb->sync |= 4;
+                voice = &g_sd->voice[s->voice[0]];
+                voice->state |= 0x10;
+                voice->vpb->pb.state = 0;
+                voice->vpb->sync |= 4;
                 if (s->flags & SND_SF_STEREO) {
-                    v = &g_sd->voice[s->voice[1]];
-                    v->state |= 0x10;
-                    v->vpb->pb.state = 0;
-                    v->vpb->sync |= 4;
+                    voice = &g_sd->voice[s->voice[1]];
+                    voice->state |= 0x10;
+                    voice->vpb->pb.state = 0;
+                    voice->vpb->sync |= 4;
                 }
             } else {
                 ok = 0;

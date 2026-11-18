@@ -203,12 +203,12 @@ void sd_stream_loader_step(void)
         st->load_step = 0xC8;
     }
     case 0xC8: {
-        int t;
+        int size;
         g_sd->busy_flags |= 2;
         DVDFastOpen(st->id, &g_sd->stream_file);
-        t = ((st->end_addr + 0x3F) & ~0x3F) / 2 - st->read_offset;
-        if (t < st->chunk_size) {
-            g_sd->xfer = t;
+        size = ((st->end_addr + 0x3F) & ~0x3F) / 2 - st->read_offset;
+        if (size < st->chunk_size) {
+            g_sd->xfer = size;
             DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer, st->read_offset + 0xE0 + st->file_offset, sd_stream_dvd_cb, 1);
             st->load_step = 0xD2;
         } else {
