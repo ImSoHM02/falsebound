@@ -4,11 +4,10 @@
  * Original work for this project: types recovered from the game's own code
  * (docs/rel-modules.md lists the evidence). No game data is reproduced here.
  *
- * Imports from main.dol that the effect modules call and that have no header
- * of their own yet: the battle-unit wrappers (src/game/battle.c range, not
- * source-matched yet). Move these declarations to game/battle_types.h when that
- * unit is written. The other imports are declared by the headers of the units
- * they live in (game/gxstate.h, game/math.h, game/camera.h, game/model.h, ...).
+ * Imports from main.dol that the effect modules call: the two battle-unit
+ * wrappers of src/game/battle.c (game/battle.h declares them too, for the game
+ * code). The other imports are declared by the headers of the units they live
+ * in (game/gxstate.h, game/math.h, game/camera.h, game/model.h, ...).
  */
 #ifndef EFFECT_IMPORTS_H
 #define EFFECT_IMPORTS_H

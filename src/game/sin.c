@@ -4,7 +4,7 @@
  * game/sin.c (0x800A99F4-0x800A9AB8): the game's fast sine,
  * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
- * The table is a unit of its own in the original too (docs/matching-notes.md,
+ * The table is a unit of its own (docs/matching-notes.md,
  * "game/sin.c").
  */
 #include <game/sin.h>
