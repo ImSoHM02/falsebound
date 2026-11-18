@@ -30,7 +30,7 @@ s32 HSD_Rand(void);
 
 GameData g_game;
 
-/* Mission and unit tables: they come first in .rodata, before the first float literal. */
+/* Mission and unit tables, at the start of the unit's read-only data. */
 #include "game/card_data_missions.inc"
 
 /* ---------------------------------------------------------------------- */

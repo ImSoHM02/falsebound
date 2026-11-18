@@ -1,7 +1,6 @@
 // Konami sound driver, unit 7: 0x800E2CC0-0x800E3264 (docs/sound-splits.md).
 // Reverb set-up and the timed sound sequences ("jingles": lists of one-shot sounds that start with a probability and a
-// random volume / pan). Written in descending address order (-inline deferred,auto emits functions in reverse source
-// order).
+// random volume / pan). The functions are defined in descending address order (docs/matching-notes.md, "Sound driver").
 #include <sound/driver_internal.h>
 
 // One reverb preset (0x18 bytes): the fields go to the AXFX reverb g_sd->reverb.

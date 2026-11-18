@@ -2,7 +2,7 @@
 #include "stdlib.h"
 #include "string.h"
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 static int wctomb(char* s, wchar_t wchar)
 {
     int bytes_to_write;

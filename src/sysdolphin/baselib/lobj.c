@@ -555,8 +555,7 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
         }
     }
 
-    /* `num` is block-scoped: this decides the register order of the loop
-     * variables below. */
+    /* `num` is block-scoped, as in the original. */
     {
         s32 num = HSD_LObjGetNbActive();
 

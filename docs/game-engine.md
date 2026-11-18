@@ -5,8 +5,8 @@ formats, the sound driver and the quirks of the original code. It is written for
 (contributors, modders), not how the decompilation was made: matching tips are in [matching-notes.md](matching-notes.md), per-unit history in
 [matching-log.md](matching-log.md).
 
-Addresses are USA addresses. Names like `monster_def_get` are the project's address-based placeholders (proposed real names:
-[proposed-names.md](proposed-names.md)), and the types are in [include/game/](../include/game/). Most sections end with a
+Addresses are USA addresses. Names like `monster_def_get` are the project's own (the original's names are not known); the few
+functions still named after their address (`fn_8...`) have no settled role yet. The types are in [include/game/](../include/game/). Most sections end with a
 "Details:" line that points at the deeper documents, headers or sources. Statements come from the code or the disc unless the
 text calls them inferred (read off the code, not confirmed elsewhere) or unconfirmed (seen once, or only in a test run).
 
@@ -83,18 +83,25 @@ Anything that re-times the game has to respect four things. First, `frame_retrac
 effectively constant at 2. Lock-step is on from the second frame, so a slow frame slows the game down instead of raising `dt`.
 Camera moves, model animation and the fade advance by it, so they count in 60 Hz units but step at 30 Hz.
 
-Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute,
-a game hour lasts 60 real seconds and a day 24 minutes. The mission's time budget (`MapScene.time_total`, counted down in `time_left`, both unsigned) is drawn as the clock bar: 162 units long at full time, its end colour going from green (red 0x20, green 0x80) to red (0x80, 0x20) as it shrinks (`map_draw_clock`).
+Second, logic counts frames (`u8`/`u16` timers).
 
-The clock tick `map_clock_tick` adds 2 seconds and lowers `time_left` by one unless bit 0 of `MapScene.flags` is set (the map's message and
-gift popups set it, so the clock stands still while one is open), and only in map modes other than 3, 4, 9 and `0x3E7`. The script's clock
-conditions compare whole minutes: opcode 57 tests day (0xF = any), hour and minute, opcode 49 the end day, hour and minute, so each is true
-for the 30 ticks of its minute and the scripts guard the blocks they call with a flag (`if_flag ... taken=return` then `set_flag`) or make
-them harmless to repeat; only opcode 48 (midnight) also tests the seconds and is true for one tick. Opcode 19 turns the clock back by
-its day, hour and minute arguments (in 30-tick minutes: day * 43200 + hour * 1800 + minute * 30), zeroes the seconds, and recomputes
-`time_left` = end time - new time and sets `time_total` to the same value (so the clock bar starts full again). Opcodes 20 and 21 take a
-percentage of each living monster's `hp_max` off its HP (20: one army, `army_slot_get(side, slot)`; 21: every army garrisoned at a base),
-never below 1 HP.
+- The map clock advances 2 game seconds per tick. So 30 ticks make one game minute, a game hour lasts 60 real seconds and a day
+  24 minutes.
+- The mission's time budget is `MapScene.time_total`, counted down in `time_left` (both unsigned). It is drawn as the clock bar
+  (`map_draw_clock`): 162 units long at full time. The bar's end colour goes from green (red 0x20, green 0x80) to red (0x80, 0x20)
+  as it shrinks.
+- The clock tick `map_clock_tick` adds 2 seconds and lowers `time_left` by one. It does nothing while bit 0 of `MapScene.flags` is
+  set: the map's message and gift popups set it, so the clock stands still while one is open. It also runs only in map modes other
+  than 3, 4, 9 and `0x3E7`.
+- The script's clock conditions compare whole minutes. Opcode 57 tests day (0xF = any), hour and minute; opcode 49 tests the end day,
+  hour and minute. So each is true for the 30 ticks of its minute. The scripts guard the blocks they call with a flag
+  (`if_flag ... taken=return` then `set_flag`) or make them harmless to repeat. Only opcode 48 (midnight) also tests the seconds,
+  and it is true for one tick.
+- Opcode 19 turns the clock back by its day, hour and minute arguments, in 30-tick minutes (day * 43200 + hour * 1800 + minute * 30).
+  It zeroes the seconds, recomputes `time_left` = end time - new time and sets `time_total` to the same value, so the clock bar
+  starts full again.
+- Opcodes 20 and 21 take a percentage of each living monster's `hp_max` off its HP, never below 1 HP. Opcode 20 hits one army
+  (`army_slot_get(side, slot)`), opcode 21 every army garrisoned at a base.
 
 Third, the draw passes are not pure drawing. The map's HUD pass (`map_draw_hud`) advances the map clock (`map_clock_tick`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
@@ -104,12 +111,16 @@ machines. The 3D pass and `cam_update_model_cam` advance camera animations, and 
 `battle_menu_skill_codes`), and `ui_boxes_draw(-1)` counts down the sliding selection frame that `ui_box_moving(-1)` gates phases
 0x7D and 0x7E on; `battle_draw_action_hud` updates `marker_fade` and `hud_rect`.
 
-Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `vi_retrace_callback`,
-so random outcomes depend on elapsed retraces, not on ticks. Neither is ever seeded (both start at 1); the main loop's first
-frame sees `0xC8A65D63`, which is 1,378 steps of the generator from 1 (counted back from that state): `game_init`'s
-draws for the start rosters plus the retrace callback's steps during start-up (`sys_core_init` installs it inside `game_init`); how
-the 1,378 split between the two is not shown by the code. From then on the state is a function of the frame count and the game's own draws (7.4, [speedrun-notes.md](speedrun-notes.md)
-section 4: the state's address, every consumer, draws per frame).
+Fourth, random outcomes depend on elapsed retraces, not on ticks.
+
+- Both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback
+  `vi_retrace_callback`.
+- Neither is ever seeded: both start at 1.
+- The main loop's first frame sees `0xC8A65D63`, which is 1,378 steps of the generator from 1 (counted back from that state). The
+  steps are `game_init`'s draws for the start rosters plus the retrace callback's steps during start-up (`sys_core_init` installs the
+  callback inside `game_init`). The code does not show how the 1,378 split between the two.
+- From then on the state is a function of the frame count and the game's own draws (7.4; [speedrun-notes.md](speedrun-notes.md)
+  section 4 has the state's address, every consumer and the draws per frame).
 
 Details: [game-structs.md](game-structs.md) section 2, [game.h](../include/game/game.h).
 

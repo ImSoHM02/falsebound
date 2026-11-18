@@ -2,10 +2,8 @@
  * Title menu (scene 8): logo, title models, menus and the attract mode. See
  * title.h.
  *
- * Built with -inline off,deferred and the functions in descending address
- * order (like the neighbouring event.c). The rodata templates of the
- * locals are created at parse time, i.e. in reverse function order. The
- * float pool follows in code order.
+ * The functions are defined in descending address order, like the
+ * neighbouring event.c (docs/matching-notes.md, "game/model.c").
  */
 #include <game/title.h>
 

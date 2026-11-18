@@ -5,7 +5,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA84 */
-/* Uncalled library start of part P at its pool place (10.0 ...); the linker drops it. */
+/* Uncalled library start of part P in its original place (10.0 ...); the linker drops it. */
 #define fx_burst_p_init_p2 fx_burst_p_init_lib
 #include "effect/lib/burst/fx_burst_p_init_p2.inc"
 #undef fx_burst_p_init_p2
@@ -19,7 +19,7 @@
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2A28 */
 #include "effect/lib/burst/fx_burst_q_pairs_draw.inc" /* @text 0x2C10 */
 #include "effect/lib/burst/fx_burst_dead.inc"
-/* Uncalled library start of part R at its pool place (12.0, 8.0); the linker drops it. */
+/* Uncalled library start of part R in its original place (12.0, 8.0); the linker drops it. */
 #define fx_dual256_init_p1 fx_dual256_init_lib
 #include "effect/lib/twin_clouds/fx_dual256_init_p1.inc"
 #undef fx_dual256_init_p1

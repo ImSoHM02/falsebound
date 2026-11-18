@@ -8,7 +8,7 @@
  * effect REL modules carry in identical form.
  * Each body is written once in src/effect/lib/<group>/<name>.inc and every
  * module that has it includes the file at the position where the module's
- * .text has it (the module's .rodata pool order follows the include order),
+ * .text has it (the order of the module's constants follows the include order),
  * see docs/effect-lib.md. The bodies are `static` in each module. This header
  * declares all of them so that a module source needs no prototypes of its own
  * (a static function that is declared and not defined in a module is harmless).
@@ -74,7 +74,7 @@ typedef struct FxAtlas {
     f32 c[15][4];
 } FxAtlas;
 
-/* fx_atlas_tbl: src/effect/lib/atlas_tbl.inc (a static const is emitted into .rodata even when unreferenced, so only
+/* fx_atlas_tbl: src/effect/lib/atlas_tbl.inc (a static const is emitted even when unreferenced, so only
  * the bodies that read it include the file). */
 
 /* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */

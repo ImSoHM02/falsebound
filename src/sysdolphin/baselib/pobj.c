@@ -551,9 +551,9 @@ static int shape_be_s16(const u8* p)
 }
 
 #endif
-/* The three get_shape_*_xyz helpers decode with for loops inside the switch.
- * That keeps CW's -inline auto from expanding them into drawShapeAnim, which
- * calls all of them out of line in the original. */
+/* The three get_shape_*_xyz helpers decode with for loops inside the switch,
+ * so they are not expanded into drawShapeAnim, which calls all of them out of
+ * line in the original. */
 static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
                                  int arrayidx, f32 dst[3])
 {

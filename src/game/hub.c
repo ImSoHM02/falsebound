@@ -2,14 +2,8 @@
  * Mission hub scene (SCENE_HUB = 5): the story map between two missions. See
  * include/game/hub.h for the structures and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/hub.c"):
- *  - This unit only matches with `-inline deferred,auto`, which emits the functions
- *    and the data in reverse source order. The functions are therefore written in
- *    reverse address order, and the .bss objects in reverse order of their addresses.
- *  - The `static` helpers (hub_draw_*, hub_init_icons) are inlined into their callers.
- *    The compiler also emits them as functions, and the linker strips those copies.
- *    The copies still matter: they are why the .rodata pool has the unsigned
- *    int-to-float constant and 1.0f ahead of hub_draw_hud's own literals.
+ * The functions and the variables are defined in descending address order
+ * (docs/matching-notes.md, "game/hub.c").
  */
 #include <stdio.h>
 #include <game/card.h>
@@ -33,10 +27,7 @@ static void hub_draw_bg(HubScene* hh);
 static void hub_draw_info(HubScene* hw);
 static void hub_init_icons(HubScene* hub);
 
-/*
- * .bss: -inline deferred lays the objects out in reverse order of definition.
- * hub_icon_state (0x8019606C, 0x14 bytes, the end of the unit's .bss) has no user here.
- */
+/* hub_icon_state (0x8019606C, 0x14 bytes, the last of the unit's variables) has no user here. */
 u8 hub_icon_state[HUB_ICON_COUNT];
 static int hub_panel_cur;      /* index of the panel that is shown; the other one slides out */
 static HudPanel hub_panel[2];
@@ -154,8 +145,8 @@ void hub_draw_hud(void)
     u32 frame = sys_frame_count_get();
     GXColor col = { 0x80, 0x80, 0x80, 0x00 };
     int i;
-    HubScene* q; /* separate pointer variables, assigned in the call, give the helpers' parameters */
-    HubScene* w; /* the register order the original has */
+    HubScene* q; /* the helpers' scene parameters, assigned in the calls */
+    HubScene* w;
 
     h->bg.image = asset_get_image(h->bg.group, h->bg.index, h->bg.sub);
     hub_draw_bg(h);
@@ -490,7 +481,8 @@ void hub_script_step(void)
         g_hub_script.mode = g_hub_script.cmd->arg.w[0];
         g_hub_script.pc++;
         break;
-    case SCRIPT_OP_CUTSCENE: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
+    case SCRIPT_OP_CUTSCENE: { /* run event script arg.w[0] * 10000 + arg.w[1] (the halfwords at command offsets 2 and 4:
+                                  category, number) and wait for it to end */
         HubCmd* c = g_hub_script.cmd;
         if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             evt_start_id(c->arg.w[1] + c->arg.w[0] * 0x2710);
@@ -922,7 +914,7 @@ void hub_draw_options(void)
 {
     HubScene* h = &g_hub;
     GXColor color = { 0x80, 0x80, 0x80, 0x00 };
-    GXColor sel = { 0x80, 0x80, 0x10, 0x00 };  /* unused: kept for the two .rodata templates the original has */
+    GXColor sel = { 0x80, 0x80, 0x10, 0x00 };  /* unused: the original declares it too */
     GXColor norm = { 0x80, 0x80, 0x80, 0x00 };
     int vol_b;
     int vol_a;

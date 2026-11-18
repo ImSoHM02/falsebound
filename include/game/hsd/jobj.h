@@ -2,8 +2,8 @@
  * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
  *
  * The game's view of HSD's JObj API (sysdolphin/baselib/jobj.h). Konami's code
- * calls the header's `static inline` accessors, which the game's compiler
- * settings (`-inline off`) emit as out-of-line functions inside the calling
+ * calls the header's `static inline` accessors, which the game's code does not
+ * inline: they are emitted as out-of-line functions inside the calling
  * unit (for example fn_80097E7C/fn_80097F18/fn_80097FBC in game/model.c). Two
  * things differ from the copy of jobj.h that the HSD units use:
  *

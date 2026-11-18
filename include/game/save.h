@@ -137,7 +137,7 @@ GAME_STATIC_ASSERT(assert_sizeof_GameData, sizeof(GameData) == 0x27A0);
  *   0x4200  SaveFileHeader (16-bit checksum + 16-bit version), padded to 0x200
  *   0x4400  GameData[0 .. GAMEDATA_SAVE_FILE_SIZE)
  *
- * File name, game name, comments are fixed strings in .rodata at 0x80181338
+ * File name, game name, comments are fixed read-only strings at 0x80181338
  * and 0x80181358. The checksum is the XOR of every big-endian halfword of the
  * data area, XOR 0x4C6B, computed with the checksum field set to 0
  * (save_checksum).

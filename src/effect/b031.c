@@ -5,7 +5,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* The stripped library start of the path stream family at its pool place: fx_path3_init (z071) carries exactly
+/* The stripped library start of the path stream family in its original place: fx_path3_init (z071) carries exactly
  * its literals; nothing calls it here (the linker strips it). The module's own start is defined after _unresolved. */
 #include <effect/lib/fxpath2.h>
 #define fx_path3_init fx_path3_init_lib
@@ -16,7 +16,7 @@
 #include "effect/lib/point_stream/fx_pb31_draw_a.inc" /* @text 0x1410 */
 #include "effect/lib/point_stream/fx_pb31_place_bc.inc" /* @text 0x18C4 */
 #include "effect/lib/point_stream/fx_pb31_draw_bc.inc" /* @text 0x1D08 */
-/* The library copy of the orb ring start (z071's values) at its pool place (nothing calls it; the linker strips it). */
+/* The library copy of the orb ring start (z071's values) in its original place (nothing calls it; the linker strips it). */
 #define fx_dual128_init_p1 fx_dual128_init_p1_lib
 #include "effect/lib/init/fx_dual128_init_p1.inc"
 #undef fx_dual128_init_p1

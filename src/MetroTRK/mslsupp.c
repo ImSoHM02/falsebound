@@ -1,5 +1,5 @@
 // MetroTRK's MSL console hooks (stdin/stdout/stderr go over the TRK file
-// support). Provisional file name; written for this game, not adapted from
+// support). The original file name is unknown; written for this game, not adapted from
 // doldecomp/melee.
 #include <stdio.h>
 
@@ -8,7 +8,7 @@
 #include "target_options.h"
 #include "targsupp.h"
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 int __read_console(__file_handle handle, u8* buffer, size_t* count,
                    __idle_proc idle_proc)
 {

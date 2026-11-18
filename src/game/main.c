@@ -4,11 +4,9 @@
  * retraces, so logic and drawing run at 30 Hz. See docs/game-structs.md,
  * section 2.
  *
- * Build note: this unit only matches when the compiler inlines the two
- * `static inline` helpers below (-inline auto, or any mode that honours
- * `inline`). The rest of the game code is built with -inline off
- * (docs/matching-notes.md). The seven volatile locals of main() stay in memory
- * in the original (they are reloaded after every call).
+ * The two `static inline` helpers below are expanded in place
+ * (docs/matching-notes.md, "game/main.c"). The seven volatile locals of main()
+ * stay in memory in the original (they are reloaded after every call).
  */
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>

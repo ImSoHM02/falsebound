@@ -16,7 +16,7 @@
  * Matching shape: docs/hard-functions.md, prim_set_blend. */
 #define GX_DPRINT(args)
 
-/* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
+/* Constant tables (from 0x800EC928). */
 const GameBlend s_blend_modes[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
 const GameTevIn s_tev_stage_inputs[5] = {
     { 0, 15, 8, 10, 15, 0, 7, 4, 5, 7 },

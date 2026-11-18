@@ -86,7 +86,7 @@ FILE __files[4] = {
     },
 };
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 void __close_all(void)
 {
     FILE* file = &__files[0];

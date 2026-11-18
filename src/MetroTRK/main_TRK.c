@@ -6,8 +6,7 @@
 
 static int TRK_mainError;
 
-// -inline deferred emits functions in reverse source order, so the source
-// order here is the reverse of the address order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 int TRK_main(void)
 {
     TRK_mainError = TRKInitializeNub();

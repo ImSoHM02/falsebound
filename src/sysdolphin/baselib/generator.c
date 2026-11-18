@@ -52,8 +52,8 @@ void psInitGenerator(int num)
 }
 
 // Not linked in this game: the linker stripped the generator emission code
-// that sat here. What survives is the order of its float constants in the
-// .sdata2 pool: 0.0, 1.0, sqrtf's 0.5 and 3.0, 1.19e-7, FLT_MIN as a double,
+// that sat here. What survives is the order of its float constants:
+// 0.0, 1.0, sqrtf's 0.5 and 3.0, 1.19e-7, FLT_MIN as a double,
 // +-pi/2, and only then the constants psAddGenerator creates. This keeps the
 // opening of Melee's later version of that function, which creates them in
 // that order.

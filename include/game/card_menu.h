@@ -47,8 +47,8 @@ typedef struct CardMenuRect {
 #define CARD_MENU_ROWS 4
 
 /*
- * The state of the card menu, one object at 0x801BFC00 (.bss, 0x1460 bytes). Only the fields
- * recovered so far are named; the rest is padding.
+ * The state of the card menu, one object at 0x801BFC00 (.bss, 0x1460 bytes). The padding is the
+ * ranges whose use no code shows.
  */
 #ifdef TARGET_PC
 /* PC: room of the grid's list: every roster id up to ROSTER_CAP, and empty cells to the end of the last row and of the
@@ -134,7 +134,7 @@ GAME_STATIC_ASSERT(assert_CardMenu_cam_yaw, GAME_OFFSETOF(CardMenu, cam_yaw) == 
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
 GAME_STATIC_ASSERT(assert_CardMenu_deploy_max, GAME_OFFSETOF(CardMenu, deploy_max) == 0x1456);
 
-/* Constants the code reads out of .rodata: the fusion rule table (0x8017A9E8) and the three point markers of
+/* Read-only constants of the code: the fusion rule table (0x8017A9E8) and the three point markers of
    cmenu_draw_preview_shadow (0x8017AA14). */
 extern int (*cmenu_comparators[9])(const void*, const void*);
 extern const u16 cmenu_fusion_rules[7][3]; /* fusion rules: {monster id, skill id, result monster id} */

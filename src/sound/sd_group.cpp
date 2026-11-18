@@ -1,6 +1,6 @@
 // Konami sound driver, unit 3: 0x800E00AC-0x800E16C0 (docs/sound-splits.md).
 // One-shot sound groups (banks of grp.pac): loading, pause/resume, stop, fades and starting a sound.
-// Written in descending address order (-inline deferred,auto emits functions in reverse source order).
+// The functions are defined in descending address order (docs/matching-notes.md, "Sound driver").
 #include <sound/driver_internal.h>
 
 extern u32 sd_grp_header[]; /* the group header read from grp.pac (offset table), defined by the init unit */

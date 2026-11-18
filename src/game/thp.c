@@ -1,6 +1,6 @@
 /*
- * The movie (THP) player, 0x800CAF74-0x800CCF1C. Built with -inline off,deferred
- * and the functions in descending address order (docs/matching-notes.md).
+ * The movie (THP) player, 0x800CAF74-0x800CCF1C. The functions are defined in
+ * descending address order (docs/matching-notes.md, "game/model.c").
  * include/game/thp.h describes the state and what each function does.
  */
 #include <dolphin/ai.h>

@@ -79,8 +79,7 @@ static s32 dbg_vy = 16;
 /*
  * Colour of the full-screen overlay that the debug options draw over the HUD
  * (alpha = level * 8 + 0x30). main() builds the same colour with the same
- * helper (game/main.c); this unit is built with -inline deferred, so the
- * helper is expanded in place.
+ * helper (game/main.c), expanded in place.
  */
 static inline GXColor overlay_color_for(const GXColor* base, int level)
 {

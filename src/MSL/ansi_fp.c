@@ -390,8 +390,7 @@ void __num2dec(const decform* f, double x, decimal* d)
     }
 }
 
-// Nothing refers to this. It only has to be compiled before everything else so that the string pool of this unit
-// starts with this string, as in the original.
+// Nothing refers to this. It comes first, as in the original, where its string is the first of the unit.
 static void __dbl_max_dec(decimal* d)
 {
     __str2dec(d, "179769313486231580793729011405303420", 309);

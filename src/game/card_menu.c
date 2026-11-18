@@ -2,8 +2,7 @@
  * Monster / card menu (scenes 1 and 2): the roster list, formation editor, skill card list and
  * ranking pages. See include/game/card_menu.h for the state and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/card_menu.c"): this unit is in progress (first
- * batch: 0x800C204C-0x800C4BF4). The functions are written in reverse address order.
+ * The functions are defined in descending address order (docs/matching-notes.md, "game/card_menu.c").
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,14 +40,13 @@ int text_newline_code(void); /* TextState.newline_code */
 
 CardMenu g_cmenu;
 
-/* The first two objects of the unit's .rodata. 0x8017A9E8 is a table of seven {monster, skill, result} fusion rules,
-   0x2A bytes; it is also the anchor the float pool is addressed from. 0x8017AA14 is 0x24 bytes. */
+/* Fusion rules: seven {monster, skill, result} triples (0x8017A9E8), and the preview model offsets (0x8017AA14). */
 const u16 cmenu_fusion_rules[7][3] = {
     { 0x18, 0x1A, 0x1D }, { 0x35, 0x1A, 0x2F }, { 0x06, 0x19, 0x7D }, { 0x5D, 0x19, 0x79 }, { 0x69, 0x3C, 0x6A }, { 0x38, 0x1F, 0x29 }, { 0x0A, 0x1F, 0x2A },
 };
 const Vec cmenu_preview_offsets[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 20.0f, 0.0f, -20.0f } };
 
-/* Index of the monster slot of the formation (cmenu_slot_order, .rodata): the order the monsters are listed in. */
+/* Index of the monster slot of the formation (cmenu_slot_order): the order the monsters are listed in. */
 static const u8 cmenu_slot_order[4] = { 1, 0, 2, 0 };
 
 /* The menu pages (.data, 0x8018C950): four rows each, the label strings are Shift-JIS. */

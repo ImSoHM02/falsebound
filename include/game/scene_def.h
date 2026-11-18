@@ -5,7 +5,7 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * The static stage and arena tables (.rodata, src/game/card_tables.c). They say
+ * The static stage and arena tables (read-only, src/game/card_tables.c). They say
  * which models make up the scenery of a stage or a battle arena, and give the
  * light and fog presets of its three stories, and for arenas the battle camera
  * paths.
@@ -136,7 +136,7 @@ GAME_STATIC_ASSERT(assert_SceneEnv_light, GAME_OFFSETOF(SceneEnv, light) == 0x10
 #define SCENE_STORIES 3
 #define SCENE_LIGHTS 8
 
-/* Static table of stages, 27 entries at 0x80167170 (.rodata, 0x7A0 bytes each); stage_def_get(stage). */
+/* Static table of stages, 27 entries at 0x80167170 (read-only, 0x7A0 bytes each); stage_def_get(stage). */
 typedef struct StageDef {
     /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG
                                                            (model_load_scene) */
@@ -177,7 +177,7 @@ typedef struct StageTable {
 } StageTable;                                   /* size 0xE3D0 */
 GAME_STATIC_ASSERT(assert_sizeof_StageTable, sizeof(StageTable) == 0xE3D0);
 
-/* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); arena_def_get(arena). */
+/* Static table of battle arenas, 20 entries at 0x8015B230 (read-only, 0x990 bytes each); arena_def_get(arena). */
 typedef struct ArenaDef {
     /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG
                                                            (model_load_scene) */

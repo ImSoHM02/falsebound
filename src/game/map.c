@@ -2,14 +2,8 @@
  * Map scene (SCENE_MAP = 6): the real-time map layer. See
  * include/game/map.h, include/game/map_types.h and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/map.c"):
- *  - Region A is built with `-inline deferred,auto`, which emits the functions
- *    and the data in reverse source order. The functions are therefore written
- *    in reverse address order: the highest address first, the lowest (the
- *    first function of the unit) last. The .bss objects are in reverse order of
- *    their addresses.
- *  - The unit is matched in batches by address order. A new batch adds its
- *    functions ABOVE the ones that are already here.
+ * The functions and the variables are defined in descending address order
+ * (docs/matching-notes.md, "game/map.c").
  */
 #ifndef TARGET_PC
 #define UI_TEXT_FLOAT_FIRST
@@ -29,12 +23,9 @@
 #include <game/map.h>
 #include <game/event.h>
 
-/* The number/text helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the
- * format before the floats in their definitions (ui.h). This unit's calls evaluate the float arguments first: their
- * literals enter the .rodata pool before the format strings (306.0 before "\x82r", 18.0 before "%4d"). The console
- * build declares them with the floats first (same registers). The calls are written MAP_NUM_C/_A(flags, x, y, w, h,
- * spacing, colour, fmt, ...), like HUD_TEXT in hud.c and BATTLE_NUM_C/_A in battle.c. On PC the real prototypes are
- * used and the macros put the arguments back in the definition's order. */
+/* Console-only float-first views of ui_num_printf (colour) and ui_num_printf_alpha (alpha), written MAP_NUM_C/_A(flags,
+ * x, y, w, h, spacing, colour, fmt, ...) like HUD_TEXT in hud.c (docs/matching-notes.md, "Float-first views"). On PC
+ * the real prototypes are used and the macros put the arguments back in the definition's order. */
 #ifdef TARGET_PC
 #define MAP_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) ui_num_printf(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #define MAP_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
@@ -305,9 +296,8 @@ MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8] = {
 u8 map_radar_blink = 0x80;
 
 /*
- * .bss: -inline deferred lays the objects out in reverse order of definition, so they are defined
- * from the highest address down. The unit's .bss is 0x8018E280-0x80195DC0 (0x7B40 bytes); the
- * objects with unknown contents are plain arrays for now.
+ * Uninitialised variables, defined from the highest address down (0x8018E280-0x80195DC0, 0x7B40
+ * bytes). The objects whose contents no code shows are plain arrays.
  */
 MapPadSnap g_map_pad;
 MapCamera g_map_camera;
@@ -1361,8 +1351,8 @@ void map_clock_tick(void)
 void map_script_call(u16 target);
 int map_base_arena(u8 type);
 
-/* The mission script interpreter: arguments of the current command (HubCmd.arg) as a byte or a halfword at the command
-   offset o. */
+/* The mission script interpreter: arguments of the current command as a byte or a halfword at command byte offset o.
+   The arguments start at offset 2 (HubCmd.arg), so ARG_W(2) is arg.w[0] and ARG_W(4) is arg.w[1]. */
 #define ARG_B(o) (cmd->arg.b[(o) - 2])
 #define ARG_W(o) (cmd->arg.w[((o) - 2) / 2])
 #define ARG_S(o) (((s16*) cmd->arg.w)[((o) - 2) / 2])
@@ -1418,8 +1408,9 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case SCRIPT_OP_CUTSCENE:
-        /* Cut-scene: event script id w2 * 10000 + w4 (category, number; evt_start_id), waits until it ends, then puts
-         * the base models (slots 0x1E..0x25) and the pointer model (0x27) back. Bytes 6-15 are not read. */
+        /* Cut-scene: event script id ARG_W(2) * 10000 + ARG_W(4) (the halfwords at command offsets 2 and 4: category,
+         * number; evt_start_id), waits until it ends, then puts the base models (slots 0x1E..0x25) and the pointer model
+         * (0x27) back. Bytes 6-15 are not read. */
         /* cmd is read before the scale templates are copied: the block's initialisers come after it. */
         cmd = ctx->cmd;
         {
@@ -10498,10 +10489,9 @@ void map_fx_update(void)
     g->fx.spark_c.draw_count++;
 }
 
-/* Placeholder: the original had a stripped function here whose literals -1440.0, 32.0 and the signed int-to-float
- * constant sit between map_push_units_apart's and map_fx_update's in .rodata. The map grid is 90 cells of 32 units from
- * -1440 (map_terrain_at is the inverse). Nothing calls it; the linker drops it. Matching shape: docs/hard-functions.md,
- * map_dead_cell_pos. */
+/* Placeholder for a function of the original that the linker stripped: only its constants -1440.0 and 32.0 remain. It
+ * gives the position of a map grid cell (90 cells of 32 units from -1440; map_terrain_at is the inverse). Nothing calls
+ * it. Matching shape: docs/hard-functions.md, map_dead_cell_pos. */
 void map_dead_cell_pos(Vec* out, int gx, int gz)
 {
     out->x = -1440.0f + 32.0f * (f32) gx;

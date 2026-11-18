@@ -5,7 +5,7 @@
 
 extern void OSReport(const char*);
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 int usr_puts_serial(const char* msg)
 {
     signed char c;

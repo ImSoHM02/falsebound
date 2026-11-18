@@ -3,9 +3,8 @@
  * icon sprites and icon-font text, window frames, palette helpers), see
  * ui.h.
  *
- * The functions are written in descending address order. The unit is built
- * with -inline off,deferred, which emits functions in reverse source order and
- * creates the local aggregate templates in source order (docs/matching-notes.md).
+ * The functions are defined in descending address order
+ * (docs/matching-notes.md, "game/model.c").
  */
 #include <stdarg.h>
 #include <stdio.h>
@@ -98,10 +97,8 @@ static const u8 kana_sjis[] =
     "\x82\x53\x82\x54\x82\x55\x82\x56\x82\x57\x82\x58";
 
 /*
- * Not referenced by the retail binary (the linker dropped it). Recreates the
- * float 2.0 that ends the unit's .rodata pool (0x8017A6BC): nothing in
- * main.dol loads it, so the original file held code around the visible
- * functions that the linker stripped.
+ * Placeholder for code of the original that the linker stripped: only its
+ * constant 2.0 (0x8017A6BC) remains. Nothing calls it.
  * Matching shape: docs/hard-functions.md, hud_dead_two.
  */
 f32 hud_dead_two(f32 v)

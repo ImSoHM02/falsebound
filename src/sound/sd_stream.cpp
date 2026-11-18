@@ -1,6 +1,6 @@
 // Konami sound driver, unit 2: 0x800DDB3C-0x800E00AC (docs/sound-splits.md).
 // Stream control: pause/resume/stop masks, fades, the sound-effect script interpreter and the stream start requests.
-// Written in descending address order (-inline deferred,auto emits functions in reverse source order).
+// The functions are defined in descending address order (docs/matching-notes.md, "Sound driver").
 // sd_script_run / sd_script_run_ok take the sound id as a u16 in this unit (driver_internal.h)
 #define SND_SCRIPT_U16_ARG
 #include <sound/driver_internal.h>

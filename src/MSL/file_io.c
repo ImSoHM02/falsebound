@@ -8,7 +8,7 @@ extern long _ftell(FILE* file);
 extern void free(void* ptr);
 int fflush(FILE* file);
 
-// -inline deferred emits functions in reverse source order.
+// The functions are defined in descending address order (docs/matching-notes.md, "Descending address order").
 int fclose(FILE* file)
 {
     int flush_result, close_result;

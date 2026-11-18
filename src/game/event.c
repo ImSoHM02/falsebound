@@ -4,9 +4,8 @@
  * sounds and movies (see event.h). One script runs at a time; its state
  * is the single EvtState at 0x801D10B8.
  *
- * Built with -inline off,deferred and the functions in descending address
- * order. The rodata templates of the locals are created at parse time, i.e. in
- * reverse function order. The float and string pool follows in code order.
+ * The functions are defined in descending address order
+ * (docs/matching-notes.md, "game/model.c").
  */
 #include <game/event.h>
 

@@ -45,6 +45,14 @@ src/sysdolphin/baselib/sobjlib.h:bare-address:upstream address comments
 src/sysdolphin/baselib/synth.h:bare-address:upstream address comments
 src/sysdolphin/baselib/texpdag.h:bare-address:upstream address comments
 include/m2c_macros.h:m2c:the header is named after the tool whose output it supports
+src/dolphin/ax/AXProf.c:section:upstream section marker comments
+src/dolphin/ax/AXSPB.c:section:upstream section marker comments
+src/dolphin/dvd/dvdfs.c:section:upstream section marker comments
+src/dolphin/dvd/dvdlow.c:section:upstream section marker comments
+src/dolphin/dvd/fstload.c:section:upstream section marker comments
+src/dolphin/mtx/mtx.c:section:upstream section marker comments
+src/sysdolphin/baselib/sobjlib.h:section:upstream (Melee) remark
+include/placeholder.h:section:upstream (Melee) remark on its stack-padding macro
 # Game meanings of flagged words.
 src/game/asset_path.c:allocator:the game's texture-map slot allocator
 include/game/asset_path.h:allocator:the game's texture-map slot allocator

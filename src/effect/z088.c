@@ -2,7 +2,7 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxfnp88.h>
-/* _unresolved's writable zero template lives in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+/* _unresolved's writable zero template sits with the module's constants (docs/effect-lib.md, "Writable colour
  * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

@@ -1,7 +1,6 @@
 /*
- * Static mission and unit tables of card_data.c (.rodata 0x80159118-0x8015B1FE). Included at the top of the
- * unit, before the first function that uses a float literal: the compiler lays objects and literals out in
- * source order. Layouts: MissionDef (marshal.h), UnitSetup, BattleSetup (card_data.h).
+ * Static mission and unit tables of card_data.c (read-only data 0x80159118-0x8015B1FE), included at the top of
+ * the unit (docs/matching-notes.md, "game/card_data.c"). Layouts: MissionDef (marshal.h), UnitSetup, BattleSetup (card_data.h).
  */
 
 /* 22 missions of one story (counts in mission_counts) */

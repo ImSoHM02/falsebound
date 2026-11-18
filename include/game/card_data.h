@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * Card, monster, item and spell data accessors (src/game/card_data.c,
- * 0x800A4F74-0x800A8684). The unit holds the static tables in .rodata (monsters,
+ * 0x800A4F74-0x800A8684). The unit holds the read-only static tables (monsters,
  * marshals, skill/item cards, experience and growth tables, missions, stages,
  * arenas), the GameData progress state in .bss (0x801BCA80) and the functions
  * that read and write it. Every accessor is range-checked and returns NULL, 0
@@ -30,7 +30,7 @@
 extern GameData g_game;
 
 /*
- * One debug-menu duel (BattleSetup[2][10], 0x13 bytes each, .rodata 0x8015AE80):
+ * One debug-menu duel (BattleSetup[2][10], 0x13 bytes each, read-only at 0x8015AE80):
  * the opponent's unit for the arena battle that debug_duel_setup sets up. The two
  * bytes in front of the unit are written to the debug variables of the scene
  * state (dbg_var_set(3, scene_arg), game_set_time_of_day(variant)).
@@ -45,7 +45,7 @@ GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
 #endif
 
 /*
- * The static tables (src/game/card_tables.c, .rodata 0x8015B230-0x80179210). In the original build they are
+ * The static tables (src/game/card_tables.c, read-only data 0x8015B230-0x80179210). In the original build they are
  * translation units of their own that follow this one, which is why the functions here reach them through
  * their own symbols.
  */
