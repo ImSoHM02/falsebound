@@ -45,7 +45,7 @@
 #define HUD_SPARKS_GROW 0x8000000  /* HudSparks: particles grow with age */
 #define HUD_TRAIL_SCROLL 0x10000000 /* HudTrail: the texture scrolls along the ribbon */
 #define HUD_SPARKS_ROTATE 0x10000000 /* HudSparks: rotate the particles once by rot */
-#define HUD_FROZEN 0x20000000      /* HudTrail, HudSparks: no scroll or ageing (draw_count not counted) */
+#define HUD_FROZEN 0x20000000      /* HudTrail, HudSparks: no scroll or ageing */
 
 typedef struct Sprite2D {
     /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit
