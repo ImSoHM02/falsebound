@@ -503,6 +503,13 @@ typedef struct MapCursor {
 } MapCursor;                        /* size 0x2B0 */
 GAME_STATIC_ASSERT(assert_MapCursor_pos, GAME_OFFSETOF(MapCursor, pos) == 0x50);
 GAME_STATIC_ASSERT(assert_MapCursor_ring, GAME_OFFSETOF(MapCursor, ring) == 0x128);
+/* Bits of MapCursor.flags (masks; MAP_POINTER_BIT_* are the bit numbers TestBit takes). */
+#define MAP_POINTER_MARGIN_SHRINK 0x100 /* X steps the screen margin down (set at its maximum 60, cleared at 4) */
+#define MAP_POINTER_FOLLOW 0x400        /* it follows a unit */
+#define MAP_POINTER_CLAMPED 0x100000    /* it was clamped to the screen */
+#define MAP_POINTER_BIT_MARGIN_SHRINK 8
+#define MAP_POINTER_BIT_FOLLOW 10
+#define MAP_POINTER_BIT_CLAMPED 20
 GAME_STATIC_ASSERT(assert_sizeof_MapCursor, sizeof(MapCursor) == 0x2B0);
 
 /* A message window of the map screen (map_draw_briefing, map_draw_event_popup): 0x20 bytes, a fading rectangle with
@@ -534,6 +541,37 @@ GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
  * MAPSCENE_OFS_* constants and docs/game-structs.md.
  */
+/* Bits of MapScene.radar_flags (masks; MAP_RADAR_BIT_* are the bit numbers). Each move bit clears itself when its
+   step is done. */
+#define MAP_RADAR_SHOWN 1
+#define MAP_RADAR_SLIDE_IN 0x400   /* slides down into view */
+#define MAP_RADAR_SLIDE_OUT 0x800  /* slides up out of view, then hides */
+#define MAP_RADAR_GROW 0x1000      /* the map grows to 270 x 270, big dots */
+#define MAP_RADAR_SHRINK 0x2000    /* back to 90 x 90, small dots */
+#define MAP_RADAR_FADE_IN 0x4000
+#define MAP_RADAR_FADE_OUT 0x8000
+#define MAP_RADAR_BIT_SHOWN 0
+#define MAP_RADAR_BIT_SLIDE_IN 10
+#define MAP_RADAR_BIT_SLIDE_OUT 11
+#define MAP_RADAR_BIT_GROW 12
+#define MAP_RADAR_BIT_SHRINK 13
+#define MAP_RADAR_BIT_FADE_IN 14
+#define MAP_RADAR_BIT_FADE_OUT 15
+
+/* Bits of MapScene.stat_flags, the monster status window (masks; MAP_STAT_BIT_* are the bit numbers). */
+#define MAP_STAT_SHOWN 1
+#define MAP_STAT_CLOSE_LEFT 0x200  /* slides out to the left, hides and brings the radar back */
+#define MAP_STAT_RISE 0x400        /* rises from the bottom edge */
+#define MAP_STAT_DROP 0x800        /* drops below the bottom edge, then hides */
+#define MAP_STAT_EXPAND 0x1000     /* grows up to the top of the screen */
+#define MAP_STAT_COLLAPSE 0x2000   /* back to its normal height */
+#define MAP_STAT_BIT_SHOWN 0
+#define MAP_STAT_BIT_CLOSE_LEFT 9
+#define MAP_STAT_BIT_RISE 10
+#define MAP_STAT_BIT_DROP 11
+#define MAP_STAT_BIT_EXPAND 12
+#define MAP_STAT_BIT_COLLAPSE 13
+
 typedef struct MapScene {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u32 draw_count;     /* counted up at the end of every map draw; the HUD blinks with it (draw_count % 30
@@ -627,8 +665,7 @@ typedef struct MapScene {
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick
                                           (map_pointer_update) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
-    /* 0x5F0 */ u32 radar_flags;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window
-                                          out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
+    /* 0x5F0 */ u32 radar_flags;       /* flags word of the radar widget: MAP_RADAR_* */
     /* 0x5F4 */ u32 radar_draw_count;
     /* 0x5F8 */ u8 radar_alpha;
     /* 0x5F9 */ u8 pad5F9[3];
@@ -640,8 +677,7 @@ typedef struct MapScene {
     /* 0x624 */ HudRotSprite radar_sprite[5]; /* [0] the map, [1] player unit dot, [2] enemy unit dot, [3] base dot, [4]
                                                  cursor */
     /* 0x764 */ Vec radar_line_pts[2];
-    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window (bit 9 open, 10/11 move, 12/13 move the other
-                                      way) */
+    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window: MAP_STAT_* */
     /* 0x780 */ u32 stat_draw_count; /* the record header's draw counter (cleared with the flags); never counted up */
     /* 0x784 */ u8 stat_side;      /* monster status window (map_draw_monster_status): the selected unit is
                                       units[sel_side][sel_unit] of the selection panel */

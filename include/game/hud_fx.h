@@ -146,6 +146,9 @@ typedef struct HudFrame {
 } HudFrame; /* size 0xAC */
 GAME_STATIC_ASSERT(assert_HudFrame_trail, GAME_OFFSETOF(HudFrame, trail) == 0x38);
 GAME_STATIC_ASSERT(assert_HudFrame_pts, GAME_OFFSETOF(HudFrame, pts) == 0x70);
+/* Bit of HudFrame.flags: the frame moves towards jx..jh (map_frame_step), cleared when it arrives. */
+#define HUD_FRAME_MOVING 2
+#define HUD_FRAME_BIT_MOVING 1
 
 /* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from
  * (hud_xform_build / hud_xform_reset). Here rather than in hud.h because MapUnit (map_types.h) embeds three of them. */
