@@ -154,11 +154,12 @@ int port_script_mon(const void* cmd, int off, int byte);
  * command uses).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
 #ifdef TARGET_PC
-    u8 growth_class;                     /* PC: a whole byte, so a table whose growth classes use more than 4 bits can be
-                                            read */
+    u8 class_id;                         /* PC: whole bytes, so a table whose growth classes use more than 4 bits can be
+                                            read (and the two leave no unused bits) */
+    u8 growth_class;
 #else
+    /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
 #endif
     /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set
