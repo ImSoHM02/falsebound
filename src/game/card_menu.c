@@ -749,7 +749,7 @@ void cmenu_update(void)
                 break;
             }
             case 2: {
-                /* Unit view details: pick a trait, ability or skill to describe. */
+                /* Unit view details: pick an ability, Battle Art or skill to describe. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -1193,7 +1193,7 @@ int cmenu_formation_rating(int formation)
 }
 
 /* Marks in CardMenu.skill_seen every skill card that monster `slot` of a formation may use, by level, class, monster,
-   fusion rule and trait tier. Returns 0 when the formation cannot be built. */
+   fusion rule and ability tier. Returns 0 when the formation cannot be built. */
 int cmenu_list_usable_skills(int formation, int slot)
 {
     CardMenu* m = &g_cmenu;
@@ -1212,17 +1212,17 @@ int cmenu_list_usable_skills(int formation, int slot)
     }
     mon = &as.monster[slot];
     for (i = 0; i < 3; i++) {
-        if (mon->def->trait[i].req_level != 0 && mon->def->trait[i].req_level <= mon->stats.level) {
-            switch (mon->def->trait[i].kind) {
+        if (mon->def->ability[i].req_level != 0 && mon->def->ability[i].req_level <= mon->stats.level) {
+            switch (mon->def->ability[i].kind) {
             case 0x10:
             case 0x11:
             case 0x12:
             case 0x13:
             case 0x14: {
-                int trait_tier = mon->def->trait[i].kind - 0x10;
+                int ability_tier = mon->def->ability[i].kind - 0x10;
 
-                if (tier < trait_tier) {
-                    tier = trait_tier;
+                if (tier < ability_tier) {
+                    tier = ability_tier;
                 }
                 break;
             }
@@ -3484,8 +3484,8 @@ int cmenu_draw_ranking_if_any(void)
     return found;
 }
 
-/* Gets the name and description messages of a monster's trait (kind 0), ability (kind 1) or skill card (kind 2) number
-   idx; -1 when it has none. */
+/* Gets the name and description messages of a monster's ability (kind 0), Battle Arts row (kind 1: the Battle Art,
+   then the special attack) or skill card (kind 2) number idx; -1 when it has none. */
 void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
 {
     const MonsterDef* def;
@@ -3504,21 +3504,21 @@ void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* d
     }
     switch (kind) {
     case 0: {
-        const u8* trait = (const u8*) &def->trait[idx];
-        if (trait[0] != 0 && trait[0] <= m->stats.level) {
-            desc_msg = trait[1] + 0x7FE;
+        const u8* ability = (const u8*) &def->ability[idx];
+        if (ability[0] != 0 && ability[0] <= m->stats.level) {
+            desc_msg = ability[1] + 0x7FE;
             name_msg = MON_MSG(m->id, 0x321 + m->id * 3 + idx);
         }
         break;
     }
     case 1:
         if (idx == 0) {
-            if (def->pas.req_level != 0 && def->pas.req_level <= m->stats.level) {
+            if (def->battle_art.req_level != 0 && def->battle_art.req_level <= m->stats.level) {
                 name_msg = MON_MSG(m->id, m->id + 0x1AB);
                 desc_msg = MON_MSG(m->id, m->id + 0x690);
             }
         } else if (idx == 1) {
-            if (def->fx.req_level != 0 && def->fx.req_level <= m->stats.level) {
+            if (def->special.req_level != 0 && def->special.req_level <= m->stats.level) {
                 name_msg = MON_MSG(m->id, m->id + 0x266);
                 desc_msg = MON_MSG(m->id, m->id + 0x747);
             }
@@ -3541,7 +3541,7 @@ void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* d
     }
 }
 
-/* Draws the info window of a trait, ability or skill card. */
+/* Draws the info window of an ability, Battle Arts row or skill card. */
 void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha)
 {
     ui_draw_frame_alpha(1, 304.0f, 88.0f, 320.0f, 156.0f, alpha);

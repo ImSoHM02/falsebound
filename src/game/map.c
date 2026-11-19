@@ -1073,9 +1073,9 @@ void map_draw_hud(void)
                     map_menu_panel_set_row(1, 0, 0x7B);
                     map_menu_panel_set_row(3, 1, 0x74);
                 } else if (g->phase == MAP_PHASE_CARD_USED) {
-                } else if (g->phase == MAP_PHASE_TRAIT_ROWS) {
+                } else if (g->phase == MAP_PHASE_ABILITY_ROWS) {
                     map_menu_panel_set_row(3, 1, 0x82);
-                } else if (g->phase == MAP_PHASE_SPECIAL_ROWS) {
+                } else if (g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
                     map_menu_panel_set_row(3, 1, 0x82);
                 }
             } else if (g->mode == MAPMODE_UNIT_LIST) {
@@ -2808,7 +2808,7 @@ void map_input(void)
                 g->gold += 0x23D;
             }
             /* tip window of a marshal's skill rows: up and down */
-            if ((PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) && (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_TRAIT_ROWS || g->phase == MAP_PHASE_SPECIAL_ROWS)) {
+            if ((PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) && (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_ABILITY_ROWS || g->phase == MAP_PHASE_BATTLE_ARTS_ROWS)) {
                 snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
@@ -2818,7 +2818,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if ((PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) && (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_TRAIT_ROWS || g->phase == MAP_PHASE_SPECIAL_ROWS)) {
+            if ((PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) && (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_ABILITY_ROWS || g->phase == MAP_PHASE_BATTLE_ARTS_ROWS)) {
                 snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
@@ -2944,14 +2944,14 @@ void map_input(void)
                     g->phase = MAP_PHASE_CARD_ROWS;
                     goto done_cfec;
                 }
-                if (g->phase == MAP_PHASE_TRAIT_ROWS) {
+                if (g->phase == MAP_PHASE_ABILITY_ROWS) {
                     snd_play(SE_CANCEL);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = MAP_PHASE_INFO_MONSTERS;
                     goto done_cfec;
                 }
-                if (g->phase == MAP_PHASE_SPECIAL_ROWS) {
+                if (g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
                     snd_play(SE_CANCEL);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
@@ -3083,7 +3083,7 @@ void map_input(void)
                         snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
-                        g->phase = MAP_PHASE_TRAIT_ROWS;
+                        g->phase = MAP_PHASE_ABILITY_ROWS;
                     } else {
                         snd_play(SE_ERROR);
                     }
@@ -3092,7 +3092,7 @@ void map_input(void)
                         snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
-                        g->phase = MAP_PHASE_SPECIAL_ROWS;
+                        g->phase = MAP_PHASE_BATTLE_ARTS_ROWS;
                     } else {
                         snd_play(SE_ERROR);
                     }
@@ -7278,7 +7278,7 @@ void map_draw_marshal_status(u8 alpha)
     if (g->stat_prog >= 0x108) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "ＢＡＴＴＬＥ\x81\x7CＰ");
         for (i = 0; i < 10; i++) {
-            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_a) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->battle_power) {
                 tint.r = tint.g = tint.b = 0x80;
             } else {
                 tint.r = tint.g = tint.b = 0x40;
@@ -7290,7 +7290,7 @@ void map_draw_marshal_status(u8 alpha)
     if (g->stat_prog >= 0x108) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x96), (f32) (g->stat_y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "ＬＩＦＥ\x81\x7CＰ");
         for (i = 0; i < 10; i++) {
-            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_b) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->life_power) {
                 tint.r = tint.g = tint.b = 0x80;
             } else {
                 tint.r = tint.g = tint.b = 0x40;
@@ -7302,7 +7302,7 @@ void map_draw_marshal_status(u8 alpha)
     if (g->stat_prog >= 0x14C) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x3C), (f32) (g->stat_y + 0x9C), 18.0f, 18.0f, 4.0f, alpha, "ＡＣＴＩＯＮ\x81\x7CＰ");
         for (i = 0; i < 10; i++) {
-            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_c) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->action_power) {
                 tint.r = tint.g = tint.b = 0x80;
             } else {
                 tint.r = tint.g = tint.b = 0x40;
@@ -7397,7 +7397,7 @@ void map_draw_monster_status(u8 alpha)
         if (m->id != MONSTER_NONE) {
             i = 0;
             do {
-                req = m->def->trait[i].req_level;
+                req = m->def->ability[i].req_level;
                 if (req != 0 && m->stats.level >= req) {
                     hud_draw_msg_fit(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &text_col, MON_MSG(m->id, m->id * 3 + 0x321 + i));
                 }
@@ -8013,7 +8013,7 @@ void map_draw_unit_info(void)
     if (g->phase == MAP_PHASE_INFO_MONSTERS || g->phase == MAP_PHASE_CARD_TARGET) {
         hud_draw_tile_cursor(1, g->info_x + 0xD, g->info_y + g->info_h - 0x76, 0xFE, 0x50, g->info_alpha);
     }
-    if (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_TRAIT_ROWS || g->phase == MAP_PHASE_SPECIAL_ROWS) {
+    if (g->phase == MAP_PHASE_CARD_ROWS || g->phase == MAP_PHASE_ABILITY_ROWS || g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
         hud_draw_tile_cursor(0, g->info_x + 8, g->info_y + 0xF2, 0x18, 0x50, g->info_alpha);
     }
     if (TestBit(g->info_cursor.flags, HUD_FRAME_BIT_MOVING)) {
@@ -8035,13 +8035,13 @@ void map_draw_unit_info(void)
             g->info_cursor.jw = INFO_TILE_SIZE;
             g->info_cursor.jh = INFO_TILE_SIZE;
         }
-        if (g->phase == MAP_PHASE_TRAIT_ROWS) {
+        if (g->phase == MAP_PHASE_ABILITY_ROWS) {
             g->info_cursor.jx = g->info_x + 8;
             g->info_cursor.jy = g->info_y + 0xF2 + g->tip_skill * 0x1C;
             g->info_cursor.jw = 0x108;
             g->info_cursor.jh = 0x18;
         }
-        if (g->phase == MAP_PHASE_SPECIAL_ROWS) {
+        if (g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
             g->info_cursor.jx = g->info_x + 8;
             g->info_cursor.jy = g->info_y + 0xF2 + g->tip_skill * 0x1C;
             g->info_cursor.jw = 0x108;
@@ -8051,8 +8051,8 @@ void map_draw_unit_info(void)
             g->info_cursor.flags &= ~HUD_FRAME_MOVING;
             g->input_guard--;
         }
-    } else if (g->phase == MAP_PHASE_INFO_MONSTERS || (u32) (g->phase - MAP_PHASE_CARD_ROWS) <= 1U || (u32) (g->phase - 0x14) <= 1U || g->phase == MAP_PHASE_SPECIAL_ROWS) {
-        /* 0x14 is no mode 0 phase; the range takes it with MAP_PHASE_TRAIT_ROWS */
+    } else if (g->phase == MAP_PHASE_INFO_MONSTERS || (u32) (g->phase - MAP_PHASE_CARD_ROWS) <= 1U || (u32) (g->phase - 0x14) <= 1U || g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
+        /* 0x14 is no mode 0 phase; the range takes it with MAP_PHASE_ABILITY_ROWS */
         step_up_u8(&g->info_cursor.trail.color.a, 0x80, 0x10);
     } else {
         step_down_u8(&g->info_cursor.trail.color.a, 0, 0x10);
@@ -8072,9 +8072,9 @@ void map_draw_unit_info(void)
     hud_frame_draw(&g->info_cursor);
 }
 
-/* The info box of the hovered unit: the marshal ability (MAP_PHASE_INFO), a card (MAP_PHASE_CARD_ROWS), a monster trait
- * (MAP_PHASE_TRAIT_ROWS) and the two special rows of a monster (MAP_PHASE_SPECIAL_ROWS). The box fades out when the row
- * has nothing to show. */
+/* The info box of the hovered unit: the marshal ability (MAP_PHASE_INFO), a card (MAP_PHASE_CARD_ROWS), a monster ability
+ * (MAP_PHASE_ABILITY_ROWS) and the two Battle Arts rows of a monster, its Battle Art and its special attack
+ * (MAP_PHASE_BATTLE_ARTS_ROWS). The box fades out when the row has nothing to show. */
 void map_draw_info_box(void)
 {
     MapScene* g = &g_map;
@@ -8112,18 +8112,18 @@ void map_draw_info_box(void)
         step_down_u8(&g->tip_alpha, 0, 0x10);
         return;
     }
-    if (g->phase == MAP_PHASE_TRAIT_ROWS) {
+    if (g->phase == MAP_PHASE_ABILITY_ROWS) {
         army = (ArmySlot*) g_map_units[g->pick_side][g->pick_unit].data;
         if (army->monster[hud_mon_order(g->tip_mon)].id < MONSTER_NONE) {
-            if (army->monster[hud_mon_order(g->tip_mon)].def->trait[g->tip_skill].req_level != 0) {
-                req = army->monster[hud_mon_order(g->tip_mon)].def->trait[g->tip_skill].req_level;
+            if (army->monster[hud_mon_order(g->tip_mon)].def->ability[g->tip_skill].req_level != 0) {
+                req = army->monster[hud_mon_order(g->tip_mon)].def->ability[g->tip_skill].req_level;
                 if (army->monster[hud_mon_order(g->tip_mon)].stats.level >= req) {
                     step_up_u8(&g->tip_alpha, 0x80, 0x10);
                     name_col.a = desc_col.a = g->tip_alpha;
                     hud_draw_msg_fit(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
                                 MON_MSG(army->monster[hud_mon_order(g->tip_mon)].id, 0x321 + army->monster[hud_mon_order(g->tip_mon)].id * 3 + g->tip_skill));
                     hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
-                                army->monster[hud_mon_order(g->tip_mon)].def->trait[g->tip_skill].kind + 0x7FE);
+                                army->monster[hud_mon_order(g->tip_mon)].def->ability[g->tip_skill].kind + 0x7FE);
                     return;
                 }
             }
@@ -8133,7 +8133,7 @@ void map_draw_info_box(void)
         step_down_u8(&g->tip_alpha, 0, 0x10);
         return;
     }
-    if (g->phase == MAP_PHASE_SPECIAL_ROWS) {
+    if (g->phase == MAP_PHASE_BATTLE_ARTS_ROWS) {
         army = (ArmySlot*) g_map_units[g->pick_side][g->pick_unit].data;
         if (army->monster[hud_mon_order(g->tip_mon)].id < MONSTER_NONE) {
             if (g->tip_skill == 0) {

@@ -73,7 +73,7 @@ s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, 
 
 /*
  * Monster filters. flags: bit 0 alive, bit 1 defeated, bits 3..9 monster class == flag index - 3
- * (battle_mon_is_class), bit 10 has an active trait (battle_mon_has_night_adept).
+ * (battle_mon_is_class), bit 10 has an active ability (battle_mon_has_night_adept).
  */
 s32 battle_mask_filter(s32 flags, s32 mask); /* the monsters of mask that pass the filter, as a mask */
 s32 battle_mon_filter(s32 flags, s32 side, s32 mon); /* 1 if the monster passes the filter */
@@ -283,7 +283,7 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
 /* 1 if the special attack lands (random check) */
 s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon);
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon); /* counter damage from half the attacker's attack */
-/* special attack with the passive ability and skill cards of the monster (MonsterDef::pas) */
+/* special attack with the Battle Art and skill cards of the monster (MonsterDef::battle_art) */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon);
 /* move towards the first monster of mask_a, then battle_fx_attack_basic on the first of mask_b (or a popup when there
@@ -291,7 +291,7 @@ s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b);
 /* target mask of a skill card used by the monster; *out = the targets that are in range but excluded */
 s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out);
-/* like battle_skill_targets for the monster's own special attack (MonsterDef.fx.target_*) */
+/* like battle_skill_targets for the monster's own special attack (MonsterDef.special.target_*) */
 s32 battle_special_targets(s32 side, s32 mon, s32* out);
 /* one frame of status `which`: random recovery (1 = recovered and cleared), else the damage or heal over time of
    statuses 0 and 4 */
@@ -358,7 +358,7 @@ s32 battle_ai_maybe_guard(s32 side, s32 mon);
 /* AI: look through the monster's skill cards (not heal-only or revive types). Each usable one has a 1 in 3 chance to be
    chosen: that sets the target mask (BattleState.targets), the skill slot and phase 0x12; 1 if one was chosen */
 s32 battle_ai_skill_card(s32 side, s32 mon);
-/* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy
+/* AI: 1 in 3 chance to use the monster's special attack (special.target_kind 2 and 4 never, 3 only if it targets the enemy
    or has a value). Sets the target mask, phase 0x12; 1 if chosen */
 s32 battle_ai_special(s32 side, s32 mon);
 /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target
@@ -369,10 +369,10 @@ s32 battle_ai_cure(s32 side, s32 mon);
 /* AI: a monster in trouble (hp under 30 percent or energy <= 1) uses a combination skill (effect 6) with a partner
    (battle_side_combo / battle_pair_combo); 1 if chosen */
 s32 battle_ai_combo(s32 side, s32 mon);
-/* AI: heal a side's monster under 50 percent hp with the special attack (fx.target_kind 2) or a skill card of effect 0;
+/* AI: heal a side's monster under 50 percent hp with the special attack (special.target_kind 2) or a skill card of effect 0;
    1 if chosen */
 s32 battle_ai_heal(s32 side, s32 mon);
-/* AI: revive a defeated monster of the own side with the special attack (fx.target_kind 4) or a skill card of effect 1;
+/* AI: revive a defeated monster of the own side with the special attack (special.target_kind 4) or a skill card of effect 1;
    1 if chosen */
 s32 battle_ai_revive(s32 side, s32 mon);
 /* AI: choose the monster's action in priority order (revive, heal, combination, status cure, special attack, skill
@@ -395,13 +395,13 @@ void battle_update(void);
 void battle_exit(void); /* battle scene exit: asset filter reset, restores the debug level and the step flag */
 /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
 s32 battle_has_special_card(MonsterStats* st);
-/* battle start: apply the monster's passive traits and its special attack's link partners (flags & 2). Traits are
-   applied with flags & 1: trait kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction */
-void battle_apply_traits(s32 flags, s32 side, s32 mon);
+/* battle start: apply the monster's abilities and its special attack's link partners (flags & 2). Abilities are
+   applied with flags & 1: ability kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction */
+void battle_apply_mon_abilities(s32 flags, s32 side, s32 mon);
 /* BattleSide.marshal_active = the marshal's ability is unlocked at its level and is kind 4 */
 void battle_marshal_ability(s32 side);
 /* battle start: attach the army monsters to both sides (battle_mon_init). With flags & 8, reset the model alpha of the
-   monsters whose model is not the right one. Then apply the passives (battle_apply_traits) */
+   monsters whose model is not the right one. Then apply the abilities (battle_apply_mon_abilities) */
 void battle_attach_all(s32 flags);
 /* battle start: pick and play the battle music (and the cue 0x1009) by story, scene and the enemy marshal */
 void battle_start_music(void);

@@ -239,7 +239,7 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 #define BATTLE_PHASE_ATTACK_FX 0x19
 #define BATTLE_PHASE_ATTACK_RUN 0x1A
 #define BATTLE_PHASE_ATTACK_END 0x1B
-#define BATTLE_PHASE_SPECIAL 0x1C           /* + MonsterDef.fx.target_kind: the special attack kinds 0..7 */
+#define BATTLE_PHASE_SPECIAL 0x1C           /* + MonsterDef.special.target_kind: the special attack kinds 0..7 */
 #define BATTLE_PHASE_SP_DAMAGE 0x1C
 #define BATTLE_PHASE_SP_COMBO 0x1D
 #define BATTLE_PHASE_SP_HEAL 0x1E

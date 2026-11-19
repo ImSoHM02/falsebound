@@ -4109,7 +4109,7 @@ const GrowthRec monster_growth[12 * 20] = {
     { 0x20, 0x30, 0xF, 0x1E, 0 },
 };
 
-/* marshal stat growth: levels between increases of stat a, b and c, per growth class (marshal_grow) */
+/* marshal stat growth: levels between increases of BATTLE-P, LIFE-P and ACTION-P, per growth class (marshal_grow) */
 const u8 marshal_growth[10][3] = {
     { 5, 0xF, 0xF },
     { 0xF, 5, 0xF },

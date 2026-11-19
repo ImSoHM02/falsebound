@@ -115,8 +115,8 @@
 #define MAP_PHASE_CARD_ROWS 0xC         /* card page (info_kind 2): choose a card to use */
 #define MAP_PHASE_CARD_TARGET 0xD       /* choose the monster the card is used on */
 #define MAP_PHASE_CARD_USED 0xE         /* the card was used; back to the card rows when info_timer runs out */
-#define MAP_PHASE_TRAIT_ROWS 0x15       /* trait rows (info_kind 0) */
-#define MAP_PHASE_SPECIAL_ROWS 0x16     /* the two special rows (info_kind 1) */
+#define MAP_PHASE_ABILITY_ROWS 0x15     /* ability rows (info_kind 0) */
+#define MAP_PHASE_BATTLE_ARTS_ROWS 0x16 /* the Battle Art and special attack rows (info_kind 1) */
 
 /* Mode 1 (MAPMODE_UNIT_LIST). */
 #define MAP_PHASE_LIST_QUEUE 1          /* X queued units to send together */
@@ -766,7 +766,7 @@ typedef struct MapScene {
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
     /* 0x984 */ u8 info_kind;      /* 2 = skill page */
     /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by hud_mon_order) the info box describes */
-    /* 0x986 */ u8 tip_skill;      /* skill or trait row of that monster */
+    /* 0x986 */ u8 tip_skill;      /* skill or ability row of that monster */
     /* 0x987 */ u8 info_mon;
     /* 0x988 */ u8 info_alpha;     /* alpha of the unit info window */
     /* 0x989 */ u8 tip_alpha;      /* alpha of the info box (map_draw_info_box), faded in and out */

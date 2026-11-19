@@ -39,9 +39,9 @@ typedef struct MarshalRec {
     /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none
                                      (marshal_set_army_slot) */
     /* 0x01 */ u8 unk1_hi : 4;    /* never written */
-    /* 0x01 */ u8 stat_a : 4;     /* 0..10, grows with level (marshal_grow) */
-    /* 0x02 */ u8 stat_b : 4;     /* 0..10 */
-    /* 0x02 */ u8 stat_c : 4;     /* 0..10 */
+    /* 0x01 */ u8 battle_power : 4; /* BATTLE-P 0..10, grows with level (marshal_grow) */
+    /* 0x02 */ u8 life_power : 4;   /* LIFE-P 0..10 */
+    /* 0x02 */ u8 action_power : 4; /* ACTION-P 0..10 */
     /* 0x03 */ u8 aff[3];         /* three affinity values copied from MarshalDef */
     /* 0x06 */ u16 exp;           /* level = exp_to_level(exp) */
 } MarshalRec;                     /* size 8 */
@@ -67,7 +67,7 @@ typedef struct MonsterStats {
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MapUnit.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* speed class 0..4 (MapUnit.speed_class) */
     /* 0x03 */ u8 luck;           /* 0..99 */
-    /* 0x04 */ u8 initiative;           /* 1..255, lowered by matching terrain traits */
+    /* 0x04 */ u8 initiative;           /* 1..255, lowered by matching terrain abilities */
     /* 0x05 */ u8 aff[3];         /* from MonsterRoster.aff */
     /* 0x08 */ u16 hp_max;
     /* 0x0A */ u16 atk;           /* raised/lowered by buff/debuff skills in battle */

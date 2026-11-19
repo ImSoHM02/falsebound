@@ -24,7 +24,7 @@ The "Yu-Gi-Oh! The Falsebound Kingdom Resources" spreadsheets by **Tom** and **Z
 - handbook corrections they had right: the `slot_mask` animation bits, the special-attack and skill-card effect kinds, the
   Battle Art text ids and which music events are fades;
 - table meanings first documented in their sheets and adopted after checking them in the code: monster class, move kinds, luck
-  and initiative, orb colour, sort keys, magic levels, trait and terrain names, card level requirements, equipment codes,
+  and initiative, orb colour, sort keys, magic levels, monster ability and terrain names, card level requirements, equipment codes,
   permanent-card sub-effects, facility kinds, the first-capture card of a town, marshal abilities and statuses 6 and 7;
 - the first identification of effect modules `b177`-`b179` as the God summon animations.
 

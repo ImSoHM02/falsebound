@@ -12,7 +12,7 @@
 # grp_sound.unused (true when nothing in the game reaches it, docs/game-engine.md 6.6), file (archive name).
 # Sections: sound_event, music_layer, common_sound, stream, sound_bank, grp_sound, battle_archive, local_archive, system_mrg,
 # event_mrg, general_mrg, picture_mrg, minimap_mrg, base_mrg, facility_kind, base_attitude, monster_class, move_kind,
-# trait_kind, terrain, marshal_ability, passive_kind, special_effect_kind, skill_effect, status.
+# ability_kind, terrain, marshal_ability, battle_art_kind, special_effect_kind, skill_effect, status.
 schema = 1
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -4555,7 +4555,7 @@ source = "code"
 id = 4
 label = "Fiend"
 source = "code"
-note = "the passive and equipment descriptions of the text bank name the classes; Fiend is \"Dark Monsters\" there"
+note = "the Battle Art and equipment descriptions of the text bank name the classes; Fiend is \"Dark Monsters\" there"
 
 [[monster_class]]
 id = 5
@@ -4574,7 +4574,7 @@ source = "code"
 id = 0
 label = "Flying"
 source = "code"
-note = "trait 4 sets 0; marshal ability 0 tests 2"
+note = "monster ability 4 sets 0; marshal ability 0 tests 2"
 
 [[move_kind]]
 id = 1
@@ -4588,134 +4588,134 @@ source = "code"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Monster trait kinds (MonsterDef.trait[].kind). The game describes each kind in message 0x7FE + kind; the short names are research.
-[[trait_kind]]
+# Monster ability kinds (MonsterDef.ability[].kind, the status window's ABILITY page). The game describes each kind in message 0x7FE + kind; the short names are research.
+[[ability_kind]]
 id = 0
 label = "Swift"
 source = "research"
 note = "speed class -1"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 1
 label = "Super Stamina"
 source = "research"
 note = "a status at battle start"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 2
 label = "Status Guard"
 source = "research"
 note = "immune to statuses 4-7"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 3
 label = "Magic Craft"
 source = "research"
 note = "attack bonus"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 4
 label = "Aerial"
 source = "research"
 note = "move kind reset to flying"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 5
 label = "Sea monster, slow on land"
 source = "research"
 note = "no monster has it (description unused)"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 6
 label = "Sea monster, at home on land"
 source = "research"
 note = "no monster has it (description unused)"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 7
 label = "Road Adept"
 source = "research"
 note = "bonus on terrain 0"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 8
 label = "Field Adept"
 source = "research"
 note = "bonus on terrain 1"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 9
 label = "Wasteland Adept"
 source = "research"
 note = "bonus on terrain 2"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 10
 label = "Forest Adept"
 source = "research"
 note = "bonus on terrain 3"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 11
 label = "Mountain Adept"
 source = "research"
 note = "bonus on terrain 4"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 12
 label = "Water Adept"
 source = "research"
 note = "bonus on terrain 5"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 13
 label = "Castle Adept"
 source = "research"
 note = "bonus on terrain 6"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 14
 label = "Night Adept"
 source = "research"
 note = "bonus at time of day 2"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 15
 label = "Lucky"
 source = "research"
 note = "luck +10"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 16
 label = "Level 1 magic"
 source = "research"
 note = "magic level 1"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 17
 label = "Level 2 magic"
 source = "research"
 note = "magic level 2"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 18
 label = "Level 3 magic"
 source = "research"
 note = "magic level 3"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 19
 label = "Level 4 magic"
 source = "research"
 note = "magic level 4"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 20
 label = "Level 5 magic"
 source = "research"
 note = "magic level 5"
 
-[[trait_kind]]
+[[ability_kind]]
 id = 21
 label = "Armor"
 source = "research"
@@ -4723,48 +4723,48 @@ note = "less damage taken"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Battle terrain (battle_enter maps the arena to it; trait kinds 7-13 test it).
+# Battle terrain (battle_enter maps the arena to it; ability kinds 7-13 test it).
 [[terrain]]
 id = 0
 label = "Road"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 1
 label = "Field"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 2
 label = "Wasteland"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 3
 label = "Forest"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 4
 label = "Mountains"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 5
 label = "Water"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 6
 label = "Castles and towns"
 source = "research"
-note = "named after the trait descriptions 0x805-0x80B"
+note = "named after the ability descriptions 0x805-0x80B"
 
 [[terrain]]
 id = 7
@@ -4801,58 +4801,58 @@ source = "game-text"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# MonsterDef.pas.kind (the game's "Battle Art").
-[[passive_kind]]
+# MonsterDef.battle_art.kind (the game's "Battle Art", the first row of the BATTLE ARTS page).
+[[battle_art_kind]]
 id = 0
 label = "Status on hit"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 1
 label = "Dragon killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 2
 label = "Spirit killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 3
 label = "Beast killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 4
 label = "Warrior killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 5
 label = "Fiend killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 6
 label = "Spellcaster killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 7
 label = "Machine killer"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 8
 label = "Raises target initiative"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 9
 label = "Energy drain"
 source = "code"
 
-[[passive_kind]]
+[[battle_art_kind]]
 id = 10
 label = "Cannot be dodged"
 source = "code"

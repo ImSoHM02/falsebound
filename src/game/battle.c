@@ -777,7 +777,7 @@ void battle_note_event(s32 side, s32 mon, s32 v)
 }
 
 /* Links both sides' monsters to their army-slot monsters (stats recomputed). With flags bit 8 hides models that are not
-   loaded or belong to a dead monster, then applies every monster's traits. */
+   loaded or belong to a dead monster, then applies every monster's abilities. */
 void battle_attach_all(s32 flags)
 {
     BattleSide* bs;
@@ -816,13 +816,13 @@ void battle_attach_all(s32 flags)
     }
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
-            battle_apply_traits(3, side, mon);
+            battle_apply_mon_abilities(3, side, mon);
         }
     }
 }
 
 /* Re-links the monsters in `mask` (bit side * 8 + monster) to their army slots; flags bit 2 resets them in place.
-   Reapplies their traits with bit 8 and loads their assets with bit 4. */
+   Reapplies their abilities with bit 8 and loads their assets with bit 4. */
 void battle_attach_mask(s32 flags, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -849,7 +849,7 @@ void battle_attach_mask(s32 flags, s32 mask)
     if (flags & 8) {
         mk = mask;
         while (battle_mask_pop(&mk, &s, &m) != 0) {
-            battle_apply_traits(3, s, m);
+            battle_apply_mon_abilities(3, s, m);
         }
     }
     if (flags & 4) {
@@ -909,7 +909,7 @@ void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
 }
 
 /* Re-links a battle monster to `from` (when given) and clears its battle-only state: power, links, guard, statuses and
-   trait bits. */
+   ability bits. */
 void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
@@ -962,9 +962,9 @@ void battle_marshal_ability(s32 side)
     }
 }
 
-/* Applies a monster's traits (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage). Checks its
+/* Applies a monster's abilities (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage). Checks its
    special attack (bit 2): sets the special-ready bit and, for a combined special, links the partner allies. */
-void battle_apply_traits(s32 flags, s32 side, s32 mon)
+void battle_apply_mon_abilities(s32 flags, s32 side, s32 mon)
 {
     s32 i;
     s32 n1;
@@ -989,16 +989,16 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
         st = &sl->stats;
         if (flags & 1) {
             for (i = 0; i < 3; i++) {
-                if (def->trait[i].req_level != 0 && def->trait[i].req_level <= st->level) {
-                    switch (def->trait[i].kind) {
+                if (def->ability[i].req_level != 0 && def->ability[i].req_level <= st->level) {
+                    switch (def->ability[i].kind) {
                     case 1:
-                        battle_apply_status(bm, BATTLE_STATUS_REGEN, def->trait[i].value);
+                        battle_apply_status(bm, BATTLE_STATUS_REGEN, def->ability[i].value);
                         break;
                     case 2:
                         bm->protect_bits.immune = 1;
                         break;
                     case 3:
-                        bm->power += def->trait[i].value;
+                        bm->power += def->ability[i].value;
                         break;
                     case 0x15:
                         bm->protect_bits.reduced = 1;
@@ -1007,15 +1007,15 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                 }
             }
         }
-        if ((flags & 2) && def->fx.req_level != 0 && def->fx.req_level <= st->level) {
-            switch (def->fx.target_kind) {
+        if ((flags & 2) && def->special.req_level != 0 && def->special.req_level <= st->level) {
+            switch (def->special.target_kind) {
             case 1:
                 n1 = (mon + 1) % 3;
                 n2 = (mon + 2) % 3;
                 m1 = bs->monster[n1].slot;
                 m2 = bs->monster[n2].slot;
-                if (def->fx.eff_up != 0) {
-                    packed = def->fx.eff_val2;
+                if (def->special.eff_up != 0) {
+                    packed = def->special.eff_val2;
                     hi = packed >> 8;
                     lo = packed & 0xFF;
                     if (m1 != NULL && m2 != NULL) {
@@ -1033,7 +1033,7 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                         }
                     }
                 } else {
-                    lo = def->fx.eff_val2;
+                    lo = def->special.eff_val2;
                     if (m1 != NULL && m1->id == lo) {
                         bm->stance_bits.link_a = n1;
                         bm->sb.active = 1;
@@ -1891,7 +1891,7 @@ void battle_turn_step(s32 side, s32 mon)
             s32 kind;
             s32 tm;
 
-            kind = def->fx.target_kind;
+            kind = def->special.target_kind;
             if (kind == 8) {
                 kind = 0;
             }
@@ -1899,7 +1899,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase_arg = 0;
             b->banner = 1;
             b->excluded = 0;
-            tm = def->fx.target_mode;
+            tm = def->special.target_mode;
             switch (tm) {
             case 0:
                 b->phase_mode = BATTLE_FILTER_ALIVE;
@@ -2011,7 +2011,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2069,7 +2069,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             ally = bm->stance_bits.link_a;
@@ -2078,7 +2078,7 @@ void battle_turn_step(s32 side, s32 mon)
                 bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_a, 6);
                 battle_add_score(side, BATTLE_SCORE_SPECIAL);
-                if (def->fx.target_mode == 4) {
+                if (def->special.target_mode == 4) {
                     battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
                 }
                 battle_queue_remove(side, bm->stance_bits.link_a);
@@ -2089,7 +2089,7 @@ void battle_turn_step(s32 side, s32 mon)
                 bs->monster[ally].energy = EFFECT_MAX0(val);
                 battle_add_exp(side, bm->stance_bits.link_b, 6);
                 battle_add_score(side, BATTLE_SCORE_SPECIAL);
-                if (def->fx.target_mode == 4) {
+                if (def->special.target_mode == 4) {
                     battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
                 }
                 battle_queue_remove(side, bm->stance_bits.link_b);
@@ -2142,7 +2142,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2185,7 +2185,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2242,7 +2242,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2285,7 +2285,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2328,7 +2328,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -2371,7 +2371,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, 1);
             battle_add_exp(side, mon, 6);
             battle_add_score(side, BATTLE_SCORE_SPECIAL);
-            if (def->fx.target_mode == 4) {
+            if (def->special.target_mode == 4) {
                 battle_add_score(side, BATTLE_SCORE_ALL_TARGETS);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
@@ -3296,8 +3296,8 @@ s32 battle_ai_revive(s32 side, s32 mon)
     }
     if ((targets & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bs->monster[mon].slot->def;
-        if (def->fx.target_kind == 4) {
-            pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
+        if (def->special.target_kind == 4) {
+            pick = battle_pick_target(side, mon, def->special.target_mode, targets);
             b->targets = pick;
             b->excluded = excluded & ~pick;
             b->banner = 1;
@@ -3344,11 +3344,11 @@ s32 battle_ai_heal(s32 side, s32 mon)
     }
     if ((alive & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bm->slot->def;
-        if (def->fx.target_kind == 2) {
-            if (def->fx.target_mode == 0) {
+        if (def->special.target_kind == 2) {
+            if (def->special.target_mode == 0) {
                 b->targets = battle_mask_filter_stat(sm, 0x80, 0, 0x32);
             } else {
-                b->targets = battle_pick_target(side, mon, def->fx.target_mode, alive);
+                b->targets = battle_pick_target(side, mon, def->special.target_mode, alive);
             }
             b->excluded = excluded & ~b->targets;
             b->banner = 1;
@@ -3482,8 +3482,8 @@ s32 battle_ai_cure(s32 side, s32 mon)
     }
     if ((targets & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bs->monster[mon].slot->def;
-        if (def->fx.target_kind == 3 && def->fx.eff_val2 == 0) {
-            pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
+        if (def->special.target_kind == 3 && def->special.eff_val2 == 0) {
+            pick = battle_pick_target(side, mon, def->special.target_mode, targets);
             b->targets = pick;
             b->excluded = excluded & ~pick;
             b->banner = 1;
@@ -3555,7 +3555,7 @@ s32 battle_ai_special(s32 side, s32 mon)
     targets = battle_special_ready(side, mon, &excluded);
     if (targets != 0 && (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
         def = bm->slot->def;
-        kind = def->fx.target_kind;
+        kind = def->special.target_kind;
         if (kind == 8) {
             kind = 0;
         }
@@ -3564,11 +3564,11 @@ s32 battle_ai_special(s32 side, s32 mon)
         case 4:
             return 0;
         case 3:
-            if ((targets & (0xFF << (side * 8))) != 0 && def->fx.eff_val2 == 0) {
+            if ((targets & (0xFF << (side * 8))) != 0 && def->special.eff_val2 == 0) {
                 return 0;
             }
         }
-        pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
+        pick = battle_pick_target(side, mon, def->special.target_mode, targets);
         b->targets = pick;
         b->excluded = excluded & ~pick;
         b->banner = 1;
@@ -5166,11 +5166,11 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
     as = b->side[side].monster[mon].slot;
     if (as != NULL) {
         def = as->def;
-        kind = def->fx.target_kind;
+        kind = def->special.target_kind;
         if (kind == 8) {
             kind = 0;
         }
-        mode = def->fx.target_mode;
+        mode = def->special.target_mode;
         switch (mode) {
         case 0:
         case 1:
@@ -5409,7 +5409,7 @@ s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
     return 0;
 }
 
-/* Returns 1 if the monster has reached the level of a trait of kind 0xE. */
+/* Returns 1 if the monster has reached the level of an ability of kind 0xE. */
 s32 battle_mon_has_night_adept(s32 side, s32 mon)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5420,8 +5420,8 @@ s32 battle_mon_has_night_adept(s32 side, s32 mon)
     if (as != NULL) {
         def = as->def;
         for (i = 0; i < 3; i++) {
-            lv = def->trait[i].req_level;
-            if (lv != 0 && lv <= as->stats.level && def->trait[i].kind == 0xE) {
+            lv = def->ability[i].req_level;
+            if (lv != 0 && lv <= as->stats.level && def->ability[i].kind == 0xE) {
                 return 1;
             }
         }
@@ -5430,7 +5430,7 @@ s32 battle_mon_has_night_adept(s32 side, s32 mon)
 }
 
 /* Rolls whether a hit from (side, mon) lands on (tside, tmon); returns 1 if it lands. The target evades with a chance
-   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind. The attacker's passive kind 10
+   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind. The attacker's Battle Art kind 10
    or a category 0 card with sub_effect 3 makes the hit certain. */
 s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
 {
@@ -5460,8 +5460,8 @@ s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
         chance = (ts->luck * 10) / 2;
     }
     sure = 0;
-    if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
-        switch (def->pas.kind) {
+    if (def->battle_art.req_level != 0 && def->battle_art.req_level <= st->level) {
+        switch (def->battle_art.kind) {
         case 10:
             sure = 1;
             break;
@@ -5529,14 +5529,14 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     return 0;
 }
 
-/* Applies a basic attack that landed. Power comes from ATK, the passive and the equipped cards, and a critical hit.
-   Then the DEF and guard rules, statuses from the passive and the cards, the target's statuses 1-3 and traits. Then the
+/* Applies a basic attack that landed. Power comes from ATK, the Battle Art and the equipped cards, and a critical hit.
+   Then the DEF and guard rules, statuses from the Battle Art and the cards, the target's statuses 1-3 and abilities. Then the
    damage, score and, on a kill, experience and affinity drift. */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     s32 dmg;
     u16 rating;
-    const struct MonsterDefPas* pas;
+    const struct MonsterDefBattleArt* art;
     s32 share;
     ArmySlotMonster* ts;
     s32 alive;
@@ -5571,13 +5571,13 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     kind = 4;
     ts = tm->slot;
     power = st->atk;
-    pas = &as->def->pas;
+    art = &as->def->battle_art;
     fx_mask = 0;
     cls = ts->def->class_id;
-    /* Power: ATK plus the passive's class bonus and every category 0 card's value; note the passive's status,
+    /* Power: ATK plus the Battle Art's class bonus and every category 0 card's value; note the Battle Art's status,
        initiative and drain kinds. */
-    if (pas->req_level != 0 && pas->req_level <= st->level) {
-        switch (pas->kind) {
+    if (art->req_level != 0 && art->req_level <= st->level) {
+        switch (art->kind) {
         case 0:
             hit_status = 1;
             break;
@@ -5588,8 +5588,8 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         case 5:
         case 6:
         case 7:
-            if (pas->kind - 1 == cls) {
-                power += pas->value;
+            if (art->kind - 1 == cls) {
+                power += art->value;
             }
             break;
         case 8:
@@ -5649,9 +5649,9 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    /* Statuses from the passive and the cards, each rolled like a hit. */
+    /* Statuses from the Battle Art and the cards, each rolled like a hit. */
     if (hit_status != 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
-        packed = pas->value;
+        packed = art->value;
         hi = packed >> 8;
         lo = packed & 0xFF;
         val = battle_apply_status(tm, hi, lo);
@@ -5681,16 +5681,16 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
     }
-    /* Passive kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
+    /* Battle Art kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
     if (boost_unk4 != 0) {
-        val = ts->stats.initiative + pas->value;
+        val = ts->stats.initiative + art->value;
         ts->stats.initiative = EFFECT_MIN(val, 0xFF);
     }
     if (drain != 0 && st->luck > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
         val = tm->energy - 1;
         tm->energy = EFFECT_MAX0(val);
     }
-    /* The target's guard, statuses 1-3 and reduced-damage trait. */
+    /* The target's guard, statuses 1-3 and reduced-damage ability. */
     if (tm->stance_bits.guard) {
         dmg = dmg / 2;
     }
@@ -5760,7 +5760,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 }
 
 /* The counter-attack of a target under status 2: (side, mon) strikes (tside, tmon) for half its ATK. With only the
-   reduced-damage trait it is / 10 +- 1 percent. It gets the score and kill rewards of a normal hit. */
+   reduced-damage ability it is / 10 +- 1 percent. It gets the score and kill rewards of a normal hit. */
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     ArmySlotMonster* ts;
@@ -5892,13 +5892,13 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     return 0;
 }
 
-/* Applies special kind 0 to one target. Damage from ATK +- fx.eff_val (minus with eff_up 2) with the critical, DEF and
+/* Applies special kind 0 to one target. Damage from ATK +- special.eff_val (minus with eff_up 2) with the critical, DEF and
    guard rules of a basic attack. eff_up 1 also lowers the target's ATK by eff_val2. Then the target's statuses 1-3,
-   its traits and the rewards. */
+   its abilities and the rewards. */
 void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
-    const struct MonsterDefFx* fx;
+    const struct MonsterDefSpecial* special;
     s32 helper;
     BattleState* b;
     ArmySlotMonster* as;
@@ -5915,11 +5915,11 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 
     b = &g_battle;
     as = b->side[side].monster[mon].slot;
-    fx = &as->def->fx;
+    special = &as->def->special;
     tm = &b->side[tside].monster[tmon];
     kind = 4;
     ts = &tm->slot->stats;
-    power = as->stats.atk + fx->eff_val * (fx->eff_up == 2 ? -1 : 1);
+    power = as->stats.atk + special->eff_val * (special->eff_up == 2 ? -1 : 1);
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
@@ -5942,8 +5942,8 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
     if (hit < 0) {
         hit = 0;
     }
-    if (fx->eff_up == 1) {
-        helper = ts->atk - fx->eff_val2;
+    if (special->eff_up == 1) {
+        helper = ts->atk - special->eff_val2;
         ts->atk = EFFECT_MAX0(helper);
     }
     if (tm->stance_bits.guard) {
@@ -6037,8 +6037,8 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
     return 0;
 }
 
-/* Applies the combined attack to one target: power is the user's ATK + fx.eff_val plus the linked allies' ATK, with the
-   critical, DEF and guard rules. The target's statuses 1-3 and traits do not count. */
+/* Applies the combined attack to one target: power is the user's ATK + special.eff_val plus the linked allies' ATK, with the
+   critical, DEF and guard rules. The target's statuses 1-3 and abilities do not count. */
 void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* bs;
@@ -6064,7 +6064,7 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     as = am->slot;
     ts = &tm->slot->stats;
     kind = 4;
-    power = as->stats.atk + as->def->fx.eff_val;
+    power = as->stats.atk + as->def->special.eff_val;
     if (am->stance_bits.link_a < 3) {
         power += bs->monster[am->stance_bits.link_a].slot->stats.atk;
     }
@@ -6160,7 +6160,7 @@ s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
-/* Heals one target by fx.eff_val + level / 2 percent of its maximum HP, with a popup. */
+/* Heals one target by special.eff_val + level / 2 percent of its maximum HP, with a popup. */
 void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6171,14 +6171,14 @@ void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon)
 
     o = b->side[tside].monster[tmon].slot;
     as = b->side[side].monster[mon].slot;
-    pct = as->def->fx.eff_val * 100 + as->stats.level * 50;
+    pct = as->def->special.eff_val * 100 + as->stats.level * 50;
     heal = (o->stats.hp_max * pct) / 10000;
     battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
     o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
 }
 
 /* Rolls whether a status special lands on (tside, tmon); returns 1 if it does. It always lands on the own side and when
-   fx.eff_up is 0; otherwise the evasion chance of a basic attack. */
+   special.eff_up is 0; otherwise the evasion chance of a basic attack. */
 s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6196,7 +6196,7 @@ s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     if (side == tside) {
         return 1;
     }
-    if (def->fx.eff_up == 0) {
+    if (def->special.eff_up == 0) {
         return 1;
     }
     if ((am->status_b >> 1) & 1) {
@@ -6239,7 +6239,7 @@ s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
     return 1;
 }
 
-/* Applies the special's status (fx.eff_val, argument eff_val2) to one target; 250 score for one set on an enemy. */
+/* Applies the special's status (special.eff_val, argument eff_val2) to one target; 250 score for one set on an enemy. */
 void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6250,8 +6250,8 @@ void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 applied;
 
     def = b->side[side].monster[mon].slot->def;
-    value = def->fx.eff_val;
-    value2 = def->fx.eff_val2;
+    value = def->special.eff_val;
+    value2 = def->special.eff_val2;
     applied = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
     if (value2 != 0 && applied > 0) {
         if (side != tside) {
@@ -6340,22 +6340,22 @@ s32 battle_run_attack(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
-/* Raises one target's ATK by fx.eff_val (to 9,999 at most) when fx.eff_up is set, otherwise lowers it. */
+/* Raises one target's ATK by special.eff_val (to 9,999 at most) when special.eff_up is set, otherwise lowers it. */
 void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
     MonsterStats* ts;
-    const struct MonsterDefFx* fx;
+    const struct MonsterDefSpecial* special;
     s32 atk_left;
 
-    fx = &b->side[side].monster[mon].slot->def->fx;
+    special = &b->side[side].monster[mon].slot->def->special;
     ts = &b->side[tside].monster[tmon].slot->stats;
 
-    if (fx->eff_up != 0) {
-        ts->atk = EFFECT_MIN(ts->atk + fx->eff_val, 9999);
+    if (special->eff_up != 0) {
+        ts->atk = EFFECT_MIN(ts->atk + special->eff_val, 9999);
         return;
     }
-    atk_left = ts->atk - fx->eff_val;
+    atk_left = ts->atk - special->eff_val;
     ts->atk = EFFECT_MAX0(atk_left);
 }
 
@@ -6381,22 +6381,22 @@ s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
-/* With fx.eff_up set lowers one target's initiative by fx.eff_val (it acts earlier; 1 at least), otherwise raises it
+/* With special.eff_up set lowers one target's initiative by special.eff_val (it acts earlier; 1 at least), otherwise raises it
    (255 at most). */
 void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
-    const struct MonsterDefFx* fx;
+    const struct MonsterDefSpecial* special;
     MonsterStats* ts;
 
-    fx = &b->side[side].monster[mon].slot->def->fx;
+    special = &b->side[side].monster[mon].slot->def->special;
     ts = &b->side[tside].monster[tmon].slot->stats;
 
-    if (fx->eff_up != 0) {
-        ts->initiative = EFFECT_MAX(ts->initiative - fx->eff_val, 1);
+    if (special->eff_up != 0) {
+        ts->initiative = EFFECT_MAX(ts->initiative - special->eff_val, 1);
         return;
     }
-    ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
+    ts->initiative = EFFECT_MIN(ts->initiative + special->eff_val, 0xFF);
 }
 
 /* RUN step of special kind 7: when the effect is over, changes every target's energy; the excluded monsters show a
@@ -6421,7 +6421,7 @@ s32 battle_run_energy(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
-/* Gives one target fx.eff_val energy (12 at most) when fx.eff_up is set, otherwise takes it away. */
+/* Gives one target special.eff_val energy (12 at most) when special.eff_up is set, otherwise takes it away. */
 void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6429,11 +6429,11 @@ void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* tm = &b->side[tside].monster[tmon];
     s32 energy_left;
 
-    if (def->fx.eff_up != 0) {
-        tm->energy = EFFECT_MIN(tm->energy + def->fx.eff_val, 12);
+    if (def->special.eff_up != 0) {
+        tm->energy = EFFECT_MIN(tm->energy + def->special.eff_val, 12);
         return;
     }
-    energy_left = tm->energy - def->fx.eff_val;
+    energy_left = tm->energy - def->special.eff_val;
     tm->energy = EFFECT_MAX0(energy_left);
 }
 
@@ -7668,23 +7668,23 @@ void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
         BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", exp_to_level(now->exp));
         ui_draw_icon_alpha(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", now->exp);
-        if (now->stat_a != before->stat_a) {
+        if (now->battle_power != before->battle_power) {
             ui_draw_icon_alpha(0x39, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
-            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_a);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", now->battle_power);
             ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
-            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_a);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", before->battle_power);
         }
-        if (now->stat_b != before->stat_b) {
+        if (now->life_power != before->life_power) {
             ui_draw_icon_alpha(0x34, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
-            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_b);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", now->life_power);
             ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
-            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_b);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", before->life_power);
         }
-        if (now->stat_c != before->stat_c) {
+        if (now->action_power != before->action_power) {
             ui_draw_icon_alpha(0x38, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
-            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_c);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", now->action_power);
             ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
-            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_c);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", before->action_power);
         }
         if (exp_to_level(before->exp) > slot->marshal.level) {
             ui_draw_icon_alpha(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
@@ -8408,7 +8408,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 }
 
 /* Draws the command banner over the acting monster's plate column, by BattleState.banner. For a basic attack it is the
-   monster's passive ability (Battle Art) name, message 0x1AB + id. Otherwise it is the special attack's name, the
+   monster's Battle Art name, message 0x1AB + id. Otherwise it is the special attack's name, the
    card's name or the flee message 0x43. */
 void battle_draw_command_banner(u8 alpha)
 {
