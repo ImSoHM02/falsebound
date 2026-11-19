@@ -155,7 +155,12 @@ int port_script_mon(const void* cmd, int off, int byte);
  */
 typedef struct MonsterDef {
     /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
+#ifdef TARGET_PC
+    u8 growth_class;                     /* PC: a whole byte, so a table whose growth classes use more than 4 bits can be
+                                            read */
+#else
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
+#endif
     /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set
                                      3), else model_resolve_set falls back to 0 / 1. Bit 2: owned at the start of
                                      challenge mode (challenge_roster_init) */
