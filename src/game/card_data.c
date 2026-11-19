@@ -333,16 +333,16 @@ int marshal_grow(u16 exp, const MarshalDef* def, MarshalRec* rec)
     while (level < top) {
         grow = marshal_growth[def->growth_class];
         if (grow[0] != 0 && (level + 1) % grow[0] == 0) {
-            stat = MIN(rec->stat_a + 1, 10);
-            rec->stat_a = stat;
+            stat = MIN(rec->battle_power + 1, 10);
+            rec->battle_power = stat;
         }
         if (grow[1] != 0 && (level + 1) % grow[1] == 0) {
-            stat = MIN(rec->stat_b + 1, 10);
-            rec->stat_b = stat;
+            stat = MIN(rec->life_power + 1, 10);
+            rec->life_power = stat;
         }
         if (grow[2] != 0 && (level + 1) % grow[2] == 0) {
-            stat = MIN(rec->stat_c + 1, 10);
-            rec->stat_c = stat;
+            stat = MIN(rec->action_power + 1, 10);
+            rec->action_power = stat;
         }
         ret = 1;
         level++;
@@ -355,9 +355,9 @@ int marshal_set_level(int level, const MarshalDef* def, MarshalRec* rec)
     if (def == NULL || rec == NULL) {
         return 0;
     }
-    rec->stat_a = def->stat_a;
-    rec->stat_b = def->stat_b;
-    rec->stat_c = def->stat_c;
+    rec->battle_power = def->battle_power;
+    rec->life_power = def->life_power;
+    rec->action_power = def->action_power;
     rec->aff[0] = def->aff[0];
     rec->aff[1] = def->aff[1];
     rec->aff[2] = def->aff[2];
@@ -374,9 +374,9 @@ int marshal_init_level(int level, const MarshalDef* def, MarshalRec* rec)
     rec->unlocked = 0;
     rec->seen = 0;
     rec->army_slot = MARSHAL_UNDEPLOYED;
-    rec->stat_a = def->stat_a;
-    rec->stat_b = def->stat_b;
-    rec->stat_c = def->stat_c;
+    rec->battle_power = def->battle_power;
+    rec->life_power = def->life_power;
+    rec->action_power = def->action_power;
     rec->aff[0] = def->aff[0];
     rec->aff[1] = def->aff[1];
     rec->aff[2] = def->aff[2];
@@ -390,7 +390,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
 {
     int level;
     int terrain;
-    const MonsterDef* trait_src;
+    const MonsterDef* ability_src;
     int energy;
     int move_kind;
     int speed;
@@ -410,7 +410,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     int b0;
     int b1;
     int b2;
-    int trait_terrain;
+    int ability_terrain;
 
     terrain = game_get_terrain();
     if (def == NULL || roster == NULL || out == NULL) {
@@ -420,7 +420,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
         return 0;
     }
     level = exp_to_level(roster->exp);
-    trait_src = def;
+    ability_src = def;
     luck = def->luck;
     energy = roster->energy;
     initiative = roster->initiative;
@@ -429,9 +429,9 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     speed = def->speed;
     atk = roster->atk;
     df = roster->def;
-    for (i = 0; i < 3; i++, trait_src = (const MonsterDef*) ((const u8*) trait_src + 4)) {
-        if (trait_src->trait[0].req_level != 0 && trait_src->trait[0].req_level <= level) {
-            switch (trait_src->trait[0].kind) {
+    for (i = 0; i < 3; i++, ability_src = (const MonsterDef*) ((const u8*) ability_src + 4)) {
+        if (ability_src->ability[0].req_level != 0 && ability_src->ability[0].req_level <= level) {
+            switch (ability_src->ability[0].kind) {
             case 0:
                 speed--;
                 break;
@@ -461,8 +461,8 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
             case 11:
             case 12:
             case 13:
-                trait_terrain = trait_src->trait[0].kind - 7;
-                if (terrain != 7 && terrain == trait_terrain) {
+                ability_terrain = ability_src->ability[0].kind - 7;
+                if (terrain != 7 && terrain == ability_terrain) {
                     initiative -= 10;
                     atk += 500;
                     df += 500;
@@ -550,10 +550,10 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
                 break;
             }
         }
-        atk += affinity_bonus[0][mrec->stat_a][b0];
-        df += affinity_bonus[0][mrec->stat_a][b0];
-        hp += affinity_bonus[1][mrec->stat_b][b1];
-        energy += affinity_bonus[2][mrec->stat_c][b2];
+        atk += affinity_bonus[0][mrec->battle_power][b0];
+        df += affinity_bonus[0][mrec->battle_power][b0];
+        hp += affinity_bonus[1][mrec->life_power][b1];
+        energy += affinity_bonus[2][mrec->action_power][b2];
         if (mdef->ability_level != 0 && mdef->ability_level <= *mlevel) {
             switch (mdef->ability) {
             case 0:

@@ -1775,7 +1775,7 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     HUD_TEXT(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->marshal.exp);
     HUD_TEXT(0, (f32) (x + 0x14), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x61\x82\x60\x82\x73\x82\x73\x82\x6B\x82\x64\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
-        if (i < (a->marshal_rec->stat_a & 0xF)) {
+        if (i < (a->marshal_rec->battle_power & 0xF)) {
             cell.r = cell.g = cell.b = 0x80;
         } else {
             cell.r = cell.g = cell.b = 0x40;
@@ -1786,7 +1786,7 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     }
     HUD_TEXT(0, (f32) (x + 0x96), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x6B\x82\x68\x82\x65\x82\x64\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
-        if (i < a->marshal_rec->stat_b) {
+        if (i < a->marshal_rec->life_power) {
             cell.r = cell.g = cell.b = 0x80;
         } else {
             cell.r = cell.g = cell.b = 0x40;
@@ -1797,7 +1797,7 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     }
     HUD_TEXT(0, (f32) (x + 0x3C), (f32) (y + 0x9C), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x62\x82\x73\x82\x68\x82\x6E\x82\x6D\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
-        if (i < a->marshal_rec->stat_c) {
+        if (i < a->marshal_rec->action_power) {
             cell.r = cell.g = cell.b = 0x80;
         } else {
             cell.r = cell.g = cell.b = 0x40;
@@ -1913,20 +1913,20 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
         spr->color[3] = alpha;
         if (page == 0) {
             for (i = 0; i < 3; i++) {
-                req = a->monster[mon].def->trait[i].req_level;
+                req = a->monster[mon].def->ability[i].req_level;
                 if (req != 0 && a->monster[mon].stats.level >= req) {
                     hud_draw_msg_fit(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, MON_MSG(a->monster[mon].id, 0x321 + a->monster[mon].id * 3 + i));
                 }
             }
         } else if (page == 1) {
             ui_draw_icon_alpha(0x36, (f32) (x + 0x14), (f32) (y + 0xFE), 24.0f, 24.0f, alpha);
-            req = a->monster[mon].def->fx.req_level;
+            req = a->monster[mon].def->special.req_level;
             if (req != 0 && a->monster[mon].stats.level >= req) {
                 ui_draw_icon_alpha(0x35, (f32) (x + 0x14), (f32) (y + 0x11A), 24.0f, 24.0f, alpha);
             }
             for (i = 0; i < 2; i++) {
                 if (i == 0) {
-                    req = a->monster[mon].def->pas.req_level;
+                    req = a->monster[mon].def->battle_art.req_level;
                     if (req != 0 && a->monster[mon].stats.level >= req) {
                         white.r = 0x80;
                         white.g = 0x80;
@@ -1941,7 +1941,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
                     white.r = 0x80;
                     white.g = 0x80;
                     white.b = 0x10;
-                    req = a->monster[mon].def->fx.req_level;
+                    req = a->monster[mon].def->special.req_level;
                     if (req != 0 && a->monster[mon].stats.level >= req) {
                         hud_draw_msg_fit(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x266));
                         white.r = 0x80;

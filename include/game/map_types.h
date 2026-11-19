@@ -115,8 +115,8 @@
 #define MAP_PHASE_CARD_ROWS 0xC         /* card page (info_kind 2): choose a card to use */
 #define MAP_PHASE_CARD_TARGET 0xD       /* choose the monster the card is used on */
 #define MAP_PHASE_CARD_USED 0xE         /* the card was used; back to the card rows when info_timer runs out */
-#define MAP_PHASE_TRAIT_ROWS 0x15       /* trait rows (info_kind 0) */
-#define MAP_PHASE_SPECIAL_ROWS 0x16     /* the two special rows (info_kind 1) */
+#define MAP_PHASE_ABILITY_ROWS 0x15       /* trait rows (info_kind 0) */
+#define MAP_PHASE_BATTLE_ARTS_ROWS 0x16     /* the two special rows (info_kind 1) */
 
 /* Mode 1 (MAPMODE_UNIT_LIST). */
 #define MAP_PHASE_LIST_QUEUE 1          /* X queued units to send together */

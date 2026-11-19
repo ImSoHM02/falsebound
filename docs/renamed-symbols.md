@@ -1076,7 +1076,7 @@ The five `MonsterDef` members are also data-mod keys of the PC port and member n
 | `fn_800BC070` | `battle_turn_step` | `battle.c` |
 | `fn_800BF650` | `battle_update` | `battle.c` |
 | `fn_800C0590` | `battle_exit` | `battle.c` |
-| `fn_800C068C` | `battle_apply_traits` | `battle.c` |
+| `fn_800C068C` | `battle_apply_mon_abilities` | `battle.c` |
 | `fn_800C096C` | `battle_marshal_ability` | `battle.c` |
 | `fn_800C0A0C` | `battle_mon_reset` | `battle.c` |
 | `fn_800C0B00` | `battle_mon_init` | `battle.c` |

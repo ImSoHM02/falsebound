@@ -39,9 +39,9 @@ typedef struct MarshalRec {
     /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none
                                      (marshal_set_army_slot) */
     /* 0x01 */ u8 unk1_hi : 4;    /* never written */
-    /* 0x01 */ u8 stat_a : 4;     /* 0..10, grows with level (marshal_grow) */
-    /* 0x02 */ u8 stat_b : 4;     /* 0..10 */
-    /* 0x02 */ u8 stat_c : 4;     /* 0..10 */
+    /* 0x01 */ u8 battle_power : 4;     /* 0..10, grows with level (marshal_grow) */
+    /* 0x02 */ u8 life_power : 4;     /* 0..10 */
+    /* 0x02 */ u8 action_power : 4;     /* 0..10 */
     /* 0x03 */ u8 aff[3];         /* three affinity values copied from MarshalDef */
     /* 0x06 */ u16 exp;           /* level = exp_to_level(exp) */
 } MarshalRec;                     /* size 8 */
