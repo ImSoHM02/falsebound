@@ -226,7 +226,7 @@ ids; 10 per side.
 `MarshalDef`/`MarshalRec`, `MarshalStats` (level, affinity, exp), three
 `ArmySlotMonster` (0x24: `MonsterDef*`, `MonsterRoster*`, `MonsterStats`
 (0x1A, computed by `stats_compute`: level, energy cap, movement kind and speed
-class nibble, caps, hp/atk/def with terrain-trait and affinity bonuses,
+class nibble, caps, hp/atk/def with terrain-ability and affinity bonuses,
 current hp, power rating, three skill pairs), id) and `id = side << 4 | formation`.
 Both scenes hold pointers into this array (`MapUnit.data`,
 `BattleMonster.slot`), so HP and buffs persist across battles.
@@ -548,8 +548,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler. (Answered 2026-10-21: it is the debug menu's PREVIEW row, and the debug menu itself is unreachable in retail; `game-engine.md` 1.5.1.)
 * The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).
-* The unit/battle "terrain trait" kinds 7..13 of `MonsterDef.trait[].kind`
-  match terrain ids 0..6 (`stats_compute`). (Answered 2026-10-22 from the trait descriptions, message `0x7FE + kind`: road, field,
+* The unit/battle "terrain ability" kinds 7..13 of `MonsterDef.ability[].kind`
+  match terrain ids 0..6 (`stats_compute`). (Answered 2026-10-22 from the ability descriptions, message `0x7FE + kind`: road, field,
   wasteland, forest, mountains, water, castles and towns; `game-engine.md` 4.2.)
 
 ### 4.10 Memory card save file (from `save.c`, branch `worktree-agent-ad170c7d8371ab169`)

@@ -8072,9 +8072,9 @@ void map_draw_unit_info(void)
     hud_frame_draw(&g->info_cursor);
 }
 
-/* The info box of the hovered unit: the marshal ability (MAP_PHASE_INFO), a card (MAP_PHASE_CARD_ROWS), a monster trait
- * (MAP_PHASE_ABILITY_ROWS) and the two special rows of a monster (MAP_PHASE_BATTLE_ARTS_ROWS). The box fades out when the row
- * has nothing to show. */
+/* The info box of the hovered unit: the marshal ability (MAP_PHASE_INFO), a card (MAP_PHASE_CARD_ROWS), a monster ability
+ * (MAP_PHASE_ABILITY_ROWS) and the two Battle Arts rows of a monster, its Battle Art and its special attack
+ * (MAP_PHASE_BATTLE_ARTS_ROWS). The box fades out when the row has nothing to show. */
 void map_draw_info_box(void)
 {
     MapScene* g = &g_map;

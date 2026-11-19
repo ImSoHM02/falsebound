@@ -777,7 +777,7 @@ void battle_note_event(s32 side, s32 mon, s32 v)
 }
 
 /* Links both sides' monsters to their army-slot monsters (stats recomputed). With flags bit 8 hides models that are not
-   loaded or belong to a dead monster, then applies every monster's traits. */
+   loaded or belong to a dead monster, then applies every monster's abilities. */
 void battle_attach_all(s32 flags)
 {
     BattleSide* bs;
@@ -822,7 +822,7 @@ void battle_attach_all(s32 flags)
 }
 
 /* Re-links the monsters in `mask` (bit side * 8 + monster) to their army slots; flags bit 2 resets them in place.
-   Reapplies their traits with bit 8 and loads their assets with bit 4. */
+   Reapplies their abilities with bit 8 and loads their assets with bit 4. */
 void battle_attach_mask(s32 flags, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -909,7 +909,7 @@ void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
 }
 
 /* Re-links a battle monster to `from` (when given) and clears its battle-only state: power, links, guard, statuses and
-   trait bits. */
+   ability bits. */
 void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
@@ -962,7 +962,7 @@ void battle_marshal_ability(s32 side)
     }
 }
 
-/* Applies a monster's traits (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage). Checks its
+/* Applies a monster's abilities (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage). Checks its
    special attack (bit 2): sets the special-ready bit and, for a combined special, links the partner allies. */
 void battle_apply_mon_abilities(s32 flags, s32 side, s32 mon)
 {
@@ -5409,7 +5409,7 @@ s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
     return 0;
 }
 
-/* Returns 1 if the monster has reached the level of a trait of kind 0xE. */
+/* Returns 1 if the monster has reached the level of an ability of kind 0xE. */
 s32 battle_mon_has_night_adept(s32 side, s32 mon)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5430,7 +5430,7 @@ s32 battle_mon_has_night_adept(s32 side, s32 mon)
 }
 
 /* Rolls whether a hit from (side, mon) lands on (tside, tmon); returns 1 if it lands. The target evades with a chance
-   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind. The attacker's passive kind 10
+   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind. The attacker's Battle Art kind 10
    or a category 0 card with sub_effect 3 makes the hit certain. */
 s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
 {
@@ -5529,8 +5529,8 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     return 0;
 }
 
-/* Applies a basic attack that landed. Power comes from ATK, the passive and the equipped cards, and a critical hit.
-   Then the DEF and guard rules, statuses from the passive and the cards, the target's statuses 1-3 and traits. Then the
+/* Applies a basic attack that landed. Power comes from ATK, the Battle Art and the equipped cards, and a critical hit.
+   Then the DEF and guard rules, statuses from the Battle Art and the cards, the target's statuses 1-3 and abilities. Then the
    damage, score and, on a kill, experience and affinity drift. */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 {
@@ -5574,7 +5574,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     art = &as->def->battle_art;
     fx_mask = 0;
     cls = ts->def->class_id;
-    /* Power: ATK plus the passive's class bonus and every category 0 card's value; note the passive's status,
+    /* Power: ATK plus the Battle Art's class bonus and every category 0 card's value; note the Battle Art's status,
        initiative and drain kinds. */
     if (art->req_level != 0 && art->req_level <= st->level) {
         switch (art->kind) {
@@ -5649,7 +5649,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    /* Statuses from the passive and the cards, each rolled like a hit. */
+    /* Statuses from the Battle Art and the cards, each rolled like a hit. */
     if (hit_status != 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
         packed = art->value;
         hi = packed >> 8;
@@ -5681,7 +5681,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
     }
-    /* Passive kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
+    /* Battle Art kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
     if (boost_unk4 != 0) {
         val = ts->stats.initiative + art->value;
         ts->stats.initiative = EFFECT_MIN(val, 0xFF);
@@ -5690,7 +5690,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         val = tm->energy - 1;
         tm->energy = EFFECT_MAX0(val);
     }
-    /* The target's guard, statuses 1-3 and reduced-damage trait. */
+    /* The target's guard, statuses 1-3 and reduced-damage ability. */
     if (tm->stance_bits.guard) {
         dmg = dmg / 2;
     }
@@ -5760,7 +5760,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 }
 
 /* The counter-attack of a target under status 2: (side, mon) strikes (tside, tmon) for half its ATK. With only the
-   reduced-damage trait it is / 10 +- 1 percent. It gets the score and kill rewards of a normal hit. */
+   reduced-damage ability it is / 10 +- 1 percent. It gets the score and kill rewards of a normal hit. */
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     ArmySlotMonster* ts;
@@ -5894,7 +5894,7 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
 
 /* Applies special kind 0 to one target. Damage from ATK +- special.eff_val (minus with eff_up 2) with the critical, DEF and
    guard rules of a basic attack. eff_up 1 also lowers the target's ATK by eff_val2. Then the target's statuses 1-3,
-   its traits and the rewards. */
+   its abilities and the rewards. */
 void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
@@ -6038,7 +6038,7 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
 }
 
 /* Applies the combined attack to one target: power is the user's ATK + special.eff_val plus the linked allies' ATK, with the
-   critical, DEF and guard rules. The target's statuses 1-3 and traits do not count. */
+   critical, DEF and guard rules. The target's statuses 1-3 and abilities do not count. */
 void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* bs;
@@ -8408,7 +8408,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 }
 
 /* Draws the command banner over the acting monster's plate column, by BattleState.banner. For a basic attack it is the
-   monster's passive ability (Battle Art) name, message 0x1AB + id. Otherwise it is the special attack's name, the
+   monster's Battle Art name, message 0x1AB + id. Otherwise it is the special attack's name, the
    card's name or the flee message 0x43. */
 void battle_draw_command_banner(u8 alpha)
 {

@@ -1854,7 +1854,7 @@ int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha
 }
 
 /* Draws a monster's part of the status window: name, stats, class and the blinking affinity mark, then page 0 its
-   traits, page 1 its battle abilities, page 2 its skills. */
+   abilities (ABILITY), page 1 its Battle Art and special attack (BATTLE ARTS), page 2 its skills (ITEM). */
 int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
 {
     GXColor white = { 0x80, 0x80, 0x80, 0 };

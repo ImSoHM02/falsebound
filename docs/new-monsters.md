@@ -29,7 +29,7 @@ Two values are reserved: `0xBB` (`MONSTER_NONE`, "empty slot") and `0xFF` (empty
   0xF800 bytes = 248 cue slots (187 monsters, then 61 items). `sd_intr/grp.pac` has a 192-entry bank table of which 189 are
   used (bank 0 = UI, `1..0xBB` = monster id + 1, `0xBC` = common) and the driver indexes it without a bound.
   `effect/B_MODULE.MRG` has 183 slots (monster ids `0..0xB6`), `Z_MODULE.MRG` 311 (50 valid).
-* **Text is packed by formula** into the DOL's message table (4,791 messages): name = `id + 0xB7`, trait names =
+* **Text is packed by formula** into the DOL's message table (4,791 messages): name = `id + 0xB7`, ability names =
   `id * 3 + i + 0x321`, special names `id + 0x1AB` / `id + 0x266`, descriptions `id + 0x690` / `id + 0x747`. The
   blocks are adjacent (the name block ends where the marshal names begin), so a new id would read another block's text.
   25 call sites build these ids.
@@ -124,14 +124,14 @@ Classes: (a) data a PC loader can extend with no decomp edit (once the groundwor
 | Row | Text | Formula | Range for ids `0..0xBA` | Call sites (function, line) | Class |
 |---|---|---|---|---|---|
 | T24 | monster name | `id + 0xB7` | `0xB7..0x171` (marshal names `0x172 + marshal` follow) | `battle_draw_mon_result` battle.c:7258; `map_draw_monster_status` map.c:7438; `map_draw_event_popup` :6301 (popup value); `map_draw_base_menu` :9476; `hud_draw_unit_monster` hud.c:1717; `cmenu_draw_monster_grid` card_menu.c:2428; `fn_800C4BF4` :2511 (7) | b |
-| T25 | trait name (3 per monster) | `id * 3 + i + 0x321` | `0x321..0x551` | `map_draw_monster_status` :7449; `map_draw_info_box` :8215; `hud_draw_unit_monster` hud.c:1755; `cmenu_monster_msgs` card_menu.c:3411 (4) | b |
-| T26 | trait description | `kind + 0x7FE` (by trait kind) | `0x7FE..` | map.c:8217; card_menu.c:3410 | a |
-| T27 | special 1 / passive: name, description | `id + 0x1AB`, `id + 0x690` | `0x1AB..0x265`, `0x690..0x74A` | battle.c:7886; map.c:7478,8238,8240; hud.c:1779; card_menu.c:3418,3419 (7) | b |
+| T25 | ability name (3 per monster) | `id * 3 + i + 0x321` | `0x321..0x551` | `map_draw_monster_status` :7449; `map_draw_info_box` :8215; `hud_draw_unit_monster` hud.c:1755; `cmenu_monster_msgs` card_menu.c:3411 (4) | b |
+| T26 | ability description | `kind + 0x7FE` (by ability kind) | `0x7FE..` | map.c:8217; card_menu.c:3410 | a |
+| T27 | Battle Art: name, description | `id + 0x1AB`, `id + 0x690` | `0x1AB..0x265`, `0x690..0x74A` | battle.c:7886; map.c:7478,8238,8240; hud.c:1779; card_menu.c:3418,3419 (7) | b |
 | T28 | special 2: name, description | `id + 0x266`, `id + 0x747` | `0x266..0x320`, `0x747..0x801` | battle.c:7912; map.c:7485,8255,8257; hud.c:1786; card_menu.c:3423,3424 (7) | b |
 
 The description blocks are laid out for ids `0..0xB6`: `0x690 + 0xB7 = 0x747` and `0x747 + 0xB7 = 0x7FE`, so ids
 `0xB7..0xBA` would already read the next block (consistent with `B_MODULE.MRG` stopping at 183). There is **no per-monster
-flavour text**: the card menu shows the name, three trait names and the special names.
+flavour text**: the card menu shows the name, three ability names and the Battle Art and special attack names.
 
 ## 4. Baked-in counts, id ranges, widths (items 2 and 3)
 
@@ -192,10 +192,10 @@ Sentinels in use: `0xBB` (formations, army slots), `0xFF` (ranking, script data;
 
 | Need | Lookup | Row | Notes |
 |---|---|---|---|
-| stats, growth class, affinity, size, traits, special attack | `MonsterDef[id]` | T01 | bit-field widths: growth_class 4, slot_mask 4, energy 4, move_kind 4, speed 4, fx_module 12 |
+| stats, growth class, affinity, size, abilities, special attack | `MonsterDef[id]` | T01 | bit-field widths: growth_class 4, slot_mask 4, energy 4, move_kind 4, speed 4, fx_module 12 |
 | model | card number -> `MONSTER.MRG` record `index << 19` | T02, T14 | `scene_data` archive; 9 animation sets (`anim_length[9]`), 16 attach points, 256 pobj mask bits; sets 3/4 fall back to 1/0 when `slot_mask` bits 1/0 are clear (model.c:1949-1955); at most 0x80000 bytes |
 | card art | card number -> `PICTURE.MRG` member | T02, T15 | 96x96 CMPR; archive mode preloads members `0..0xB0` only; loose mode loads per id (card_menu.c:312) |
-| name and trait/special texts | message ids | T24-T28 | glyph codes of the font pages; ASCII goes through `text_format_codes` (text.h) |
+| name and ability/special texts | message ids | T24-T28 | glyph codes of the font pages; ASCII goes through `text_format_codes` (text.h) |
 | sound cues | `cues[id]` slot | T17 | 64 cues of `{type, mode, anim, sound}`; `anim` is the model's animation id |
 | sound bank | bank `id + 1` into group `1 + side*3 + mon` | T18 | the whole battle waits for the load |
 | basic-attack effect | B module slot = id | T19 | REL code; the PC stub finishes at once and the hit applies immediately |
@@ -232,7 +232,7 @@ blocks (0x6000 - 0x5600), which is about 128 monsters; the PC build is not bound
 | C01 | model: HSD archive with `scene_data`, the animation-set contract, joints, attach points, at most 0x80000 bytes (or a raised cap) | d |
 | C02 | card art: 96x96 CMPR TPL (or PNG converted at load) | d |
 | C03 | sound bank (voice and effect samples) and the cue file | d |
-| C04 | texts: name, three trait names, up to two special names and descriptions, in the font's glyph set | d |
+| C04 | texts: name, three ability names, the Battle Art and special attack names and descriptions, in the font's glyph set | d |
 | C05 | visual effects for attacks (a new B module / Z module, or borrowed ids) | d |
 | C06 | 16-bit ids (phase 2, section 7.4) | c |
 | C07 | audio backend that owns bank numbering for mod banks (replaces the 192-entry `grp.pac` header) | c |
@@ -282,10 +282,10 @@ mods/<mod_id>/mod.toml                 id, name, version, dependencies
 mods/<mod_id>/monsters/<key>/monster.toml
     key           "mymod:fire_drake"           stable key, stored in saves
     card_number   9001                         unique, 1..9998 (9999 = none); duplicate of an original = borrow
-    name, trait_names[3], special[2] {name, desc}
+    name, ability_names[3], special[2] {name, desc}
     stats         MonsterDef fields by name: growth_class, slot_mask (bit 2 = starts owned in challenge mode),
                   energy, move_kind, speed, size_class, aff[3], base_hp/atk/def, size_x/y/z, unkA/unkB (list number),
-                  fx_module + fx_arg, trait[3] {req_level, kind, value}, special data
+                  fx_module + fx_arg, ability[3] {req_level, kind, value}, special data
     art_from      optional: donor monster key or original id; model / picture / bank / cues / b_module can each be
                   overridden or borrowed separately
     model.dat     GameCube-format HSD archive (what model_host.c converts today); host format later if wanted
@@ -387,7 +387,7 @@ battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new
 1. **Id scheme decision (user):** decided 2026-10-16: `MONSTER_NONE = 0xFF` on PC and a 68-id ceiling (no 16-bit ids).
 2. What exactly are ids `0xB1..0xBA` and are all of `0..0xB0` playable? Known: `0xB4..0xB6` second forms, `0xB8..0xBA` title models.
    Monster 0 has card number 0 (`monster_from_card_number(0)` returns 0, not `MONSTER_NONE`).
-3. The meaning of `MonsterDef` bytes `+0x1A..+0x2D` (`anim_win`, passive/special unions) and of `unkA`/`unkB` (shown as numbers in the card
+3. The meaning of `MonsterDef` bytes `+0x1A..+0x2D` (`anim_win`, Battle Art/special unions) and of `unkA`/`unkB` (shown as numbers in the card
    menu and used as the first two sort keys). `slot_mask` bits are used for three things: unit slots (card.h comment), bit 2 =
    starts owned (`challenge_roster_init`), and bits 1/0 gate animation sets 3/4 (model.c:1949-1955). Modders need the definitive list.
 4. **Model contract.** Which animation sets (0..8) do the map and battle code select and what do they mean (calls with sets 0..4 appear
@@ -563,7 +563,7 @@ picture loop), :3010, :3053; map.c:2092-2094 (opcode 43); scene.c:1230-1233. The
 | script operands that are bytes | opcode 36 (remove monster `b3`): map.c:1876, 1879, 1882, 1887, 1888; hub.c:680, 683, 686, 690, 691. Opcode 41 (enemy squad monsters `b7`, `b12`, `b17`): map.c:1980 (the three operands of `formation_set`), the "empty" tests :1992, 2008, 2024 and the write-backs of the empty value into the loaded script :1993, 2009, 2025 | the file stores one byte; opcodes 35 (give) and 43 (load picture) already carry a halfword (map.c:1822-1841, 2090-2094; hub.c:657-667, 713-718) |
 | the model record offset | model.c:427 `offset = index << 19` (an `s32`) | overflows for an index of 4,096 or more |
 | the picture archive read whole | asset_path.c:545-549 (`dvd_request_queue(..., dest = arena + 0xB68000, size -1)` from card_menu.c:328) | the scenery region (0x1D0000 bytes) holds 406 records of 0x1240 |
-| text formulas | the 25 message formulas of 3.3 (name `id + 0xB7`, traits `id * 3 + i + 0x321`, specials `id + 0x1AB` / `0x266`, descriptions `id + 0x690` / `0x747`) | a lookup that gets only `(id, formula value)` cannot tell a trait name from a description for three ids: `0x321 + 2 * id + i` equals `0x690` for id `0x1B7` (i = 1) and `0x747` for ids `0x212` (i = 2) and `0x213` (i = 0) |
+| text formulas | the 25 message formulas of 3.3 (name `id + 0xB7`, abilities `id * 3 + i + 0x321`, specials `id + 0x1AB` / `0x266`, descriptions `id + 0x690` / `0x747`) | a lookup that gets only `(id, formula value)` cannot tell an ability name from a description for three ids: `0x321 + 2 * id + i` equals `0x690` for id `0x1B7` (i = 1) and `0x747` for ids `0x212` (i = 2) and `0x213` (i = 0) |
 | save file size | save.c:691 (`free_bytes >= 0x6000`), save image placement (hud.c:730 `save_get_ctx`, the image follows the context), save.c:725 (the read size is the build's own `data_size`) | 12.6 |
 
 No bit array is sized by the monster count (4.2 L11 still holds), and no `u8`/`s8` local or parameter outside the lists above receives a

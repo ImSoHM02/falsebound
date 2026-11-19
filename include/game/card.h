@@ -148,6 +148,10 @@ int port_script_mon(const void* cmd, int off, int byte);
  * (read-only, 0x2A5E bytes). Read with monster_def_get(id) (returns NULL when id is
  * out of range). Everything not listed is unknown (the first entries show the
  * rest is mostly zero, with sparse values at +0x20..+0x39).
+ * The member names follow the game's own labels: `ability[3]` are the rows of the
+ * status window's ABILITY page, `battle_art` and `special` the two rows of its
+ * BATTLE ARTS page (the Battle Art, then the special attack the battle's SPECIAL
+ * command uses).
  */
 typedef struct MonsterDef {
     /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
@@ -200,7 +204,7 @@ typedef struct MonsterDef {
                                       the position of the model's current frame in a window into how far the monster
                                       has moved; the second window counts back */
     /* 0x22 */ struct MonsterDefBattleArt { /* tagged: battle.c reads it through a `const struct MonsterDefBattleArt*` */
-        u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none
+        u8 req_level;             /* 0x22: the Battle Art is active once the monster has reached this level, 0 = none
                                      (battle_fx_attack_basic) */
         u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class
                                      kind - 1, 8 = raises the target's MonsterStats.initiative, 9 = may drain energy */
@@ -220,9 +224,9 @@ typedef struct MonsterDef {
                                      battle_apply_status) */
     } special;
     /* 0x2E */ struct {
-        u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
-        u8 kind;                  /* trait kind 0..21 (the table uses 0-4 and 7-21), see stats_compute */
-        u16 value;                /* argument of the trait: battle_apply_mon_abilities adds it to the attack (kind 3), or
+        u8 req_level;             /* the ability is active once the monster has reached this level, 0 = none */
+        u8 kind;                  /* ability kind 0..21 (the table uses 0-4 and 7-21), see stats_compute */
+        u16 value;                /* argument of the ability: battle_apply_mon_abilities adds it to the attack (kind 3), or
                                      passes it to battle_apply_status (kind 1) */
     } ability[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */
@@ -250,9 +254,9 @@ typedef struct GrowthRec {
  */
 typedef struct MarshalDef {
     /* 0x00 */ u8 growth_class : 4; /* high nibble: row of the level-up table at 0x80178750 (3 bytes per row) */
-    /* 0x00 */ u8 battle_power : 4;       /* low nibble: initial stat a (MarshalRec.battle_power) */
-    /* 0x01 */ u8 life_power : 4;       /* high nibble: initial stat b */
-    /* 0x01 */ u8 action_power : 4;       /* low nibble: initial stat c */
+    /* 0x00 */ u8 battle_power : 4; /* low nibble: initial BATTLE-P (MarshalRec.battle_power) */
+    /* 0x01 */ u8 life_power : 4;   /* high nibble: initial LIFE-P */
+    /* 0x01 */ u8 action_power : 4; /* low nibble: initial ACTION-P */
     /* 0x02 */ u8 aff[3];           /* three u8 affinity values compared with the monsters' */
     /* 0x05 */ u8 unk5;
     /* 0x06 */ u8 ability_level;    /* level at which the marshal ability becomes active (0 = none),
