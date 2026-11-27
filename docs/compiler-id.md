@@ -720,7 +720,7 @@ Notes for the build agent:
 
 ## 8. Reproducing this
 
-Nothing from this investigation is committed except this document. The scratch work lived under `build/cw/` of the investigating worktree (gitignored, so it is not part of the repository): the compiler zip extracted to `build/cw/compilers`, a shallow sparse clone of Melee, and a handful of Python scripts (capstone and pyelftools) that compile a corpus with each compiler, extract per-function code and relocations from the ELF objects, mask relocated operands, and rank DOL candidates by size and sequence similarity. The experiments can be recreated from section 2; the compile command is `mwcceppc.exe <cflags> -i src -i libs/doldecomp/include -i src/MSL -i libs/dolphin/include -c <file>.c -o <file>.o`, run from the Melee root.
+Nothing from this investigation is committed except this document. The scratch work was not kept: the compiler zip extracted to a local folder, a shallow sparse clone of Melee, and a handful of Python scripts (capstone and pyelftools) that compile a corpus with each compiler, extract per-function code and relocations from the ELF objects, mask relocated operands, and rank DOL candidates by size and sequence similarity. The experiments can be recreated from section 2; the compile command is `mwcceppc.exe <cflags> -i src -i libs/doldecomp/include -i src/MSL -i libs/dolphin/include -c <file>.c -o <file>.o`, run from the Melee root.
 
 ## Addendum: corrections from the SDK split (2026-10-02)
 

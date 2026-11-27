@@ -3255,7 +3255,7 @@ For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (na
 `0x321..0x364`, abilities `0x552..0x61D`, descriptions `0x74B..0x78E` and `0x802..0x845`), all of them other texts of the retail bank (marshal
 names, other monsters' texts, skill names): a formula's value and the id together tell which text of which monster a call site means.
 
-**Unused messages** (`msg_usage.py` in `build/cw/worker_tools/names/`; every formula above, every integer literal of the
+**Unused messages** (a scan of the source; every formula above, every integer literal of the
 text-handling game units, the mission scripts' dialogue and win/lose ids and the talk lines of every cut-scene counted as reachable,
 so the list is a lower bound): 228 of the 4,791 messages can never be shown.
 
@@ -3589,7 +3589,7 @@ The last column says whether a player can see the effect.
 a division whose divisor can be zero the way the console computes it: `divw` by 0 (and `INT_MIN / -1`) gives -1 for a negative dividend and 0
 otherwise, `divwu` by 0 gives 0, and `mullw`/`subf` then make the remainder the dividend. They are the plain `/` and `%` on CodeWarrior (every
 object file of the GameCube build is byte-identical to the build before the macros). The scan of
-all compiled `game`, `sound` and `sysdolphin` objects (`build/cw/worker_tools/effect_modules/run12/divscan.py ours`) found 66 `divw`/`divwu`;
+all compiled `game`, `sound` and `sysdolphin` objects found 66 `divw`/`divwu`;
 the verdicts per source site (the "console" column says what the original does when the divisor is 0):
 
 | Where | Divisor | Verdict |
@@ -3934,7 +3934,7 @@ pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array
 fourth corner lands on a dead matrix next to it in the frame (`fx_loops_step`, `fx_twists_step`; an original bug, harmless on the
 console).
 
-Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console. The game code, the sound driver and HSD use `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`, sites and verdicts in 7.1). The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), named so that each such site is known to keep the console's result for a zero divisor (quotient 0 or -1, remainder = dividend). Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
+Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console. The game code, the sound driver and HSD use `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`, sites and verdicts in 7.1). The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), named so that each such site is known to keep the console's result for a zero divisor (quotient 0 or -1, remainder = dividend). A scan of every `divw`/`divwu` in the compiled objects and in the original module objects gives the same count per function wherever C exists, so a new body only needs the macro where the original object has a `divw`.
 
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.
