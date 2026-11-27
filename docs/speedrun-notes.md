@@ -5,9 +5,7 @@ random number generator with a predictor (`tools/rng_predict.py`), and checks of
 [game-engine.md](game-engine.md) 7.4; this file has the details. Line numbers are those of the decompiled source on 2026-10-30.
 
 Status of each entry: **theory** (read in the code or the scripts), **PC** (seen in the PC build, driven by its scripted player),
-**console** (seen in Dolphin). Dolphin runs used the guard launcher of `build/cw/worker_tools/dolphin_userdir/` with patches
-written by `build/cw/worker_tools/glitch1/glitch_dol.py` (an RNG logger and the title demo's set-up); the PC checks are the
-`t*.py` scripts in the same folder.
+**console** (seen in Dolphin). Dolphin runs used patched DOLs (an RNG logger and the title demo's set-up); the PC checks are scripted runs of the PC build.
 
 ## 1. Ranked list
 
@@ -184,9 +182,9 @@ sets the timer to 0x50 (`map.c:3712`), so pressing A at once saves the window's 
   crosses a wall corner diagonally would pass two cells that touch only at a corner. No grid has such a corner: of the 26
   `mapNNN_map_NNN.dat` grids only 016 (1,512 free cells) and 017 (1,014) have walls at all, and neither has a pair of free cells
   joined only at a corner, and no wall between free cells is thinner than 3 cells (016) or 4 cells (017). Read from the disc's
-  grids with `build/cw/worker_tools/glitch1/terrain_all.py` and `thinwalls.py`.
+  grids.
 - **Touching a base through a wall to skip a route.** On 016 and 017 the first cell from which a unit (radius 30 or 60) touches each
-  base is 4 to 5 cells before the base along the same route (`base_reach.py`): no shortcut.
+  base is 4 to 5 cells before the base along the same route: no shortcut.
 - **Opcode 54's double step in `S07.lsc`.** Command 43 (`if_unit_near` with both targets 0) steps the pc twice when Kaiba's unit
   is near (661, 720), skipping command 44, which tests Kaiba near (-423, -1090): both cannot hold at once, so nothing is lost.
 
@@ -207,11 +205,10 @@ Both `HSD_Rand` and libc `rand` step once per retrace in `vi_retrace_callback`, 
 
 Watch the big-endian u32 at `0x802849B8` (Dolphin's memory view or watch, or an external memory reader on MEM1 at
 `0x80000000`): it is the state after the last step. `rng_predict.py next --seed <value>` lists what the coming draws return, and
-`frames` what the first draw of a frame started D frames later returns. A Dolphin log of the state every frame: the GLITCH1
-recipe patches `dbg_nop3` (`0x8009D9A4`, an empty function the main loop calls once a frame) into a branch to a cave that calls
+`frames` what the first draw of a frame started D frames later returns. A Dolphin log of the state every frame: a DOL patch turns `dbg_nop3` (`0x8009D9A4`, an empty function the main loop calls once a frame) into a branch to a cave that calls
 `OSReport("RNG %08x %08x %u %u\n", seed, libc next, VIGetRetraceCount(), frame)`; Dolphin prints `OSReport` into its log
-(`OSREPORT`, written to `Logs/dolphin.log` with `Logger.ini` `WriteToFile`). `build/cw/worker_tools/glitch1/glitch_dol.py` builds
-it, `dol_rng.py` turns the log into retraces and draws per frame.
+(`OSREPORT`, written to `Logs/dolphin.log` with `Logger.ini` `WriteToFile`), and the log gives
+the retraces and draws per frame.
 
 ### 4.3 Every draw of `HSD_Rand` that changes an outcome
 

@@ -35,8 +35,6 @@ By unit: runtime 31, `gxstate.c` 19 (2D drawing), `model.c` 15, `camera.c` 13, b
 - In `force_active` already: `cam_get_billboard_mtx`, `cam_get_eye_angles`, `cam_get_aspect`, `cam_get_focal_length` (camera), `math_mtx_translate_apply`, `math_mtx_scale_apply` (math), `model_get_pos`, `fx_tex_slot_get` (model), `effect_get_arg_c`, `effect_get_arg_b` (effect_module).
 - Still to check when their units link: `prim_set_flag_bits`, `gfx_fill_backdrop`, `gfx_queue_color_update`, `gfx_queue_tex_capture` (gxstate.c); `battle_model_afterimage`, `battle_model_attach_pos`, `battle_model_set_attach_joint`, `battle_model_set_rot`, `battle_model_get_rot`, `battle_model_center`, `battle_model_front_point` (battle.c range).
 
-The scanner scripts (`relscan2.py`, `relimp.py`, `rel_imports.json`) are in the main checkout's gitignored `build/cw/rel_tools/`.
-
 ## Setup with dtk (2026-10-07)
 
 What works end to end: `python configure.py && ninja` slices the modules from the user's disc files, runs dtk on the configured ones, builds each REL from dtk's asm objects (or from `src/effect/<name>.c` when the module is `Matching`), and checks it byte for byte. Nothing extracted is committed. The full table of modules is in `docs/rel-module-table.md`.

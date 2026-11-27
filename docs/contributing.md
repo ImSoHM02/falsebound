@@ -4,12 +4,23 @@
 
 A matching decompilation of Yu-Gi-Oh! The Falsebound Kingdom (GameCube, USA, `GYFEA4`) with decomp-toolkit (dtk) and objdiff, which
 is also the source of a native PC port. The port lives in its own repository
-(`https://github.com/ImSoHM02/Yu-Gi-Oh---The-Falsebound-Kingdom-PC`, placeholder name), which carries this repository as a git
+(`https://github.com/ImSoHM02/Yu-Gi-Oh---The-Falsebound-Kingdom-PC`), which carries this repository as a git
 submodule and builds the game sources with Aurora (a GameCube SDK reimplementation). Static recompilation is out of scope. The REL
 effect modules are decompiled and matched like the rest of the game, not translated or recompiled. Dolphin is the reference emulator.
 
 Prefer the USA version (`GYFEA4`). Addresses found online for the PAL version (for example the card table near `0x80186280`) don't apply
 to it.
+
+## Getting started
+
+You need your own copy of the game. Follow `README.md` "Building": put the disc image (or the extracted `main.dol`) in
+`orig/GYFEA4`, run `python configure.py`, then `ninja`; the build downloads its tools and compilers into `build/` and ends with
+`build/GYFEA4/main.dol: OK`. Point objdiff at the repository to compare functions. Before a change is ready, `ninja` must still
+print `OK`, and the checkers below must stay clean:
+
+- `python tools/equiv_check.py --no-detail`, `python tools/behav_check.py` and `python tools/defuse_check.py --no-detail` flag likely
+  behaviour differences in code that does not match exactly;
+- `python tools/readability_check.py` checks comments and the reader-facing docs (0 HIT).
 
 ## Matching rules
 
