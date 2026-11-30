@@ -20,12 +20,15 @@ this repository as a git submodule. Paths written as `port/...` in some docs nam
 
 See [docs/contributing.md](docs/contributing.md) for the project's rules and [docs/recon.md](docs/recon.md) for the
 binary layout. [docs/game-engine.md](docs/game-engine.md) is the handbook of the game's engine.
-
-This project is AI-assisted. Most of the C, the tools and the docs were written by Claude (Anthropic) working as coding
-agents under the maintainer's direction. Nothing is taken on trust: a function counts as matched only when objdiff shows it
-exact with the right relocations and the build itself confirms a byte-identical `main.dol` and modules, and the code that
-does not match exactly is checked for equivalence by `tools/equiv_check.py`, `behav_check.py` and `defuse_check.py`.
 Imported code and community research are credited in [CREDITS.md](CREDITS.md).
+
+## Use of AI
+
+This project was made with heavy use of AI: most of the C, the tools and the docs were written by Claude (Anthropic) working as
+coding agents under the maintainer's direction, and the maintainer decides, reviews and tests. Nothing is taken on trust: a
+function counts as matched only when objdiff shows it exact with the right relocations and the build itself confirms a
+byte-identical `main.dol` and modules, and the code that does not match exactly is checked for equivalence by
+`tools/equiv_check.py`, `behav_check.py` and `defuse_check.py`.
 
 ## Progress
 
