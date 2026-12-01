@@ -295,7 +295,7 @@ int sd_group_sound_fade(int group, int slot, s32 time, int volume, int cmd)
     SndVoice* voice;
     int en = OSDisableInterrupts();
 
-    slot &= 0xFF; // voices keep a byte slot; callers may pass a wider value (sd_seq passes a voice's slot as is)
+    slot %= 256u; // a bank holds 256 sounds; callers may pass a wider value (sd_seq passes a voice's slot as is)
     ok = 1;
     for (i = 0; i < 64; i++) {
         voice = &SND_VIEW(SndVoiceView, i, 0x40)->voice;

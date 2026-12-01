@@ -45,7 +45,7 @@ byte-identical `main.dol` and modules, and the code that does not match exactly 
 | HSD (sysdolphin) | 518 / 518 | 100.00% | 100.00% | 100.00% |
 | Dolphin SDK | 754 / 754 | 100.00% | 100.00% | 100.00% |
 | Runtime / MSL / TRK | 272 / 272 | 100.00% | 100.00% | 100.00% |
-| Sound driver | 74 / 76 | 96.48% | 99.87% | 100.00% |
+| Sound driver | 74 / 76 | 96.48% | 99.86% | 100.00% |
 | **Total** | 2725 / 2732 | 98.30% | 99.99% | 100.00% |
 
 Linked code includes 7 functions (16,076 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
