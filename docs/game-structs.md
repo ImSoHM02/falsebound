@@ -572,7 +572,7 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * Alpha is `color.a * (mode == 0 ? max - cur : cur) / max`. `fade_draw` (from `main`'s HUD pass, once per 30 Hz frame) draws and advances both slots in one go, adding `frame_retraces` (every caller passes `speed` 0), so `max` is in 60 Hz retrace units and a fade lasts the same real time at any output rate.
 * **Port:** update and draw share `fade_update_slot`; for uncapped FPS split it into an update on the logic tick (or add dt * 60) and a draw every render frame. The rect is hard-coded -320..320 x -240..240 at depth 0.1, drawn immediately through `gfx_draw_prim` (not the ordering table): for widescreen it must follow the HUD camera's real extents or be oversized.
 
-### 4.13 Texture registry and asset paths (`asset_path.c`, 17 of 18 matched)
+### 4.13 Texture registry and asset paths (`asset_path.c`, 18 of 18 matched)
 
 * A TPL texture registry. `tpl_unpack` relocates a loaded TPL (magic `0x0020AF30`, offsets to pointers); `asset_bind_texture` binds a descriptor (`GXInitTexObj` or the CI variant plus `GXLoadTlut`, then LOD and `GXLoadTexObj`). `gxstate.h`'s `GameTexBuf`/`GameTexImage` are the standard `TplDescriptor`/`TplImage` (0x24 bytes; `GameTexImage` lacks the `unpacked` byte at +0x23).
 * Assets are keyed by `(kind 0..8, sub 0..0xFE)` in a linked list of 0x8C-byte entries; the palette pointer is `0x80000000` while a load is pending. Kinds: 0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base; 8 is the text table `text.c` registers. State at `0x801B7478` (0x28: eight texture-map slots, list head +0x20, round-robin cursor +0x24).
