@@ -16,6 +16,16 @@
 #include <game/card_data.h>
 
 /* Matching shape: docs/hard-functions.md, asset_load. */
+#ifndef TARGET_PC
+/* A shared helper with a counter of its own: nothing in the game calls it, and the link drops it. */
+inline int asset_next_serial(void)
+{
+    static int serial = 1;
+
+    return serial++;
+}
+#endif
+
 AssetLoadMode asset_load_mode = { 2, 0 };
 
 /* printf formats of the loose files, by kind. */
