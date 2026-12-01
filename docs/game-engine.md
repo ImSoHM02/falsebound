@@ -3350,6 +3350,28 @@ image descriptors (the title Obelisk, 0xB8: one 768x384 texel block behind seven
 clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`model_set_cull_flags`, masks from
 battle placements in `battle.c`, event scripts and `scene.c`), so PObj order is part of a model's contract with the game.
 
+### 5.1.2 The PAL release (`GYFPA4`)
+
+The PAL `main.dol` is a rebuild of the same source with the same compilers. Its `.text` (948,576 bytes against 938,304, same start)
+holds 2,429 of the USA build's 2,719 `.text` functions identical apart from relocated fields, and 186 more that differ only in offsets
+into a pooled data block that moved. The 104 that really differ are all game code (map.c 17, card_menu.c 14, scene.c 13, ui.c 11,
+hud.c 8, battle.c, save.c and text.c 6 each, title.c and event.c 5 each, card_data.c 4, asset_path.c and sys_init.c 2 each, hub.c,
+model.c and dvd_file.c 1 each): text drawn by message id where the USA build formats strings, and the language support. The SDK, HSD,
+MSL, TRK, runtime and sound driver code is unchanged. All 233 effect modules have byte-identical sections; only their module ids are
+5 higher (z069: 0x15 in USA, 0x1A in PAL).
+
+What else changed:
+
+- Five languages (`eng`, `fra`, `ger`, `ita`, `spa`). The system images `icon`, `build`, `title` and `demo` come once per language
+  (`Texture/0_system/icon_eng.tpl` and so on), so `asset_load`'s system case has 23 sub ids instead of 7 and the `SYSTEM.MRG` offset
+  table 24 words instead of 8.
+- The monster record (`MonsterDef`) is 0x3E bytes instead of 0x3A: 4 bytes come before the model size, which `monster_get_size`
+  reads at 0x18, 0x1A and 0x1C (USA: 0x14, 0x16, 0x18).
+- `game_arena_reserve` reserves 0xDD8000 bytes instead of 0xD38000.
+- The title's zoom-in logo (`title_draw_hud`, `TITLE_ALPHA_ZOOM`) has one layer: image 7 (the copy that slides in from the right) is
+  not drawn, and image 6 is drawn at 320, 243 with the height `110 * e` and a width of `e` times a per-language width from a table
+  indexed by the current language (the PAL title draw helpers differ too).
+
 ### 5.2 HSD archives and TPL textures
 
 HSD archives are described in 2.2. A TPL starts with the magic `0x0020AF30`. It has a `TplPalette` (12 bytes: magic, count,
