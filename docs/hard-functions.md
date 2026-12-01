@@ -45,7 +45,7 @@ function (code, relocations and jump tables) because the sizes differ. When a C 
 | `game/battle.c` | `battle_start_music` | 6 | Parked: the code-generation order of the story-type table index. |
 | `game/battle.c` | `battle_affinity_drift` | 16 | Retired: the step parameters need a copy the frontend keeps. |
 | `game/battle.c` | `battle_mon_cues` | 19 | Parked: the colouring of the group's `(u16)` narrowing. |
-| `game/asset_path.c` | `asset_load` | whole: 0x5F8 original, 0x58C ours, 3 jump tables | Parked: `.data` tables pooled through one base register. The rest of the unit is exact in the DOL. |
+| `game/asset_path.c` | `asset_load` | whole: 0x5F8 original, 0x58C ours, 3 jump tables | Parked: `.data` tables pooled through one base register (a weak first `.data` object matches; no evidence the original had one). The rest of the unit is exact in the DOL. |
 | `effect/z069.c` | `fx_vz069_band_draw` | 14 | Retired: a register edge into the first argument that no allowed form creates. |
 | `effect/z121.c` | `fx_vz121_band_draw` | 13 | Retired: the twin of `fx_vz069_band_draw`. |
 | `effect/z175.c` | `_unresolved` | 159 | Parked: one colouring decision (the pool anchor). Ours is in `.init`, the original's in `.text` at the same offset 0x30; `standin.py` accepts that pairing when the original has no `.init`, and `tools/project.py` writes identity `symbol_mappings` so objdiff pairs every module's `.init` functions with the target's `.text` symbols. |
@@ -213,4 +213,9 @@ compiler dumps and toy compiles of game and effect code (GC/1.3.2, some from GC/
   definitions after the code needs `-common on` ("cannot redefine uninitialized pooled data unless original definition is in common
   section").
 - Of several weak out-of-line copies of an inline accessor, the linker keeps the first in link order.
+- A section's pool base (`...data.0`) is made from the first object placed in it, and only if that object is not weak; a weak first
+  object turns pooling off for that section of the unit, other sections keep theirs. Objects with a non-zero initialiser are placed
+  at their definition (a non-`static` `inline` function's initialised `static` local too, even when the function is never called);
+  zero-initialised ones are placed later. Jump tables are never pooled.
+- The `main.dol` and REL links strip an unreferenced weak `.data` object and leave no trace of it.
 - The SDK's GC/1.2.5n gives an unused or `register` local its own stack space (8 bytes for a pointer local).
