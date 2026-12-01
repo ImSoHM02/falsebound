@@ -120,13 +120,11 @@ unsigned long OSGetConsoleType() {
     return BootInfo->consoleType;
 }
 
-#define BOOT_REGION_START (*(u32*) 0x812FDFF0)
-#define BOOT_REGION_END (*(u32*) 0x812FDFEC)
+extern u32 BOOT_REGION_START : 0x812FDFF0;
+extern u32 BOOT_REGION_END : 0x812FDFEC;
 
 static void ClearArena(void)
 {
-    u32 end, start;
-
     if (OSGetResetCode() != 0x80000000) {
         __OSSavedRegionStart = 0;
         __OSSavedRegionEnd = 0;
@@ -134,12 +132,10 @@ static void ClearArena(void)
         return;
     }
 
-    start = BOOT_REGION_START;
-    end = BOOT_REGION_END;
-    __OSSavedRegionStart = start;
-    __OSSavedRegionEnd = end;
+    __OSSavedRegionStart = BOOT_REGION_START;
+    __OSSavedRegionEnd = BOOT_REGION_END;
 
-    if (start == 0) {
+    if (BOOT_REGION_START == 0) {
         memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
         return;
     }
