@@ -3887,9 +3887,11 @@ stores MWCC loads each constant once and colours the constant registers in first
 flag stores in `sys_core_init` (the scene-state reset) decided 59 words: the original stores the flags between `scene_stack[0]` and
 `flag_fade_color`. Four flag setters (`sys_paused_set` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
 the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 601` or in GC/3.0a3 and later, never at `-proc gekko`
-with any source form tried, so they stay unmatched. A `u8` parameter that the original extends in place (`clrlwi r30,r30,24` on the
-parameter's own register: `sd_play_a`, `sd_play_b`, `sd_group_sound_fade`) comes only from the no-op `slot = (u8)slot;` among the forms
-tried, which is not accepted as source; how the original got it is open.
+with any source form tried, so they stay unmatched. A slot narrowed in the parameter's own register (`clrlwi r30,r30,24`:
+`sd_play_a`, `sd_play_b`) is an unsigned parameter wrapped to the bank size, `u32 slot` with `slot %= 256;` (a bank holds 256 sounds):
+the modulo stays a definition of the parameter where it is written, while `slot &= 0xFF;` is forwarded into every use (rules in the
+next paragraphs). `sd_group_sound_fade` keeps `int slot` with `slot &= 0xFF;`: its loop compares the slot with a signed field (`cmpw`),
+which an unsigned parameter would turn into `cmplw`.
 
 Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
 i++, ap++)`), even where an index would do, and the scene loader `model_load_scene` uses a separate pointer per `switch` case.
@@ -4353,6 +4355,31 @@ removed by the backend's copy propagation in either type (identical code). Toy: 
 frontend fact from `sd_group_sound_fade`: a parameter write at the top of the function (`slot &= 0xFF;`) is
 forwarded into its use in the following loop and hoisted as a new temp, while the same write inside the loop
 stays a definition of the parameter's own register.
+
+Rules read from the compiler's own source (the public decompilation of the 2.x compiler; each one checked on GC/1.3.2 with dumps or
+compiles):
+- *Self-assignments with a constant are forwarded* (`PropagateOtherSelfAssignments` in the frontend's use-def pass): `x *= c`, `/=`,
+  `<<=`, `>>=`, `&=`, `^=`, `|=` with an integer constant, when every use it reaches has that definition alone and reads the variable
+  in its own type, is copied into each use and the statement removed; CSE then makes one temp of the copies (at the first use, or
+  hoisted into a loop preheader). `%=`, `+=`, `-=` (the last two handled with increments) and a plain `x = x & c` are not in that list,
+  so `slot %= 256;` on an unsigned parameter stays put and becomes `clrlwi` on the parameter's own register (`sd_play_a`/`sd_play_b`
+  exact; GC/1.3.2: `int slot` with `&=` moves the mask after the volume calls, `u32` with `%=` keeps it at the statement).
+- *Single-use expression locals are forwarded* (`IRO_ExpressionPropagation`): `v = expr;` whose value is read once, in the same basic
+  block, with no kill in between, is pasted into the use; a definition that reads its own variable is never forwarded. A local only
+  survives as a separate computation when it is read twice in its block or reaches a read in another block.
+- *Subexpressions*: an `&`, `+`, `<<` and a widening integer conversion are candidates for CSE and forwarding; a narrowing conversion
+  (`(u8)`), compares and calls are not (`IroSubable.c`).
+- *Copy coalescing* (`coalescenodes`): a `mr` is merged only when one side is a machine register or both are temporaries; a named
+  parameter or local never takes a temp's register through a copy, so `slot = (u8) slot;` on an `int` parameter is a `clrlwi` into a
+  temp plus a `mr` back.
+- *Operand order of an addition* (`gen_ADD`): the left operand's code is generated first unless the right one contains a call; a
+  global's address costs no code until `combine` adds the operands, so its `lis`/`addi` come after the other operand
+  (`battle_bgm[game_get_story()]`: the shift, then the base). The target of `battle_start_music` needs the index chain (`army_slot == 0`)
+  generated before the shift and the base, which only a separate index statement that is not forwarded gives.
+- *Inlined arguments* (`CInline_SetupArgsExpression`): a constant or a plain unaliased local is pasted into the inlined body when the
+  callee never writes that parameter; any argument that reads memory, calls or assigns gets a parameter temp `@p = arg`. A callee declared
+  without a prototype (`f()`) also gets a temp for every argument whose size differs from the parameter's (an `int` into a `u8`), with a
+  narrowing cast; GC/1.3.2 refuses a `()` declaration followed by a prototyped definition with a `u8` parameter ("redeclared").
 
 ---
 
