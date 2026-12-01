@@ -43,12 +43,12 @@ byte-identical `main.dol` and modules, and the code that does not match exactly 
 |---|---:|---:|---:|---:|
 | Game code | 1106 / 1112 | 96.50% | 99.93% | 100.00% |
 | HSD (sysdolphin) | 518 / 518 | 100.00% | 100.00% | 100.00% |
-| Dolphin SDK | 753 / 754 | 99.84% | 99.99% | 100.00% |
+| Dolphin SDK | 754 / 754 | 100.00% | 100.00% | 100.00% |
 | Runtime / MSL / TRK | 272 / 272 | 100.00% | 100.00% | 100.00% |
 | Sound driver | 72 / 76 | 94.46% | 99.84% | 100.00% |
-| **Total** | 2721 / 2732 | 98.03% | 99.96% | 100.00% |
+| **Total** | 2722 / 2732 | 98.07% | 99.96% | 100.00% |
 
-Linked code includes 11 functions (18,580 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
+Linked code includes 10 functions (18,284 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
 
 **Effect modules (REL)**
 

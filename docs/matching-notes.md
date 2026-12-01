@@ -178,6 +178,7 @@ The seven PC port rules in `docs/contributing.md` apply to all new code; matchin
 ## 9. Library code
 
 SDK (GC/1.2.5n), HSD (GC/1.3.2, a different revision from Melee's) and MSL/TRK/runtime (GC/1.3, `deferred,auto`) are matched but for a few functions; the imported Melee source was the starting point (section 4, "Method"). Lessons particular to them are in sections 2 (compiler versions, early `asm` functions, the unwinder pragmas, paired-single), 3 (`.sbss` order, several units in one range) and 4 (`texpdag.c`, `GXAttr.c`, `mtx.c`). `mtx.c`'s `HSD_MtxInverseConcat` only matched with the determinant written inline instead of the helper call, cofactors in row-major order (5,000 statement orders of Melee's form all stalled). `ARAM_mode = 3` placed one statement early moved a `li`: where a constant assignment sits in the source matters. Splitting a 64-bit accumulation into separate statements can fix temp registers.
+The SDK (kernel of "Jun 5 2002", the same build as Mario Party 4 and Super Mario Sunshine) declares fixed low-memory words as CodeWarrior absolute-address variables (`extern u32 BOOT_REGION_START : 0x812FDFF0;`) and reads them again where needed instead of copying them into locals; a `*(u32*)` macro or a local copy changes the register numbering (`OS.c` `ClearArena` became exact with both).
 
 ## 10. Unit notes (moved out of the source comments)
 
