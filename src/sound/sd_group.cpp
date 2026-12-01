@@ -223,17 +223,16 @@ int sd_play_check(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16
     return 1;
 }
 // Play sound `slot` of group `group` as a one-shot (volume class A)
-int sd_play_a(int group, u8 slot)
+int sd_play_a(int group, u32 slot)
 {
     int en;
     SndState* sd;
-    int s;
     int ok;
 
     en = OSDisableInterrupts();
     sd = g_sd;
-    s = slot;
-    ok = sd_play_check(group, s, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, 0, 0,
+    slot %= 256; // a bank holds 256 sounds
+    ok = sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, 0, 0,
                      (sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(sd->group[group].fade[0].cur) / 1024 *
                          sd_volume_curve(sd->group[group].fade[1].cur) / 1024,
                      0xFFFF, 0xFFFF);
@@ -242,17 +241,16 @@ int sd_play_a(int group, u8 slot)
 }
 
 // Play sound `slot` of group `group` (volume class B)
-int sd_play_b(int group, u8 slot)
+int sd_play_b(int group, u32 slot)
 {
     int en;
     SndState* sd;
-    int s;
     int ok;
 
     en = OSDisableInterrupts();
     sd = g_sd;
-    s = slot;
-    ok = sd_play_check(group, s, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_B, 0, 0,
+    slot %= 256; // a bank holds 256 sounds
+    ok = sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_B, 0, 0,
                      (sd->volume_b * 0x3FFF) / 127 * sd_volume_curve(sd->group[group].fade[0].cur) / 1024 *
                          sd_volume_curve(sd->group[group].fade[1].cur) / 1024,
                      0xFFFF, 0xFFFF);

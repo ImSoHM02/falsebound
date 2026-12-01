@@ -83,7 +83,7 @@ int sd_play_check(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16
 int sd_play_voice(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16 ve_vol, u16 vol, u16 pan);
 /* int slot: the callee takes the low byte itself (sd_seq.cpp passes a voice's s32 slot without truncating) */
 int sd_group_sound_fade(int group, int slot, s32 time, int volume, int cmd);
-int sd_play_b(int group, u8 slot);
+int sd_play_b(int group, u32 slot);
 int sd_seq_step(void);
 int sd_seq_start(int cmd);
 int sd_reverb_setup(int cmd);          /* finish a fade command of a voice */

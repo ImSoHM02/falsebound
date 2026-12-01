@@ -57,15 +57,11 @@ int sd_group_reset(int group);
  */
 int sd_sound_fade(u16 id, s32 time, int volume, int flags);
 /*
- * Play sound `index` (a u8, below the bank's sound count) of the bank held by `group`, unless it is
+ * Play sound `index` (wrapped to 0..255, the bank's sound slots) of the bank held by `group`, unless it is
  * already playing. The voice's volume is the group's volume scaled by master volume A. Returns 1 when the
  * sound plays. This is the one-shot (0x9nbb ids) path; sd_play_b is its twin for the 0x8nbb ids (master volume B).
  */
-#ifdef __cplusplus
-int sd_play_a(int group, u8 index); /* defined with a u8 parameter; the game's C caller passes an int */
-#else
-int sd_play_a(int group, int index);
-#endif
+int sd_play_a(int group, u32 index);
 /* The command dispatcher: switch on (cmd & 0xF000), plays or controls sound `id`. */
 #ifdef __cplusplus
 int sd_command(int cmd); /* defined with an int parameter (it masks the id itself); the game's C caller passes a u16 */
