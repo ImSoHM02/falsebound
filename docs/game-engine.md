@@ -3912,8 +3912,8 @@ the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 60
 with any source form tried, so they stay unmatched. A slot narrowed in the parameter's own register (`clrlwi r30,r30,24`:
 `sd_play_a`, `sd_play_b`) is an unsigned parameter wrapped to the bank size, `u32 slot` with `slot %= 256;` (a bank holds 256 sounds):
 the modulo stays a definition of the parameter where it is written, while `slot &= 0xFF;` is forwarded into every use (rules in the
-next paragraphs). `sd_group_sound_fade` keeps `int slot` with `slot &= 0xFF;`: its loop compares the slot with a signed field (`cmpw`),
-which an unsigned parameter would turn into `cmplw`.
+next paragraphs). `sd_group_sound_fade` takes `int slot` with `slot %= 256u;`: its loop compares the slot with a signed field (`cmpw`),
+which an unsigned parameter would turn into `cmplw`, and the unsigned wrap stays in the parameter's own register as the `%=` does.
 
 Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
 i++, ap++)`), even where an index would do, and the scene loader `model_load_scene` uses a separate pointer per `switch` case.
@@ -4197,8 +4197,8 @@ GC/1.3.2). `sd_group_sound_fade(int group, int slot, ...)` has an `int` slot for
 slot word as is) and masks it itself; `sd_sound_fade` splits the id as `(id & 0xF00) >> 8, id & 0xFF`. An inlined callee
 that writes its parameter gets a parameter temp assigned at the call site, before the inlined body runs (here before the
 body's `OSDisableInterrupts`), from the argument expression; when the callee does not write it, a converted argument is
-substituted into the body and narrowed at its first use. In the standalone body the frontend forwards `slot & 0xFF` into
-the loop compare and hoists it as a loop-invariant `@` temp, so a masked parameter never keeps its own vreg there.
+substituted into the body and narrowed at its first use. In the standalone body the frontend would forward `slot &= 0xFF` into
+the loop compare and hoist it as a loop-invariant `@` temp; the original's wrap (`slot %= 256u`) stays in the parameter's own vreg.
 
 CSE-temp numbering, narrow locals and the two-step global load (`sd_play_voice`, GC/1.3.2). (1) A frontend CSE
 temp is numbered where its second occurrence is found, not at the first read: `vp = v->vpb;` early and a second `v->vpb`

@@ -15,7 +15,7 @@
 # unit              function              words  reason
 game/map.c          map_draw_base_list    4      menu_item argument wider than u8, retired 2026-10-28 (SL230/SL233/SL237/SL300/SL305)
 sound/sd_group.cpp  sd_play_voice         29     pre-RA order of the argument setup, parked (SL273/SL302)
-sound/sd_group.cpp  sd_group_sound_fade   18     in-loop slot narrowing, parked (SL276/SL302/SL305)
+sound/sd_group.cpp  sd_group_sound_fade   2      the clrlwi and the en copy swapped (entry-block schedule), parked (SNDFADE)
 game/battle.c       battle_start_music    6      code-generation order of the story-type jump table index, parked 2026-10-28 (SL174/SL212/SL302/SL305)
 game/battle.c       battle_affinity_drift 16     step parameters need a copy the frontend keeps, retired 2026-10-28 (SL176/SL235/SL250/SL275)
 game/battle.c       battle_mon_cues       19     register colouring of the group narrowing, retired 2026-12-01 (SL236/SL267/SL302/SL305/MWFRONT)
